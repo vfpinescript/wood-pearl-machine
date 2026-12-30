@@ -51,6 +51,7 @@ MATERIAUX = {
     "liant": ((0.700, 0.690, 0.640), 0.10, 0.45),       # tuyauterie de liant
     "air": ((0.560, 0.600, 0.640), 0.20, 0.45),         # air comprimé
     "ecran": ((0.090, 0.160, 0.220), 0.0, 0.25),
+    "verre": ((0.300, 0.375, 0.420), 0.10, 0.08),       # vitres opaques : hublots, pare-brise
     "lampe": ((0.930, 0.940, 0.930), 0.0, 0.30),
     "reserve": ((0.360, 0.380, 0.400), 0.0, 0.80),
     "bigbag": ((0.800, 0.790, 0.750), 0.0, 0.92),
@@ -490,7 +491,7 @@ class Machine:
             n = max(1, round((hi - lo) / 1400))
             with self.menu():
                 for q in range(n + 1):
-                    m0 = lo + (hi - lo - 36) * q / n
+                    m0 = lo + 3 + (hi - lo - 42) * q / n
                     self.boite("Cadre de gaine", *B(m0, m0 + 36, 42), "galva2")
                 for q in range(n):
                     m0 = lo + (hi - lo) * (q + .5) / n
@@ -707,7 +708,7 @@ class Machine:
         d, C = AXES[face], Vector(*c)
         with self.menu():
             self.anneau("Cadre de regard", C.toTuple(), face, r + 28, r, 14, "inox")
-            self.cyl("Verre de regard", C.toTuple(), face, r, 8, "ecran")
+            self.cyl("Verre de regard", C.toTuple(), face, r, 8, "verre")
         u, v = (Vector(*x) for x in repere(np.array(d.toTuple())))
         for k in range(8):
             a = math.pi * (k + .5) / 4
@@ -737,7 +738,7 @@ class Machine:
         xs = [x0 + (x1 - x0 - s) * i / (nx - 1) for i in range(nx)]
         for x in xs:
             for y in (y0, y1 - s):
-                self.boite("Pied de châssis", x, x + s, y, y + s, z0, z1, coul)
+                self.boite("Pied de châssis", x + 1, x + s - 1, y + 1, y + s - 1, z0, z1 - 1, coul)
                 if z0 < 30:
                     self.platine(x + s / 2, y + s / 2, z0, s * 2.1, d=12 if s < 90 else 16)
         for z in ([z1 - s] + ([z0 + 120] if bas and z1 - z0 > 500 else [])):
@@ -865,7 +866,7 @@ class Machine:
                 self.vis_hexa((P + d * (l * k + (-6 if k == 0 else 6)) + u * (s * t * .62) + Vector(0, 0, -t * .75)).toTuple(), "z", max(10, t * .08))
         self.cyl("Reniflard", (P + d * (l * .5) + Vector(0, 0, t * .62)).toTuple(), "z", 14, 45, "inox")
         q = P + d * (l * .3) + u * (t * .59)
-        self.cyl("Voyant d'huile", q.toTuple(), u.toTuple(), 18, 12, "ecran")
+        self.cyl("Voyant d'huile", q.toTuple(), u.toTuple(), 18, 12, "verre")
         with self.menu():
             self.anneau("Cerclage de voyant", q.toTuple(), u.toTuple(), 25, 18, 10, "inox")
             self.cyl("Bouchon de vidange", (P + d * (l * .75) + u * (t * .55) + Vector(0, 0, -t * .62)).toTuple(), u.toTuple(), 13, 16, "inox", n=6, plat=True)
@@ -1297,7 +1298,7 @@ class Machine:
         loft("Bassin", [(845, 100, 150, 0), (880, 112, 168, 0), (1000, 104, 158, 0), (1030, 100, 152, 0)], "tissu")
         loft("Gilet haute visibilité", [(985, 112, 166, 0), (1080, 116, 170, 2), (1250, 128, 188, 4), (1360, 122, 204, 2), (1430, 100, 196, 0), (1475, 74, 120, -4), (1490, 60, 74, -4)], "gilet")
         for h, e, l in ((1075, 119, 173), (1185, 125, 182)):
-            loft("Bande réfléchissante", [(h, e, l, 3), (h + 48, e + 3, l + 5, 3)], "lampe")
+            loft("Bande réfléchissante", [(h, e, l, 3), (h + 48, e + 3, l + 5, 3)], "blanc")
         self.cyl("Cou", W(0, 0, 1470), "z", 54, 90, "peau")
         loft("Tête", [(1530, 40, 30, 22), (1545, 72, 54, 14), (1590, 94, 72, 8), (1650, 99, 78, 4), (1700, 97, 77, 0)], "peau")
         loft("Casque", [(1662, 122, 98, 6), (1672, 124, 100, 6), (1700, 114, 94, 0), (1745, 98, 82, -2), (1778, 62, 54, -2), (1788, 4, 4, -2)], "blanc")

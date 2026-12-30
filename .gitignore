@@ -6,3 +6,4 @@ venv/
 # Plus de 100 Mo : refusé par GitHub, versionné en .zip
 exports/step/ligne_complete.step
 rendus/scene.npz
+rendus/essai_*.jpg

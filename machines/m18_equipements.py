@@ -214,7 +214,7 @@ def securite(m, cfg, secours_g, secours_f, q):
     # passage piéton en travers de l'allée centrale, et chemin piéton
     yb = h["y_transfert"] - 900
     for i in range(6):
-        m.boite("Passage piéton", 24450 + i * 280, 24450 + i * 280 + 150, yb + 40, yb + 1760, 0, 5, "blanc", "sol")
+        m.boite("Passage piéton", 24450 + i * 280, 24450 + i * 280 + 150, yb + 40, yb + 1760, 0, 7, "blanc", "sol")
     for x in (2300, 15400, 44500):                                # zones de stockage interdit
         m.boite("Marquage au sol", x, x + 80, yb + 260, yb + 1540, 0, 4, "blanc", "sol") if x > 40000 else None
 
@@ -258,7 +258,7 @@ def plafond(m, cfg):
         with m.sur("murar" if s < 0 else "murav"):
             m.boite("Support de caméra", x - 30, x + 30, min(y, y - s * 160), max(y, y - s * 160), 4560, 4600, "blanc")
             m.cyl("Caméra", (x, y, 4600), "-z", 62, 70, "blanc")
-            m.cyl("Dôme de caméra", (x, y, 4530), "-z", 52, 36, "ecran", r2=22)
+            m.cyl("Dôme de caméra", (x, y, 4530), "-z", 52, 36, "verre", r2=22)
     # exutoires de fumée et bandes éclairantes en toiture
     for i in range(6):
         x = L * (i + .5) / 6

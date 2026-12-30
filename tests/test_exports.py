@@ -43,8 +43,9 @@ def test_step_relu(ligne, ident):
     import cadquery as cq
     m = next(p.m for p in ligne.poses if p.m.ident == ident)
     s = cq.importers.importStep(os.path.join(EXP, "step", ident + ".step"))
-    assert len(s.solids().vals()) >= len(m.pieces)
-    v0 = sum(q.forme.Volume() for q in m.pieces)
+    pieces = [q for q in m.pieces if q.calque != "menu"]      # le petit matériel n'est pas dans le STEP
+    assert len(pieces) < len(m.pieces) and len(s.solids().vals()) >= len(pieces)
+    v0 = sum(q.forme.Volume() for q in pieces)
     assert sum(x.Volume() for x in s.solids().vals()) == pytest.approx(v0, rel=1e-3)
 
 

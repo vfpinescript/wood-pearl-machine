@@ -184,7 +184,7 @@ def hall(cfg, d, caniveaux):
             m.boite("Rainure de panneau", L + 26, L + 30, y - 1470, y + 1470, z + 100 + v * 160, z + 112 + v * 160, "etape2", "murd")
         if k_ == 3:
             for a in (-900, 0, 900):
-                m.boite("Hublot de porte", L + 22, L + 80, y + a - 300, y + a + 300, z + 90, z + 430, "ecran", "murd")
+                m.boite("Hublot de porte", L + 22, L + 80, y + a - 300, y + a + 300, z + 90, z + 430, "verre", "murd")
     for y in q:
         for s in (-1, 1):
             m.boite("Rail de porte sectionnelle", L - 40, L + 20, y + s * 1525 - 20, y + s * 1525 + 20, 0, 3300, "galva")
@@ -382,9 +382,9 @@ def camion_livraison(cfg, d):
     x = -L - 550                                              # tracteur
     m.boite("Châssis de tracteur", x - 1900, -L + 2900, -450, 450, 620, 960, "sombre")
     m.boite("Cabine", x - 2150, x - 150, -1240, 1240, 900, 3350, "capot")
-    m.boite("Pare-brise", x - 2165, x - 2150, -1100, 1100, 1900, 2850, "ecran")
+    m.boite("Pare-brise", x - 2165, x - 2150, -1100, 1100, 1900, 2850, "verre")
     for s in (-1, 1):
-        m.boite("Vitre de cabine", x - 1900, x - 900, s * 1246 - 5, s * 1246 + 5, 1950, 2750, "ecran")
+        m.boite("Vitre de cabine", x - 1900, x - 900, s * 1246 - 5, s * 1246 + 5, 1950, 2750, "verre")
         m.boite("Rétroviseur", x - 2300, x - 2200, s * 1400 - 90, s * 1400 + 90, 1900, 2500, "noir")
         m.boite("Phare", x - 2165, x - 2150, s * 950 - 180, s * 950 + 180, 1000, 1180, "lampe")
         m.cyl("Réservoir", (-L + 100, s * 900, 760), "x", 290, 900, "acier")

@@ -16,14 +16,14 @@ L, W, H = 56.0, 24.0, 10.0
 # nom : position de l'œil, point visé, focale (mm), calques cachés, options
 VUES = {
     "1_ensemble": dict(o=(-13, -33, 27), c=(27, 11.5, 1.2), f=38, cache=("murav", "murg", "toit"), jour=1),
-    "2_allee": dict(o=(11.2, 13.15, 1.72), c=(30, 13.0, 2.35), f=24, net=9),
+    "2_allee": dict(o=(11.2, 13.15, 1.72), c=(30, 13.0, 2.35), f=24, net=9, billes=15),
     "3_assiettes": dict(o=(15.2, 10.9, 3.7), c=(22.6, 17.4, 3.1), f=27, net=9, billes=16),
     "4_assiette_pres": dict(o=(20.6, 13.35, 3.15), c=(23.0, 17.2, 2.75), f=34, net=4.4, billes=9),
     "5_broyage": dict(o=(7.5, 13.1, 2.5), c=(4.6, 18.5, 1.35), f=26, net=5),
-    "6_secheur": dict(o=(34.2, 11.6, 2.3), c=(44, 16.6, 3.3), f=25, net=9, billes=16),
-    "7_conditionnement": dict(o=(12.6, 7.55, 2.5), c=(22, 4.7, 1.25), f=27, net=6, billes=8),
+    "6_secheur": dict(o=(38.3, 9.6, 1.9), c=(45.6, 17.2, 3.5), f=22, net=9, billes=16),
+    "7_conditionnement": dict(o=(15.9, 7.9, 2.05), c=(23.2, 4.8, 1.15), f=25, net=5, billes=8),
     "8_expedition": dict(o=(35.6, 9.7, 2.0), c=(49, 5.4, 2.2), f=25, net=9),
-    "9_chaufferie": dict(o=(64, 46, 12), c=(33, 27.5, 4.2), f=36, cache=(), jour=1, dehors=1),
+    "9_chaufferie": dict(o=(64, 46, 12), c=(33, 27.5, 4.2), f=36, cache=(), jour=1, dehors=1, soleil=62),
     "10_silos": dict(o=(-37, 1.5, 7), c=(-10, 17.8, 5.2), f=32, cache=(), jour=1, dehors=1),
 }
 
@@ -267,7 +267,17 @@ def lampes(jour):
                 bpy.context.scene.collection.objects.link(o)
 
 
-def ciel(dehors, jour):
+def eclairage_secheur():
+    for i in range(6):                                         # éclairage intérieur du sécheur, un par travée vitrée et par étage
+        for z in (1.75, 2.8, 3.85, 4.9, 5.95):
+            l = bpy.data.lights.new("secheur", "POINT")
+            l.energy, l.color, l.shadow_soft_size = 7, (1, .93, .82), .08
+            o = bpy.data.objects.new("secheur", l)
+            o.location = (37.6 + i * 2.2, 15.75, z + .28)
+            bpy.context.scene.collection.objects.link(o)
+
+
+def ciel(dehors, jour, soleil=None):
     w = bpy.data.worlds.new("ciel")
     bpy.context.scene.world = w
     w.use_nodes = True
@@ -279,7 +289,7 @@ def ciel(dehors, jour):
             break
         except TypeError:
             continue
-    s.sun_elevation, s.sun_rotation = math.radians(24 if dehors else 46), math.radians(205 if dehors else 150)
+    s.sun_elevation, s.sun_rotation = math.radians(24 if dehors else 46), math.radians(soleil or (205 if dehors else 150))
     for k, v in (("sun_intensity", .5), ("sun_size", math.radians(1.6))):
         if hasattr(s, k):
             setattr(s, k, v)
@@ -312,7 +322,8 @@ def main():
         if v.get("billes"):
             billes(couches, oeil, v["billes"], mats)
             roulement(oeil, v["billes"], mats)
-        lampes(v.get("jour")), ciel(v.get("dehors"), v.get("jour"))
+        eclairage_secheur()
+        lampes(v.get("jour")), ciel(v.get("dehors"), v.get("jour"), v.get("soleil"))
         cam = bpy.data.cameras.new("cam")
         o = bpy.data.objects.new("cam", cam)
         sc.collection.objects.link(o)
