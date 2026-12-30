@@ -25,7 +25,7 @@ def test_colis(cfg):
     assert len(m.pieces) == n
     assert taille(m) == pytest.approx((c["longueur"], c["largeur"], c["hauteur"]), abs=4)   # joints de 1,5 mm
     assert n * b["largeur"] == c["longueur"] and b["longueur"] == c["largeur"] and b["hauteur"] == c["hauteur"]
-    assert n * b["masse_kg"] == c["masse_kg"]
+    assert n * b["masse_kg"] == pytest.approx(c["masse_kg"])
 
 
 def test_palette(cfg):
@@ -33,51 +33,72 @@ def test_palette(cfg):
     haut = dessin_palette(m, cfg, 0, 0, 0)
     nb = sum(q.nom == "Boîte" for q in m.pieces) / cfg["emballage"]["boites_par_colis"]
     assert nb == p["colis_par_couche"] * p["couches"]
-    assert nb * c["masse_kg"] == p["masse_kg"]
+    assert nb * c["masse_kg"] == pytest.approx(p["masse_kg"])
+    assert haut <= p["hauteur_max"]
     assert haut == p["hauteur"] + p["couches"] * c["hauteur"]
     assert taille(m) == pytest.approx((p["longueur"], p["largeur"], haut), abs=4)
 
 
-@pytest.mark.parametrize("v", ["a", "b", "c"])
-@pytest.mark.parametrize("p", [5, 6])
+@pytest.mark.parametrize("v", ["g", "p"])
+@pytest.mark.parametrize("p", [5, 6, 7])
 def test_bilan_ferme(cfg, v, p):
+    """Ce qui entre dans la ligne en ressort, recyclages compris."""
     m = bilan.matiere(cfg, p, v)
-    entre = m["farine"] + m["eau_ajoutee"] + m["guar"] + m["zeolite"] + m["brumisation"]
-    assert entre == pytest.approx(m["produit"] + m["pertes"] + m["eau_evaporee"], rel=1e-9)
-    hum = m["entree_secheur"] * (1 - m["humidite_entree_secheur"])
-    assert hum == pytest.approx(m["sortie_secheur"] * (1 - cfg["produit"]["humidite_sortie_secheur"]), rel=1e-9)
+    entre = m["farine"] + m["liant"] + m["eau_ajoutee"] + m["guar"] + m["zeolite"] + m["brumisation"]
+    assert entre == pytest.approx(m["produit"] + m["pertes"] + m["eau_evaporee"], rel=2e-3)
+    assert m["entree_secheur"] * (1 - m["humidite_entree_secheur"]) == pytest.approx(m["sortie_secheur"] * (1 - cfg["produit"]["humidite_sortie_secheur"]), rel=1e-9)
+    if v == "g":
+        assert m["entree_secheur"] + m["petites"] + m["grosses"] == pytest.approx(m["sortie_formation"])
+        assert m["melange"] + m["petites"] + m["eau_assiettes"] == pytest.approx(m["sortie_formation"], rel=2e-3)
+        assert m["eau_melangeur"] >= 0 and m["eau_assiettes"] >= 0
 
 
-def test_boite_pleine(cfg):
-    """La boîte contient bien sa masse nominale."""
-    assert bilan.boite(cfg)["masse_max_kg"] >= cfg["emballage"]["boite"]["masse_kg"]
+def test_vente_au_volume(cfg):
+    """La boîte contient 10 litres, et sa masse suit la densité."""
+    b = cfg["emballage"]["boite"]
+    assert bilan.boite(cfg)["interieur_l"] >= b["volume_l"] == 10
+    assert b["hauteur"] == 131 and b["masse_kg"] == pytest.approx(10 * cfg["essai"]["densite_vrac_kg_l"])
+    m, v = bilan.matiere(cfg, 5), bilan.vente_volume(cfg)
+    assert v["litres_h"] == pytest.approx(m["boites_min"] * 60 * 10)
+    assert v["produit_ref_t"] / v["produit_t"] == pytest.approx(cfg["produit"]["densite_reference_kg_l"] / cfg["essai"]["densite_vrac_kg_l"])
 
 
 def test_limites(cfg):
-    """Aucune étape en marche normale ne descend sous la capacité mécanique, et les corrections demandées sont tenues."""
+    """Aucune étape en marche normale ne descend sous 7 t/h ; les doseuses gardent 20 % de marge à 5 t/h."""
     d = bilan.dimensionner(cfg)
     lim = {n: v for n, v, *_ in bilan.limites(cfg, d)}
-    assert bilan.maximum(cfg, d, "a")[0] >= cfg["capacite"]["mecanique_t_h"]
-    assert lim["Mélangeur"] == lim["Refroidisseur"] == lim["Enrobeuse et doseurs"] == 7
+    assert bilan.maximum(cfg, d)[0] >= cfg["capacite"]["mecanique_t_h"] == 7
     assert lim["Broyeurs, un en panne"] >= 7
-    assert lim["Tamis"] > 6 and lim["Doseuse"] >= 7.4 and min(lim["Regroupeuse"], lim["Palettiseur"]) == pytest.approx(7.2)
-    assert d["secheur_surface"] >= 45
-    p = cfg["emballage"]["palette"]
-    assert 9 <= cfg["cadences"]["palettiseur_colis_h"] / (p["colis_par_couche"] * p["couches"]) <= 10
+    c = cfg["cadences"]
+    assert c["lignes"] * c["doseuse_boites_min"] >= (1 + c["marge_mini"]) * d["n"]["boites_min"]
+    assert c["lignes"] * c["doseuse_boites_min"] >= (1 + c["marge_mini"] - 1e-9) * d["a"]["boites_min"]
+    assert c["palettiseur_colis_h"] == 480 and c["doseuse_boites_min"] == 25
 
 
-def test_dimensionnement(cfg):
-    d = bilan.dimensionner(cfg)
-    assert d["nb_broyeurs"] * cfg["broyeur"]["capacite_t_h"] >= d["a"]["farine"]
+def test_chaleur(cfg):
+    """Récupération sous 1 kWh/kg, chaudière suffisante à 40 % et 7 t/h, réserve suffisante à 50 % sans récupération."""
+    d, P, cog = bilan.dimensionner(cfg), cfg["capacite"]["mecanique_t_h"], cfg["cogeneration"]["puissance_mw"] * 1000
+    assert bilan.kwh_par_kg(cfg, True) < 1 < bilan.kwh_par_kg(cfg, False)
+    assert cog + d["chaudiere_kw"] >= bilan.sechage(cfg, bilan.matiere(cfg, P))["kw"]
+    assert cog + d["reserve_kw"] >= bilan.sechage(cfg, bilan.matiere(cfg, P, "g", 0.5), False)["kw"] and 5500 <= d["reserve_kw"] <= 6500
+    assert d["chaudiere_kw"] < d["chaudiere_sans_kw"] and bilan.bois_an(cfg) < bilan.bois_an(cfg, recuperation=False)
+    s = bilan.sechage(cfg, d["n"])
+    assert s["cogen"] == cog and s["cogen"] + s["appoint"] == pytest.approx(s["kw"]), "la cogénération passe en premier"
     assert d["secheur_surface"] >= bilan.sechage(cfg, d["a"])["surface_m2"]
-    assert bilan.sechage(cfg, d["a"])["taux_cogeneration"] <= 1, "la cogénération ne suffit pas à la variante a"
 
 
-def test_variante_c_limitee_par_humidite(cfg):
-    """Le débit de la variante c tient compte de la farine humide, pas du débit catalogue."""
-    d, p = bilan.dimensionner(cfg), cfg["formation"]["c_granulation"]
-    v, noms, *_ = bilan.maximum(cfg, d, "c")
-    m = bilan.matiere(cfg, v, "c")
-    assert noms == ["Presses à granuler"]
-    assert m["formation"] == pytest.approx(p["nombre"] * p["debit_sec_t_h"] * p["facteur_humidite"])
-    assert v < cfg["capacite"]["nominale_t_h"]
+@pytest.mark.parametrize("cle,valeur", [("densite_vrac_kg_l", 0.35), ("humidite_billes_mouillees", 0.50), ("part_bonnes", 0.60), ("capacite_assiette_t_h", 7), ("kwh_par_kg_eau", 1.0), ("finesse_broyage_um", 200), ("dosage_liant", 0.03), ("liant", "guar"), ("energie_broyage_kwh_t", 90)])
+def test_essai_recalcule_tout(cfg, cle, valeur):
+    """Changer une valeur de essai.yaml change les bilans, sans erreur."""
+    import copy
+    c = copy.deepcopy(cfg)
+    c["essai"][cle] = valeur
+    if cle == "part_bonnes":
+        c["essai"]["part_petites"] = 0.30
+    d0, d = bilan.dimensionner(copy.deepcopy(cfg)), bilan.dimensionner(c)
+    if cle not in ("finesse_broyage_um", "liant"):
+        assert bilan.limites(c, d) != bilan.limites(cfg, d0) or d["a"] != d0["a"] or d["kw_broyeur"] != d0["kw_broyeur"]
+    if cle == "densite_vrac_kg_l":
+        assert c["emballage"]["boite"]["masse_kg"] == pytest.approx(3.5) and d["n"]["boites_min"] < d0["n"]["boites_min"]
+    if cle == "humidite_billes_mouillees":
+        assert d["chaudiere_kw"] > d0["chaudiere_kw"] and d["secheur_surface"] > d0["secheur_surface"]

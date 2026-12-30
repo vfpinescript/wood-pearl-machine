@@ -1,85 +1,109 @@
 ﻿Repère;Étape;Machine;Configuration;Quantité;Longueur (m);Largeur (m);Hauteur (m);Masse unitaire estimée (kg);Puissance unitaire (kW);Fournisseur type;Prix unitaire bas (k€);Prix unitaire haut (k€);Prix total bas (k€);Prix total haut (k€)
 01.01;1;Fosse de réception des camions;stockage amont;1;5,20;5,20;3,05;4500;7,5;Europe;50;100;50;100
-01.02;1;Stockage amont de farine (24 h);stockage amont;1;8,94;17,25;11,89;35200;22,0;Europe;350;700;350;700
-01.03;1;Raccord à la ligne de pellets existante;liaison directe;1;2,27;1,51;3,30;900;2,2;Europe;20;45;20;45
+01.02;1;Stockage amont de farine (24 h);stockage amont;1;8,94;17,25;11,72;34700;22,0;Europe;350;700;350;700
+01.03;1;Raccord à la ligne de pellets existante;liaison directe;1;2,28;1,51;3,30;900;2,2;Europe;20;45;20;45
 01.04;1;Silo tampon et vis d'extraction;toutes;1;6,11;3,95;9,81;6800;9,5;Europe;70;130;70;130
-02.01;2;Broyeur-calibreur;toutes;5;2,15;1,25;2,35;1900;46,1;Chine ou Europe;20;60;100;300
-03.01;3;Mélangeur-doseur;toutes;1;3,95;3,47;3,20;3000;32,2;Chine ou Europe;35;90;35;90
-04.01;4;Presse à rouleaux (variante a);variante a;2;2,98;2,86;3,75;9500;150,0;Chine ou Europe;90;260;180;520
-04.02;4;Extrudeuse à filière (variante b);variante b;2;3,15;1,12;3,25;3800;82,0;Chine ou Europe;60;180;120;360
-04.03;4;Groupe de 5 sphéroniseurs (variantes b et c);variantes b et c;1;3,28;5,24;2,42;5650;58,0;Chine ou Europe;125;300;125;300
-04.04;4;Emplacement réservé, 3e presse à rouleaux;variante a;1;2,98;2,86;3,75;0;0,0;;0;0;0;0
-04.05;4;Presse à granuler à filière annulaire (variante c);variante c;2;2,91;1,57;3,25;13200;287,5;Chine ou Europe;60;300;120;600
-05.01;5;Sécheur à bande;toutes;1;9,56;5,14;5,41;17100;64,5;Chine ou Europe;250;620;250;620
-05.02;5;Arrivée d'air chaud de la cogénération;toutes;1;1,38;5,96;3,97;900;0,0;Europe;15;40;15;40
-05.03;5;Cheminées d'air humide du sécheur;toutes;1;5,14;1,29;5,46;600;0,0;Europe;8;20;8;20
-06.01;6;Refroidisseur à contre-courant;toutes;1;2,13;3,27;3,98;2600;17,2;Chine ou Europe;28;78;28;78
-07.01;7;Tamis vibrant;toutes;1;3,31;3,62;3,55;2700;9,0;Chine ou Europe;25;65;25;65
-08.01;8;Enrobeuse à tambour;toutes;1;4,52;4,00;3,12;3500;14,8;Chine ou Europe;40;100;40;100
-08.02;8;Stockage et vidange des big bags;toutes;1;5,40;1,63;3,65;2100;7,4;Europe;35;80;35;80
-09.01;9;Magasin de boîtes à plat;toutes;1;4,63;1,20;3,54;620;0,0;Europe;3;8;3;8
-09.02;9;Formeuse de boîtes;toutes;1;1,74;2,00;2,18;950;3,5;Chine ou Europe;25;70;25;70
-09.03;9;Remplissage des boîtes;toutes;1;4,50;1,92;4,56;3200;10,5;Chine ou Europe;85;190;85;190
-10.01;10;Regroupeuse;toutes;1;2,50;1,75;2,00;1400;5,5;Chine ou Europe;35;90;35;90
-11.01;11;Palettiseur à portique;toutes;1;4,04;4,04;4,26;4800;12,0;Europe (Chine possible);90;220;90;220
-11.02;11;Banderoleuse;toutes;1;2,10;2,42;2,60;1100;3,0;Chine ou Europe;10;35;10;35
-12.01;12;Élévateur de réception;stockage amont;1;0,82;0,99;13,78;1660;11,0;Chine ou Europe;10;30;10;30
+01.05;1;Camion de livraison de farine;stockage amont;1;16,05;2,98;4,03;0;0,0;Transporteur;0;0;0;0
+02.01;2;Broyeur-calibreur;toutes;5;2,26;1,35;2,35;2600;133,1;Chine ou Europe;45;120;225;600
+03.01;3;Mélangeur-humidificateur;toutes;1;4,75;3,03;3,20;4200;34,4;Europe;75;175;75;175
+03.02;3;Préparation du liant et de l'eau;toutes;1;5,66;2,10;2,55;2400;16,5;Europe;60;140;60;140
+04.01;4;Assiette granulatrice;assiettes;3;4,59;6,27;6,21;14500;61,2;Europe ou Chine;90;260;270;780
+04.02;4;Crible des billes mouillées et broyeur de recyclage;assiettes;1;2,84;3,31;4,56;5200;17,5;Europe;75;180;75;180
+04.03;4;Presse à rouleaux (à l'essai);presses, à l'essai;2;2,98;2,86;3,75;9500;150,0;Chine ou Europe;90;260;180;520
+05.01;5;Sécheur à bande à plusieurs étages;toutes;1;13,95;5,97;7,53;60700;159,0;Europe;700;1495;700;1495
+05.02;5;Silo de chutes de bois;toutes;1;7,60;4,96;6,25;7500;5,5;Europe;60;130;60;130
+05.03;5;Chaudière biomasse d'appoint;toutes;1;10,60;4,90;14,14;26000;38,0;Europe;550;1150;550;1150
+05.04;5;Centrale d'air et récupération de chaleur;toutes;1;11,30;4,01;13,40;14500;148,0;Europe;220;480;220;480
+05.05;5;Réserve pour une chaudière plus grosse;toutes;1;12,36;5,81;5,95;0;0,0;Local;15;40;15;40
+05.06;5;Gaines d'air du sécheur;toutes;1;7,89;10,19;4,83;4200;0,0;Europe;70;160;70;160
+05.07;5;Réseau d'eau chaude;toutes;1;15,71;2,98;4,99;1500;11,0;Europe;35;90;35;90
+06.01;6;Refroidisseur à contre-courant;toutes;1;2,43;4,17;4,00;3600;17,6;Europe ou Chine;60;150;60;150
+07.01;7;Tamis vibrant final;toutes;1;3,99;4,27;4,20;2800;11,0;Europe ou Chine;43;110;43;110
+08.01;8;Enrobeuse à tambour;toutes;1;5,24;4,91;3,22;4600;14,8;Europe ou Chine;65;160;65;160
+08.02;8;Stockage et vidange des big bags;toutes;1;5,40;1,76;3,65;2100;7,4;Europe;35;80;35;80
+09.01;9;Magasin de boîtes à plat;toutes;1;7,36;1,20;3,54;620;0,0;Europe;3;8;3;8
+09.02;9;Formeuse de boîtes;toutes;2;1,74;2,00;2,20;950;3,5;Chine ou Europe;25;70;50;140
+09.03;9;Doseuse et fermeuse de boîtes;toutes;2;4,50;1,93;4,56;3200;10,5;Europe ou Chine;85;190;170;380
+10.01;10;Regroupeuse;toutes;2;2,50;1,76;2,20;1400;5,5;Chine ou Europe;35;90;70;180
+11.01;11;Palettiseur à portique;toutes;2;4,04;4,04;5,19;4800;12,0;Europe (Chine possible);90;220;180;440
+11.02;11;Banderoleuse;toutes;2;2,10;2,42;2,73;1100;3,0;Europe ou Chine;10;35;20;70
+12.01;12;Élévateur de réception;stockage amont;1;1,02;0,99;13,61;1640;11,0;Chine ou Europe;10;30;10;30
 12.02;12;Transporteur de la fosse;stockage amont;1;1,31;0,39;0,39;290;0,0;Chine ou Europe;6;15;6;15
 12.03;12;Transporteur de répartition;stockage amont;1;5,39;0,41;0,41;700;5,5;Chine ou Europe;6;15;6;15
 12.04;12;Transporteur de remplissage des silos;stockage amont;1;0,41;9,72;0,41;1170;5,5;Chine ou Europe;6;15;6;15
 12.05;12;Goulottes des silos amont;stockage amont;1;0,39;9,39;0,79;240;0,0;Chine ou Europe;2;6;2;6
-12.06;12;Élévateur du silo tampon;toutes;1;0,82;0,95;12,00;1460;7,5;Chine ou Europe;10;30;10;30
+12.06;12;Élévateur du silo tampon;toutes;1;1,02;0,95;12,00;1460;7,5;Chine ou Europe;10;30;10;30
 12.07;12;Convoyeur du stockage amont;stockage amont;1;5,14;0,49;0,49;670;7,5;Chine ou Europe;6;15;6;15
 12.08;12;Convoyeur de liaison directe;liaison directe;1;7,57;0,49;1,54;940;7,5;Chine ou Europe;12;30;12;30
 12.09;12;Goulotte du silo tampon;toutes;1;3,56;0,39;2,06;560;0,0;Chine ou Europe;2;6;2;6
-12.10;12;Élévateur des broyeurs;toutes;1;0,82;0,92;5,84;790;5,5;Chine ou Europe;10;30;10;30
-12.11;12;Vis de répartition des broyeurs;toutes;1;7,01;0,41;3,08;870;5,5;Chine ou Europe;6;15;6;15
+12.10;12;Élévateur des broyeurs;toutes;1;1,02;0,92;5,84;790;5,5;Chine ou Europe;10;30;10;30
+12.11;12;Vis de répartition des broyeurs;toutes;1;7,01;0,41;0,41;870;5,5;Chine ou Europe;6;15;6;15
 12.12;12;Goulottes des broyeurs;toutes;1;3,73;3,53;2,35;1350;0,0;Chine ou Europe;2;6;2;6
-12.13;12;Vis de collecte des broyeurs;toutes;1;6,36;5,82;0,39;1980;5,5;Chine ou Europe;10;25;10;25
-12.14;12;Vis de retour des bavures;variante a;1;6,59;4,26;0,39;1310;4,0;Chine ou Europe;10;25;10;25
-12.15;12;Élévateur du mélangeur;toutes;1;0,82;0,92;5,90;760;5,5;Chine ou Europe;10;30;10;30
-12.16;12;Goulotte du mélangeur;toutes;1;1,66;0,39;2,12;410;0,0;Chine ou Europe;2;6;2;6
-12.17;12;Élévateur de formation;toutes;1;0,82;0,92;6,40;820;5,5;Chine ou Europe;10;30;10;30
-12.18;12;Vis de sortie du mélangeur;toutes;1;1,35;0,41;0,41;260;3,0;Chine ou Europe;6;15;6;15
+12.13;12;Vis de collecte des broyeurs;toutes;1;6,36;5,91;0,39;1990;5,5;Chine ou Europe;10;25;10;25
+12.14;12;Élévateur du mélangeur;toutes;1;1,02;0,92;5,90;760;5,5;Chine ou Europe;10;30;10;30
+12.15;12;Goulotte du mélangeur;toutes;1;1,73;0,39;2,13;410;0,0;Chine ou Europe;2;6;2;6
+12.16;12;Vis du broyeur de secours;toutes;1;0,30;4,68;0,30;630;2,2;Chine ou Europe;6;15;6;15
+12.17;12;Goulottes du broyeur de secours;toutes;1;0,29;4,26;2,22;370;0,0;Chine ou Europe;2;6;2;6
+12.18;12;Vis de sortie du mélangeur;toutes;1;2,15;0,41;0,41;350;3,0;Chine ou Europe;6;15;6;15
 12.19;12;Goulotte de sortie du mélangeur;toutes;1;0,35;0,35;0,13;160;0,0;Chine ou Europe;2;6;2;6
-12.20;12;Vis d'amenée;variante a;1;1,72;0,39;2,71;300;3,0;Chine ou Europe;6;15;6;15
-12.21;12;Vis de partage;variante a;1;0,39;4,69;3,23;630;3,0;Chine ou Europe;6;15;6;15
-12.22;12;Goulottes d'alimentation;variante a;1;0,34;4,26;1,44;370;0,0;Chine ou Europe;2;6;2;6
-12.23;12;Vis d'amenée;variantes b et c;1;2,78;0,39;2,71;420;3,0;Chine ou Europe;6;15;6;15
-12.24;12;Vis de partage;variantes b et c;1;0,39;4,69;3,23;630;3,0;Chine ou Europe;6;15;6;15
-12.25;12;Goulottes d'alimentation;variantes b et c;1;0,34;4,26;1,94;480;0,0;Chine ou Europe;2;6;2;6
-12.26;12;Bande de sortie de presse 1;variante a;1;0,81;2,10;0,57;360;0,8;Chine ou Europe;4;14;4;14
-12.27;12;Bande de sortie de presse 2;variante a;1;0,81;2,10;0,57;360;0,8;Chine ou Europe;4;14;4;14
-12.28;12;Élévateur en Z du sécheur;variante a;1;7,51;0,90;5,50;1470;2,2;Chine ou Europe;18;45;18;45
-12.29;12;Bande de sortie de formation 1;variantes b et c;1;0,81;1,75;0,57;320;0,8;Chine ou Europe;4;14;4;14
-12.30;12;Bande de sortie de formation 2;variantes b et c;1;0,81;1,75;0,57;320;0,8;Chine ou Europe;4;14;4;14
-12.31;12;Goulottes de sortie de formation;variantes b et c;1;0,63;4,13;0,16;260;0,0;Chine ou Europe;2;6;2;6
-12.32;12;Élévateur en Z des sphéroniseurs;variantes b et c;1;2,02;0,90;3,25;620;2,2;Chine ou Europe;18;45;18;45
-12.33;12;Élévateur en Z du sécheur;variantes b et c;1;2,97;0,84;5,50;970;2,2;Chine ou Europe;18;45;18;45
-12.34;12;Élévateur en Z du refroidisseur;toutes;1;3,37;0,84;4,82;940;2,2;Chine ou Europe;18;45;18;45
-12.35;12;Élévateur en Z de transfert;toutes;1;2,34;0,84;6,34;1000;2,2;Chine ou Europe;18;45;18;45
-12.36;12;Bande de transfert 1;toutes;1;0,83;5,72;1,94;760;1,1;Chine ou Europe;4;14;4;14
-12.37;12;Bande de transfert 2;toutes;1;35,39;0,89;2,30;4020;3,0;Chine ou Europe;18;40;18;40
-12.38;12;Bande de transfert 3;toutes;1;0,83;5,47;2,64;730;1,1;Chine ou Europe;4;14;4;14
-12.39;12;Goulotte du tamis;toutes;1;0,39;0,39;1,46;310;0,0;Chine ou Europe;2;6;2;6
-12.40;12;Retour pneumatique des fines;toutes;1;7,71;10,59;5,73;3130;0,0;Chine ou Europe;4;10;4;10
-12.41;12;Couloir vibrant de l'enrobeuse;toutes;1;1,94;0,50;5,31;360;0,8;Chine ou Europe;3;8;3;8
-12.42;12;Élévateur en Z du remplissage;toutes;1;6,23;0,84;5,04;1280;2,2;Chine ou Europe;18;45;18;45
-12.43;12;Transfert de gomme guar;toutes;1;2,04;4,76;7,21;1320;0,0;Chine ou Europe;4;10;4;10
-12.44;12;Transfert de zéolite;toutes;1;1,67;4,86;7,21;1250;0,0;Chine ou Europe;4;10;4;10
-12.45;12;Convoyeur de boîtes vides;toutes;1;1,10;0,51;0,88;270;0,8;Chine ou Europe;2;6;2;6
-12.46;12;Convoyeur à boîtes;toutes;1;1,10;0,51;0,88;270;0,8;Chine ou Europe;2;6;2;6
-12.47;12;Convoyeur à colis;toutes;1;1,10;0,51;0,88;270;0,8;Chine ou Europe;2;6;2;6
-12.48;12;Convoyeur à palettes;toutes;1;1,05;1,01;0,40;270;0,8;Chine ou Europe;2;6;2;6
-12.49;12;Convoyeur de sortie;toutes;1;1,40;1,01;0,40;300;0,8;Chine ou Europe;2;6;2;6
-12.50;12;Vis du broyeur de secours;toutes;1;0,30;4,59;3,52;620;2,2;Chine ou Europe;6;15;6;15
-12.51;12;Goulottes du broyeur de secours;toutes;1;0,29;4,17;2,22;370;0,0;Chine ou Europe;2;6;2;6
+12.20;12;Élévateur des assiettes;assiettes;1;1,02;0,92;8,30;1030;5,5;Chine ou Europe;10;30;10;30
+12.21;12;Bande d'alimentation des assiettes;assiettes;1;14,35;0,89;0,44;1710;3,0;Chine ou Europe;16;38;16;38
+12.22;12;Goulottes à sabre des assiettes;assiettes;1;14,25;0,39;1,07;350;0,0;Chine ou Europe;2;6;2;6
+12.23;12;Bande de collecte des assiettes;assiettes;1;15,07;0,96;0,85;1790;2,2;Chine ou Europe;14;34;14;34
+12.24;12;Bande de collecte transversale;assiettes;1;0,87;2,51;0,62;410;1,1;Chine ou Europe;4;14;4;14
+12.25;12;Élévateur en Z du crible;assiettes;1;2,28;0,90;5,30;880;2,2;Chine ou Europe;18;45;18;45
+12.26;12;Goulotte des bonnes billes;assiettes;1;0,35;0,35;0,37;190;0,0;Chine ou Europe;2;6;2;6
+12.27;12;Élévateur en Z du sécheur;assiettes;1;2,49;0,91;7,67;1160;3,0;Chine ou Europe;18;45;18;45
+12.28;12;Bande des petites billes, départ;assiettes;1;0,71;2,64;1,05;420;0,8;Chine ou Europe;4;14;4;14
+12.29;12;Bande de retour des petites billes;assiettes;1;18,99;0,73;0,79;2220;1,5;Chine ou Europe;14;32;14;32
+12.30;12;Bande des petites billes, arrivée;assiettes;1;0,71;3,12;0,55;470;0,8;Chine ou Europe;4;14;4;14
+12.31;12;Goulottes des petites billes;assiettes;1;19,36;0,88;0,91;200;0,0;Chine ou Europe;2;6;2;6
+12.32;12;Bande des billes broyées, départ;assiettes;1;0,79;4,00;1,79;580;0,8;Chine ou Europe;4;14;4;14
+12.33;12;Bande de retour des billes broyées;assiettes;1;23,32;0,91;3,30;2700;2,2;Chine ou Europe;18;40;18;40
+12.34;12;Vis de recyclage;assiettes;1;0,33;3,60;0,33;510;1,5;Chine ou Europe;6;15;6;15
+12.35;12;Goulotte de recyclage;assiettes;1;0,29;0,29;0,22;170;0,0;Chine ou Europe;2;6;2;6
+12.36;12;Vis de retour des bavures;presses, à l'essai;1;13,19;4,26;0,39;2030;4,0;Chine ou Europe;10;25;10;25
+12.37;12;Élévateur des presses;presses, à l'essai;1;1,02;0,92;6,40;820;5,5;Chine ou Europe;10;30;10;30
+12.38;12;Vis d'amenée des presses;presses, à l'essai;1;7,45;0,39;0,39;930;3,0;Chine ou Europe;6;15;6;15
+12.39;12;Vis de partage des presses;presses, à l'essai;1;0,39;4,69;0,39;630;3,0;Chine ou Europe;6;15;6;15
+12.40;12;Goulottes des presses;presses, à l'essai;1;0,34;4,26;1,44;370;0,0;Chine ou Europe;2;6;2;6
+12.41;12;Bande de sortie de presse 1;presses, à l'essai;1;0,81;2,11;0,57;360;0,8;Chine ou Europe;4;14;4;14
+12.42;12;Bande de sortie de presse 2;presses, à l'essai;1;0,81;2,11;0,57;360;0,8;Chine ou Europe;4;14;4;14
+12.43;12;Élévateur en Z du sécheur (à l'essai);presses, à l'essai;1;13,81;0,94;7,67;2410;4,0;Chine ou Europe;18;45;18;45
+12.44;12;Élévateur en Z du refroidisseur;toutes;1;3,41;0,89;4,83;950;2,2;Chine ou Europe;18;45;18;45
+12.45;12;Élévateur en Z de transfert;toutes;1;1,66;0,89;6,34;920;2,2;Chine ou Europe;18;45;18;45
+12.46;12;Bande de transfert 1;toutes;1;0,83;5,34;0,44;720;1,1;Chine ou Europe;4;14;4;14
+12.47;12;Bande de transfert 2;toutes;1;53,24;0,91;0,44;5980;4,0;Chine ou Europe;26;58;26;58
+12.48;12;Bande de transfert 3;toutes;1;0,83;8,29;0,44;1040;1,1;Chine ou Europe;4;14;4;14
+12.49;12;Goulotte du tamis final;toutes;1;0,39;0,39;0,81;240;0,0;Chine ou Europe;2;6;2;6
+12.50;12;Retour pneumatique des fines;toutes;1;7,79;13,00;6,69;3610;0,0;Chine ou Europe;4;10;4;10
+12.51;12;Couloir vibrant de l'enrobeuse;toutes;1;2,10;0,50;0,61;380;0,8;Chine ou Europe;3;8;3;8
+12.52;12;Transfert de gomme guar;toutes;1;3,16;5,76;3,61;1590;0,0;Chine ou Europe;4;10;4;10
+12.53;12;Transfert de zéolite;toutes;1;2,79;5,86;3,41;1520;0,0;Chine ou Europe;4;10;4;10
+12.54;12;Élévateur en Z du conditionnement;toutes;1;6,33;0,91;6,09;1410;3,0;Chine ou Europe;18;45;18;45
+12.55;12;Répartiteur à volet;toutes;1;0,76;0,68;0,48;180;0,4;Europe;4;10;4;10
+12.56;12;Goulottes des doseuses;toutes;1;0,39;5,59;0,61;280;0,0;Chine ou Europe;2;6;2;6
+12.57;12;Bande vers la ligne 2;toutes;1;0,78;4,89;0,44;670;1,1;Chine ou Europe;4;14;4;14
+12.58;12;Convoyeur de boîtes vides, ligne 1;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.59;12;Convoyeur à boîtes, ligne 1;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.60;12;Convoyeur à colis, ligne 1;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.61;12;Convoyeur à palettes, ligne 1;toutes;1;1,16;1,19;0,40;280;0,8;Chine ou Europe;2;6;2;6
+12.62;12;Convoyeur de sortie, ligne 1;toutes;1;1,40;1,19;0,40;300;0,8;Chine ou Europe;2;6;2;6
+12.63;12;Convoyeur de boîtes vides, ligne 2;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.64;12;Convoyeur à boîtes, ligne 2;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.65;12;Convoyeur à colis, ligne 2;toutes;1;1,10;0,69;0,88;270;0,8;Chine ou Europe;2;6;2;6
+12.66;12;Convoyeur à palettes, ligne 2;toutes;1;1,16;1,19;0,40;280;0,8;Chine ou Europe;2;6;2;6
+12.67;12;Convoyeur de sortie, ligne 2;toutes;1;1,40;1,19;0,40;300;0,8;Chine ou Europe;2;6;2;6
+12.68;12;Vis de bois de la chaudière;toutes;1;2,99;1,00;1,54;460;4,0;Chine ou Europe;12;28;12;28
+12.69;12;Goulotte de bois à coupe-feu;toutes;1;0,39;0,39;0,12;160;0,0;Chine ou Europe;2;6;2;6
 13.01;13;Groupe d'extinction et centrale;toutes;1;2,30;0,94;1,90;480;5,5;Europe;15;35;15;35
-13.02;13;Filtre à manches et ventilateur;toutes;1;7,22;3,21;8,50;5200;56,9;Europe;60;140;60;140
-13.03;13;Réseau d'aspiration;variante a;1;33,04;18,02;6,37;2800;0,0;Europe;35;80;35;80
-13.04;13;Réseau d'aspiration;variantes b et c;1;33,04;18,02;6,37;2800;0,0;Europe;35;80;35;80
-13.05;13;Détection d'étincelles et extinction;toutes;1;38,08;7,73;6,58;260;0,5;Europe;35;80;35;80
-14.01;14;Stockage des palettes;toutes;1;5,86;6,85;6,10;3200;0,0;Local;8;18;8;18
+13.02;13;Filtre à manches et ventilateur;toutes;1;7,22;3,21;8,50;5700;56,9;Europe;65;155;65;155
+13.03;13;Réseau d'aspiration;assiettes;1;51,50;21,29;7,71;2800;0,0;Europe;35;80;35;80
+13.04;13;Réseau d'aspiration;presses, à l'essai;1;51,50;21,29;7,71;2800;0,0;Europe;35;80;35;80
+13.05;13;Détection d'étincelles et extinction;toutes;1;55,90;9,13;8,48;260;0,5;Europe;35;80;35;80
+14.01;14;Stockage des palettes;toutes;1;11,46;6,85;6,49;3200;0,0;Local;8;18;8;18
 14.02;14;Chariot élévateur;toutes;1;3,55;1,21;2,18;4300;0,0;Europe;25;45;25;45
-14.03;14;Armoires électriques et compresseur;toutes;1;7,63;0,92;2,10;3100;22,0;Europe;120;260;120;260
+14.03;14;Salle de contrôle;toutes;1;5,40;2,15;2,78;2600;4,0;Europe;45;110;45;110
+14.04;14;Armoires électriques et compresseur;toutes;1;7,63;1,00;2,10;3100;22,0;Europe;120;260;120;260
+14.05;14;Réseaux et éclairage du hall;toutes;1;56,02;24,02;4,73;9500;9,6;Local;180;420;180;420
 15.01;15;Laboratoire de contrôle qualité;toutes;1;3,40;2,13;2,50;1400;3,0;Europe;25;60;25;60

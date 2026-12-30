@@ -1,4 +1,4 @@
-"""Recalcule calculs.md depuis config.yaml. Usage : python calculs.py"""
+"""Recalcule calculs.md depuis config.yaml et essai.yaml. Usage : python calculs.py"""
 import math
 import os
 from common import bilan
@@ -16,7 +16,7 @@ def electricite(cfg, ligne, variante=None):
         f = p.m.fiche
         ab = f["kw"] * 0.7 if f["kw_absorbe"] is None else f["kw_absorbe"]
         ab = min(ab, f["kw"])
-        if p.liaison:
+        if p.liaison and p.m.etape == 12:
             liens[0] += f["kw"]
             liens[1] += ab
             liens[2] += bool(f["kw"])
@@ -29,161 +29,158 @@ def electricite(cfg, ligne, variante=None):
     return [(k, *v) for k, v in t.items()]
 
 
+def de(liant):
+    return "d'amidon" if liant == "amidon" else "de gomme guar"
+
+
 def budget(ligne, variante=None):
     """Prix des machines pour une variante, avec le stockage amont de 24 h : (bas, haut) en k€."""
     f = [p.m.fiche["prix_keur"] for p in ligne.presents(variante, "silos")]
     return sum(x[0] for x in f), sum(x[1] for x in f)
 
 
-def tableau_limites(cfg, d):
-    """Tableau « ce qui limite la ligne » pour les trois variantes, et la conclusion de chacune."""
-    l = {v: bilan.limites(cfg, d, v) for v in "abc"}
-    mx = {v: bilan.maximum(cfg, d, v) for v in "abc"}
-    ordre, base = {}, {}
-    for v in "abc":
-        for nom, x, b, normal in l[v]:
-            ordre[nom] = min(ordre.get(nom, 99), x)
-            base.setdefault(nom, b)
-    val = {v: {x[0]: (x[1], x[3]) for x in l[v]} for v in "abc"}
+def valeur(x):
+    """Valeur d'un paramètre d'essai, mise en forme."""
+    v, u = x["valeur"], x["unite"]
+    if isinstance(v, str):
+        return v
+    if u == "%":
+        return f"{fr(v * 100, 1).rstrip('0').rstrip(',')} %"
+    return f"{str(v).replace('.', ',')} {u}".strip()
 
-    def case(v, nom):
-        if nom not in val[v]:
-            return "–"
-        x, normal = val[v][nom]
-        return f"**{fr(x, 1)}**" if nom in mx[v][1] else fr(x, 1) if normal else f"({fr(x, 1)})"
-    L = ["| Étape | a, presses à rouleaux | b, extrusion | c, granulation | Base du calcul |", "|---|---:|---:|---:|---|"]
-    L += [f"| {nom} | {case('a', nom)} | {case('b', nom)} | {case('c', nom)} | {base[nom]} |" for nom in sorted(ordre, key=ordre.get)]
-    L += ["", "Débit maximal de produit fini, en t/h. En gras : ce qui limite la variante. Entre parenthèses : cas particulier, qui ne limite pas la marche normale.", ""]
-    for v, n in (("a", "Presses à rouleaux"), ("b", "Extrusion"), ("c", "Granulation")):
-        x, noms, suite, y = mx[v]
-        L.append(f"- **Variante {v} : {fr(x, 1)} t/h.** Limite : {', '.join(noms).lower()}. Limite suivante : {suite.lower()}, {fr(y, 1)} t/h.")
-    L += ["", "Pour la variante c, le débit des presses à granuler vient de deux fabricants : [Yuf](https://yufpelletmill.com/250kw-XGJ850-wood-pellet-machine) annonce 4 à 4,5 t/h pour 280 kW, et "
-          "[Jinzhao](https://woodpelletsmachinery.com/blog/industrial-ring-die-wood-pellet-mill-1-5-2-t-h-vs-3-4-t-h-what-actually-changes-447269.html) indique 1,1 t/h à 17 % d'humidité au lieu de 1,8 t/h à 11 %.",
-          "Le débit des presses à rouleaux et des sphéroniseurs n'est confirmé par aucun fabricant pour du bois. Les vis, élévateurs et bandes ne sont pas dans ce tableau."]
+
+def tableau_essai(cfg):
+    """Valeurs à confirmer par l'essai sur assiette, avec leur source actuelle."""
+    L = ["| Valeur | Aujourd'hui | Type | Source |", "|---|---:|---|---|"]
+    return L + [f"| {x['nom']} | {valeur(x)} | {x['type']} | {x['source']} |" for x in cfg["essai_sources"].values()]
+
+
+def tableau_limites(cfg, d, variantes="g"):
+    """Tableau « ce qui limite la ligne »."""
+    L = []
+    for v in variantes:
+        mx, noms, suite, y = bilan.maximum(cfg, d, v)
+        L += ["| Étape | Maximum (t/h) | Base du calcul |", "|---|---:|---|"]
+        for nom, x, base, normal in bilan.limites(cfg, d, v):
+            L.append(f"| {nom} | {'**' + fr(x, 1) + '**' if nom in noms else fr(x, 1) if normal else '(' + fr(x, 1) + ')'} | {base} |")
+        L += ["", "En gras : ce qui limite la ligne. Entre parenthèses : cas particulier, qui ne limite pas la marche normale.", "",
+              f"**Maximum de la ligne : {fr(mx, 1)} t/h**, limité par : {', '.join(noms).lower()}. Limite suivante : {suite.lower()}, {fr(y, 1)} t/h."]
     return L
 
 
+def tableau_chaleur(cfg):
+    """Chaleur, chaudière et bois, avec et sans récupération, pour chaque humidité comparée."""
+    c = cfg["capacite"]
+    P, X = c["nominale_t_h"], 6
+    L = [f"| Humidité | Récupération | Eau évaporée, {P:g} / {X} t/h | Chaleur, {P:g} / {X} t/h (MW) | Chaudière pour {c['mecanique_t_h']:g} t/h (MW) | Bois à {P:g} t/h (t/h) | Bois par an (t) | Maximum sans chaudière (t/h) |", "|---:|---|---:|---:|---:|---:|---:|---:|"]
+    ref = cfg["essai"]["humidite_billes_mouillees"]
+    for h in sorted({*cfg["procede"]["humidites_comparees"], ref}):
+        for r in (True, False):
+            a, b = (bilan.sechage(cfg, bilan.matiere(cfg, p, "g", h), r) for p in (P, X))
+            ea, eb = (bilan.matiere(cfg, p, "g", h)["eau_evaporee"] for p in (P, X))
+            g = "**" if h == ref and r else ""
+            cel = [f"{h * 100:g} %", "avec" if r else "sans", f"{fr(ea, 1)} / {fr(eb, 1)}", f"{fr(a['kw'] / 1000, 2)} / {fr(b['kw'] / 1000, 2)}", fr(bilan.chaudiere_kw(cfg, h, r) / 1000, 2), fr(a["bois_t_h"], 2), fr(bilan.bois_an(cfg, h, r), 0),
+                   fr(bilan.debit_max_chaleur(cfg, cfg["cogeneration"]["puissance_mw"] * 1000, h, r), 1)]
+            L.append("| " + " | ".join(f"{g}{x}{g}" for x in cel) + " |")
+    return L
+
+
+def tableau_volume(cfg):
+    v, ref = bilan.vente_volume(cfg), cfg["produit"]["densite_reference_kg_l"]
+    return ["| | Valeur |", "|---|---:|", f"| Litres par heure, à {cfg['capacite']['nominale_t_h']:g} t/h | {fr(v['litres_h'], 0)} |", f"| Litres par an, en {fr(v['heures'], 0)} h | {fr(v['litres_an'] / 1e6, 1)} millions |", f"| Boîtes de {cfg['emballage']['boite']['volume_l']:g} L par an | {fr(v['boites_an'] / 1e6, 2)} millions |",
+            f"| Palettes par an | {fr(v['palettes_an'], 0)} |", f"| Camions de produit fini par an | {fr(v['camions_an'], 0)} |", f"| Produit pour ces boîtes, à {fr(cfg['essai']['densite_vrac_kg_l'], 2)} kg/L | {fr(v['produit_t'], 0)} t |",
+            f"| Produit pour ces boîtes, à {fr(ref, 2)} kg/L | {fr(v['produit_ref_t'], 0)} t |", f"| **Farine de bois économisée par an** | **{fr(v['economie_t'], 0)} t** |"]
+
+
 def rediger(cfg, ligne):
-    d, c = ligne.d, cfg["capacite"]
+    d, c, e, b = ligne.d, cfg["capacite"], cfg["essai"], cfg["emballage"]
     et = next(p.m for p in ligne.poses if p.m.ident == "detection_etincelles")
     va, tr = cfg["aspiration"]["vitesse_conduits_m_s"], cfg["etincelles"]["temps_reaction_s"]
-    P = (c["nominale_t_h"], c["mecanique_t_h"])
-    m = {(v, p): bilan.matiere(cfg, p, v) for v in "abc" for p in P}
-    s = {k: bilan.sechage(cfg, x) for k, x in m.items()}
-    col = [(v, p) for v in "abc" for p in P]
-    L = ["# Bilan matière et énergie", "", "Fichier généré par `python calculs.py` depuis `config.yaml`. Ne pas le modifier à la main.", "",
-         f"Régime nominal : {P[0]:g} t/h. Capacité mécanique : {P[1]:g} t/h. À {P[0]:g} t/h, il faut {fr(c['production_annuelle_t'] / P[0], 0)} h de marche par an pour {fr(c['production_annuelle_t'], 0)} t.", "",
-         "- **Variante a** : presses à rouleaux, sans réhumidification.", f"- **Variante b** : extrusion et sphéronisation, pâte à {cfg['formation']['b_extrusion']['humidite_pate'] * 100:.0f} % d'humidité.", f"- **Variante c** : presses à granuler à filière annulaire, puis sphéronisation, avec {cfg['formation']['c_granulation']['fines_tamis'] * 100:.0f} % de fines au tamis.", "",
-         "## Bilan matière (t/h)", "", "| Flux | " + " | ".join(f"{v}, {p:g} t/h" for v, p in col) + " |", "|---|" + "---:|" * len(col)]
-    for nom, k in (("Farine livrée", "farine"), ("Pertes", "pertes"), ("Fines recyclées du tamis", "fines"), ("Bavures recyclées des presses", "bavures"), ("Eau ajoutée", "eau_ajoutee"),
-                   ("Entrée formation des billes", "formation"), ("Entrée sécheur", "entree_secheur"), ("**Eau évaporée**", "eau_evaporee"), ("Sortie sécheur", "sortie_secheur"),
-                   ("Billes conformes", "billes"), ("Gomme guar", "guar"), ("Zéolite", "zeolite"), ("Eau de brumisation", "brumisation"), ("**Produit fini**", "produit")):
-        L.append(f"| {nom} | " + " | ".join(fr(m[k2][k], 3 if m[k2][k] < 0.2 else 2) for k2 in col) + " |")
-    L.append("| Humidité à l'entrée du sécheur | " + " | ".join(fr(m[k]["humidite_entree_secheur"] * 100, 1) + " %" for k in col) + " |")
-    x = m[("a", P[0])]
-    ferm = x["farine"] - x["pertes"] - x["eau_evaporee"] + x["guar"] + x["zeolite"] + x["brumisation"]
-    L += ["", f"Contrôle à {P[0]:g} t/h, variante a : farine − pertes − eau évaporée + enrobage + brumisation = {fr(ferm, 3)} t/h.", "",
-          "## Emballage", "", "| | " + " | ".join(f"{p:g} t/h" for p in P) + " |", "|---|---:|---:|"]
-    for nom, k, n in (("Boîtes par minute", "boites_min", 1), ("Colis par heure", "colis_h", 0), ("Palettes par heure", "palettes_h", 1)):
-        L.append(f"| {nom} | " + " | ".join(fr(m[("a", p)][k], n) for p in P) + " |")
-    q, g = d["cartons"], d["big_bags"]
-    L += ["", "Réserves, au débit nominal :", "", f"- Boîtes à plat : {q['palettes']} palettes de {fr(q['par_palette'], 0)} boîtes, soit {fr(q['autonomie_h'], 0)} h.",
-          f"- Gomme guar : un big bag de {cfg['big_bags']['guar_kg']} kg dure {fr(g['guar_h'], 1)} h. Zéolite : un big bag de {fr(cfg['big_bags']['zeolite_kg'], 0)} kg dure {fr(g['zeolite_h'], 1)} h."]
-    b = bilan.boite(cfg)
-    e = cfg["emballage"]
-    if b["masse_max_kg"] < e["boite"]["masse_kg"]:
-        L += ["", f"**Volume de la boîte : à corriger.** {e['boite']['longueur']} × {e['boite']['largeur']} × {e['boite']['hauteur']} mm font {fr(b['exterieur_l'], 1)} L à l'extérieur, mais environ {fr(b['interieur_l'], 1)} L à l'intérieur "
-              f"avec un carton de {fr(e['boite']['epaisseur_carton'], 1)} mm. Il faut {fr(b['besoin_l'], 1)} L pour {e['boite']['masse_kg']:g} kg à {fr(cfg['produit']['densite_vrac_kg_l'], 2)} kg/L. "
-              f"La boîte contiendrait donc au plus {fr(b['masse_max_kg'], 1)} kg. Solutions : hauteur d'au moins {b['hauteur_mini_mm']:.0f} mm, ou billes tassées à {fr(e['boite']['masse_kg'] / b['interieur_l'], 2)} kg/L.", ""]
-    else:
-        import copy
-        c3 = copy.deepcopy(cfg)
-        c3["emballage"]["boite"]["epaisseur_carton"] = 3.0
-        L += ["", f"**Volume de la boîte : suffisant, mais sans marge.** {e['boite']['longueur']} × {e['boite']['largeur']} × {e['boite']['hauteur']} mm font {fr(b['exterieur_l'], 1)} L à l'extérieur et {fr(b['interieur_l'], 2)} L à l'intérieur "
-              f"avec un carton de {fr(e['boite']['epaisseur_carton'], 1)} mm, soit {fr(b['masse_max_kg'], 2)} kg à {fr(cfg['produit']['densite_vrac_kg_l'], 2)} kg/L. "
-              f"Avec un carton de 3 mm, il faudrait {math.ceil(bilan.boite(c3)['hauteur_mini_mm'])} mm de haut. Fixer la hauteur finale après avoir choisi le carton et mesuré la densité des billes.", ""]
-    L += [
-          "## Séchage", "", "| | " + " | ".join(f"{v}, {p:g} t/h" for v, p in col) + " |", "|---|" + "---:|" * len(col),
-          "| Puissance thermique (MW) | " + " | ".join(fr(s[k]["kw"] / 1000) for k in col) + " |",
-          f"| Part de la cogénération ({fr(cfg['cogeneration']['puissance_mw'], 1)} MW) | " + " | ".join(f"{s[k]['taux_cogeneration'] * 100:.0f} %" for k in col) + " |",
-          "| Air chaud (m³/h) | " + " | ".join(fr(s[k]["air_m3_h"], 0) for k in col) + " |",
-          "| Surface de bande nécessaire (m²) | " + " | ".join(fr(s[k]["surface_m2"], 0) for k in col) + " |", "",
-          f"Sécheur modélisé : {fr(d['secheur_surface'], 1)} m², pour {fr(s[('a', P[1])]['surface_m2'], 0)} m² nécessaires en variante a. Hypothèse : {fr(cfg['secheur']['consommation_kwh_kg_eau'], 2)} kWh par kg d'eau et air à {cfg['cogeneration']['temperature_air']} °C.", ""]
-    for v in "abc":
-        q = bilan.debit_max(cfg, v, d["secheur_surface"])
-        L.append(f"- Variante {v} : la chaleur permet {fr(q['chaleur'], 1)} t/h de produit, la bande {fr(q['bande'], 1)} t/h. Limite réelle : **{fr(min(q.values()), 1)} t/h**.")
-    lim = min(bilan.debit_max(cfg, "b", d["secheur_surface"]).values())
-    if lim < P[0]:
-        L += ["", f"> **La variante b n'atteint pas {P[0]:g} t/h avec cette installation.** Il faudrait environ {fr(s[('b', P[0])]['kw'] / 1000, 1)} MW de chaleur et {fr(s[('b', P[0])]['surface_m2'], 0)} m² de bande."]
-    L += ["", "## Ce qui limite la ligne", ""] + tableau_limites(cfg, d) + ["", "## Dimensionnement", "",
-          f"- Broyeurs : {d['nb_broyeurs']} en service et {cfg['broyeur']['secours']} de secours, de {cfg['broyeur']['capacite_t_h']:g} t/h, pour {fr(m[('a', P[1])]['farine'])} t/h de farine.",
-          f"- Mélangeur, refroidisseur, enrobeuse et doseurs : dimensionnés pour {c['auxiliaires_t_h']:g} t/h de produit fini.",
-          f"- Presses à rouleaux : {cfg['formation']['a_presse']['nombre']} unités, {fr(d['billes_s'], 0)} billes par seconde au total, rouleaux à {fr(d['tr_min_rouleau'], 0)} tr/min ({fr(d['vitesse_rouleau_m_s'])} m/s).",
-          f"- Densité visée d'une bille : {fr(d['densite_bille'])}, contre {fr(cfg['farine']['densite_kg_m3'] / 1000)} pour la farine en vrac.",
-          f"- Sphéroniseurs (variantes b et c) : {d['nb_spheroniseurs']} disques de {cfg['formation']['b_extrusion']['diametre_disque']} mm.",
-          f"- Séjour dans le sécheur : environ {d['residence_min']:.0f} min, à confirmer par essai.",
-          f"- Stockage amont : {fr(d['amont_t'], 0)} t, soit {fr(d['amont_m3'], 0)} m³ pour {cfg['stockage_amont']['autonomie_h']} h. Livraisons : environ {fr(d['camions_jour'], 0)} camions de 90 m³ par jour.",
-          f"- Silo tampon : {cfg['silo_tampon']['volume_m3']} m³, soit {fr(d['tampon_h'], 1)} h d'autonomie.",
+    P = (c["nominale_t_h"], 6.0, c["mecanique_t_h"])
+    m = {p: bilan.matiere(cfg, p, "g") for p in P}
+    s = {p: bilan.sechage(cfg, m[p]) for p in P}
+    tete = lambda: ["| | " + " | ".join(f"{p:g} t/h" for p in P) + " |", "|---|" + "---:|" * len(P)]
+    rang = lambda nom, f, n=2: f"| {nom} | " + " | ".join(fr(f(p), n) for p in P) + " |"
+    L = ["# Bilans matière, eau et énergie", "", "Fichier généré par `python build.py` depuis `essai.yaml` et `config.yaml`. Ne pas le modifier à la main.", "",
+         f"Régime nominal : {P[0]:g} t/h. Capacité des machines : {P[2]:g} t/h au minimum. À {P[0]:g} t/h, il faut {fr(c['production_annuelle_t'] / P[0], 0)} h de marche par an pour {fr(c['production_annuelle_t'], 0)} t.", "",
+         "Procédé : granulation par croissance sur assiettes, puis séchage sur bande et enrobage à sec.", "", "## À confirmer par l'essai sur assiette", "", *tableau_essai(cfg), "", "Ces valeurs sont dans `essai.yaml`. Après un changement, `python build.py` recalcule tout.", "",
+         "## Bilan matière (t/h)", "", *tete()]
+    for nom, k in (("Farine livrée", "farine"), ("Pertes", "pertes"), ("Liant", "liant"), ("Eau ajoutée", "eau_ajoutee"), ("Fines sèches recyclées au mélangeur", "fines"), ("Grosses billes broyées, recyclées au mélangeur", "grosses"), ("Petites billes recyclées aux assiettes", "petites"),
+                   ("Sortie du mélangeur", "melange"), ("Sortie des assiettes, tout-venant", "sortie_formation"), ("Billes mouillées vers le sécheur", "entree_secheur"), ("**Eau évaporée**", "eau_evaporee"), ("Sortie du sécheur", "sortie_secheur"), ("Billes sèches conformes", "billes"),
+                   ("Gomme guar", "guar"), ("Zéolite", "zeolite"), ("Eau de brumisation", "brumisation"), ("**Produit fini**", "produit")):
+        L.append(rang(nom, lambda p: m[p][k], 3 if m[P[0]][k] < 0.2 else 2))
+    x = m[P[0]]
+    ferm = x["farine"] - x["pertes"] + x["liant"] + x["eau_ajoutee"] - x["eau_evaporee"] + x["guar"] + x["zeolite"] + x["brumisation"]
+    L += ["", f"Contrôle à {P[0]:g} t/h : farine − pertes + liant + eau ajoutée − eau évaporée + enrobage + brumisation = {fr(ferm, 3)} t/h.", "",
+          f"**Taux de recyclage : {x['recyclage'] * 100:.0f} %** du débit utile. Les assiettes et le crible traitent donc {fr(1 + x['recyclage'], 2)} fois le débit de billes bonnes.", "",
+          "## Bilan d'eau (t/h)", "", *tete(), rang("Eau de la farine", lambda p: m[p]["farine"] * cfg["farine"]["humidite"]), rang("Eau et solution de liant au mélangeur", lambda p: m[p]["eau_melangeur"]), rang("Eau et solution de liant sur les assiettes", lambda p: m[p]["eau_assiettes"]),
+          rang("Eau évaporée au sécheur", lambda p: m[p]["eau_evaporee"]), rang("Eau dans le produit sec", lambda p: m[p]["billes"] * cfg["produit"]["humidite_sortie_secheur"]), "",
+          f"Solution de liant : {fr(x['solution'] * 1000, 0)} L/h à {x['concentration'] * 100:.0f} % {de(e['liant'])}, à {P[0]:g} t/h.", "",
+          "## Séchage et chaleur", "", *tableau_chaleur(cfg), "", f"En gras : le réglage actuel. Bois par an pour {fr(c['production_annuelle_t'], 0)} t de produit. La cogénération ({fr(cfg['cogeneration']['puissance_mw'], 1)} MW, à confirmer) fournit toujours la première part de la chaleur.", "",
+          f"- **Récupération de chaleur :** {fr(bilan.kwh_par_kg(cfg, True), 2)} kWh par kg d'eau évaporée, contre {fr(bilan.kwh_par_kg(cfg, False), 2)} sans. Recirculation de {cfg['secheur']['part_recirculee'] * 100:.0f} % de l'air, échangeur à {cfg['secheur']['efficacite_echangeur'] * 100:.0f} % d'efficacité (hypothèses).",
+          f"- **Chaudière installée :** {fr(d['chaudiere_kw'] / 1000, 2)} MW, marge de {cfg['chaudiere']['marge'] * 100:.0f} % comprise. Sans récupération, il faudrait {fr(d['chaudiere_sans_kw'] / 1000, 2)} MW.",
+          f"- **Réserve :** place, dalle et raccordements pour {fr(d['reserve_kw'] / 1000, 1)} MW, soit le cas à {cfg['chaudiere']['reserve_humidite'] * 100:.0f} % d'humidité, même sans récupération.",
+          f"- **Sécheur :** {cfg['secheur']['nombre_etages']} étages de {fr(d['secheur_long_bande'] / 1000, 1)} × {fr(cfg['secheur']['largeur_bande'] / 1000, 1)} m, soit {fr(d['secheur_surface'], 0)} m². Premier étage de croûtage : {cfg['secheur']['couche_croutage_mm']} mm de billes, air à {cfg['secheur']['temperature_croutage']} °C. Séjour : environ {d['sejour_secheur_min']:.0f} min.",
+          f"- **Air :** {fr(d['secheur_air'], 0)} m³/h à travers les bandes à {P[2]:g} t/h, dont {fr(d['secheur_air_neuf'], 0)} d'air neuf.",
+          "- **Pourquoi une bande :** les billes mouillées sont fragiles. Un lit fluidisé ou un tambour les brasserait et les casserait ; sur une bande, elles restent immobiles pendant que la croûte se forme.", "",
+          "## Conditionnement et vente au volume", "", *tete(), rang("Boîtes par minute", lambda p: m[p]["boites_min"], 1), rang("Colis par heure", lambda p: m[p]["colis_h"], 0), rang("Palettes par heure", lambda p: m[p]["palettes_h"], 1), "",
+          f"- **Boîte :** {b['boite']['volume_l']:g} L, soit environ {fr(b['boite']['masse_kg'], 1)} kg à {fr(e['densite_vrac_kg_l'], 2)} kg/L. **Colis :** {b['boites_par_colis']} boîtes, {fr(b['colis']['masse_kg'], 1)} kg.",
+          f"- **Palette :** {b['palette']['colis']} colis en {b['palette']['couches']} couches, {fr(b['palette']['hauteur_chargee'] / 1000, 2)} m de haut, {fr(b['palette']['masse_kg'], 0)} kg de produit.",
+          f"- **Camion :** {bilan.palettes_par_camion(cfg)} palettes, soit {fr(bilan.palettes_par_camion(cfg) * (b['palette']['masse_kg'] + b['palette']['tare_kg']) / 1000, 1)} t. Environ {fr(m[P[0]]['camions_jour'], 0)} camions par jour en marche continue.",
+          f"- **Marge des doseuses :** {cfg['cadences']['lignes']} lignes de {cfg['cadences']['doseuse_boites_min']} boîtes/min pour {fr(m[P[0]]['boites_min'], 0)} nécessaires à {P[0]:g} t/h, soit {(cfg['cadences']['lignes'] * cfg['cadences']['doseuse_boites_min'] / m[P[0]]['boites_min'] - 1) * 100:.0f} %. À {P[2]:g} t/h, il reste {(cfg['cadences']['lignes'] * cfg['cadences']['doseuse_boites_min'] / m[P[2]]['boites_min'] - 1) * 100:.0f} %.",
+          f"- **Volume de la boîte :** {fr(bilan.boite(cfg)['interieur_l'], 2)} L à l'intérieur avec un carton de {fr(b['boite']['epaisseur_carton'], 1)} mm : tout juste {b['boite']['volume_l']:g} L.", "", *tableau_volume(cfg), "",
+          "La vente au volume suppose que l'étiquette annonce des litres. Une bille plus légère absorbe aussi moins de liquide par litre : à vérifier pendant l'essai.", "",
+          "## Ce qui limite la ligne", "", *tableau_limites(cfg, d), "", "Les vis, élévateurs et bandes ne sont pas dans ce tableau : leur débit doit être vérifié par le fabricant.", "", "## Dimensionnement", "",
+          f"- Broyeurs : {d['nb_broyeurs']} en service et {cfg['broyeur']['secours']} de secours, de {cfg['broyeur']['capacite_t_h']:g} t/h et {d['kw_broyeur']:g} kW, pour {fr(m[P[2]]['farine'])} t/h de farine à {e['finesse_broyage_um']:g} µm.",
+          f"- Assiettes : {cfg['formation']['assiettes']['nombre']} de {fr(cfg['formation']['assiettes']['diametre'] / 1000, 1)} m, {fr(d['charge_assiette_kg'], 0)} kg de billes chacune, séjour d'environ {d['sejour_assiette_min']:.0f} min.",
+          f"- Refroidisseur : {fr(d['refroidisseur_m3'], 1)} m³. Enrobeuse : tambour de {fr(d['enrobeuse_m3'], 1)} m³.",
+          f"- Stockage amont : {fr(d['amont_t'], 0)} t, soit {fr(d['amont_m3'], 0)} m³ pour {cfg['stockage_amont']['autonomie_h']} h. Environ {fr(d['camions_jour'], 0)} livraisons de 90 m³ par jour. Silo tampon : {fr(d['tampon_h'], 1)} h.",
+          f"- Boîtes à plat : {d['cartons']['palettes']} palettes, soit {fr(d['cartons']['autonomie_h'], 0)} h. Silo de bois : {d['silo_bois_m3']} m³, soit environ {cfg['chaudiere']['autonomie_silo_h']} h.",
           f"- Aspiration : {fr(d['aspiration_m3_h'], 0)} m³/h, {fr(d['filtre_m2'], 0)} m² de filtre, ventilateur de {d['kw_aspiration']:g} kW.",
           f"- Étincelles à l'entrée du filtre : {fr(et.distance_filtre_m, 1)} m entre détection et injection. À {va:g} m/s, il en faut au moins {fr(va * tr, 1)} pour un temps de réaction de {fr(tr * 1000, 0)} ms.", "",
-          "## Budget et puissance par variante", "", "| | a | b | c |", "|---|---:|---:|---:|",
-          "| Prix des machines (M€) | " + " | ".join("{} à {}".format(*(fr(x / 1000, 1) for x in budget(ligne, v))) for v in "abc") + " |",
-          "| Puissance installée (kW) | " + " | ".join(fr(sum(x[2] for x in electricite(cfg, ligne, v)), 0) for v in "abc") + " |",
-          "| Puissance absorbée (kW) | " + " | ".join(fr(sum(x[3] for x in electricite(cfg, ligne, v)), 0) for v in "abc") + " |", "",
-          "Prix estimés, sans devis, avec le stockage amont de 24 h. Transport, montage, génie civil et bâtiment exclus. Puissances absorbées estimées à la capacité mécanique.", "",
-          f"## Électricité (variante {cfg['formation']['variante']})", "", "| Machine | Quantité | Installée (kW) | Absorbée (kW) |", "|---|---:|---:|---:|"]
-    el = electricite(cfg, ligne)
-    for n, q, i, a in el:
-        L.append(f"| {n} | {q} | {fr(i, 1)} | {fr(a, 1)} |")
+          "## Budget", "", "Prix des machines : **{} à {} M€**.".format(*(fr(v / 1000, 1) for v in budget(ligne, "g"))) + " Estimation sans devis, avec le stockage amont de 24 h. Transport, montage, génie civil et bâtiment exclus.", "",
+          "## Électricité", "", "| Machine | Quantité | Installée (kW) | Absorbée (kW) |", "|---|---:|---:|---:|"]
+    el = electricite(cfg, ligne, "g")
+    L += [f"| {n} | {q} | {fr(i, 1)} | {fr(a, 1)} |" for n, q, i, a in el]
     ti, ta = sum(r[2] for r in el), sum(r[3] for r in el)
-    L += [f"| **Total** | | **{fr(ti, 0)}** | **{fr(ta, 0)}** |", "",
-          f"Consommation : environ {fr(ta / P[1], 0)} kWh par tonne à {P[1]:g} t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).", "",
-          "## Limites", "", "Bilan simplifié, à l'équilibre, sans pertes thermiques détaillées ni courbe de séchage. Les ratios viennent de `config.yaml` et sont des hypothèses à valider par essai ou par un fournisseur.", ""]
+    pp, _, _, _ = bilan.maximum(cfg, d, "p")
+    L += [f"| **Total** | | **{fr(ti, 0)}** | **{fr(ta, 0)}** |", "", f"Consommation : environ {fr(ta / P[2], 0)} kWh par tonne à {P[2]:g} t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).", "",
+          "## Presses à rouleaux, à l'essai", "", f"Gardées dans le modèle, masquées par défaut. Elles forment des lentilles et non des billes. Maximum calculé : {fr(pp, 1)} t/h, non prouvé pour du bois.", "",
+          "## Limites", "", "Bilan simplifié, à l'équilibre, sans courbe de séchage. Les ratios viennent de `essai.yaml` et `config.yaml` : ce sont des hypothèses à valider par essai ou par un fournisseur.", ""]
     return "\n".join(L)
 
 
 def sommaire(cfg, ligne):
     """SOMMAIRE.md : la ligne en une page."""
-    d, c, e, h = ligne.d, cfg["capacite"], cfg["emballage"], cfg["hall"]
-    P, v = c["nominale_t_h"], cfg["formation"]["variante"]
-    m = bilan.matiere(cfg, P, "a")
+    d, c, e, h, E = ligne.d, cfg["capacite"], cfg["emballage"], cfg["hall"], cfg["essai"]
+    P = c["nominale_t_h"]
+    m, p = d["n"], cfg["produit"]
     s = bilan.sechage(cfg, m)
-    el = electricite(cfg, ligne, "a")
-    mx = {k: bilan.maximum(cfg, d, k) for k in "abc"}
-    bu = {k: "{} à {} M€".format(*(fr(x / 1000, 1) for x in budget(ligne, k))) for k in "abc"}
-    b, p = e["boite"], cfg["produit"]
-    F = cfg["formation"]["c_granulation"]
+    el = electricite(cfg, ligne, "g")
+    mx, noms, *_ = bilan.maximum(cfg, d, "g")
+    v = bilan.vente_volume(cfg)
+    b, a = e["boite"], cfg["formation"]["assiettes"]
+    cog = cfg["cogeneration"]["puissance_mw"] * 1000
     return "\n".join([
         "# Ligne Wood Pearl : sommaire", "", "Fichier généré par `python build.py`. Étude de concept, non certifiée.", "", "| | |", "|---|---|",
-        f"| Débit | {P:g} t/h en marche normale, {fr(mx['a'][0], 1)} t/h au maximum calculé (à prouver par un essai de pressage) |",
-        f"| Production | {fr(c['production_annuelle_t'], 0)} t par an, en {fr(c['production_annuelle_t'] / P, 0)} h de marche |",
-        f"| Produit | billes de {fr(p['diametre_bille_mm'], 1)} mm, {p['humidite_sortie_secheur'] * 100:g} % d'humidité, {p['guar'] * 100:g} % de gomme guar, {p['zeolite'] * 100:g} % de zéolite |",
-        f"| Emballage | boîte de {b['masse_kg']:g} kg ({b['longueur']} × {b['largeur']} × {b['hauteur']} mm), colis de {e['boites_par_colis']} boîtes, palette de {e['palette']['colis_par_couche'] * e['palette']['couches']} colis ({e['palette']['masse_kg']} kg) |",
-        f"| Cadence à {P:g} t/h | {fr(m['boites_min'] * 60, 0)} boîtes et {fr(m['palettes_h'], 1)} palettes par heure |",
-        f"| Bâtiment | hall de {h['longueur'] / 1000:g} × {h['largeur'] / 1000:g} × {h['hauteur'] / 1000:g} m, deux rangées, deux quais |",
-        f"| Électricité | {fr(sum(x[2] for x in el), 0)} kW installés, {fr(sum(x[3] for x in el), 0)} kW absorbés à {c['mecanique_t_h']:g} t/h |",
-        f"| Chaleur | {fr(s['kw'] / 1000)} MW, soit {s['taux_cogeneration'] * 100:.0f} % de la cogénération supposée ({fr(cfg['cogeneration']['puissance_mw'], 1)} MW) |",
-        f"| Prix des machines | {bu['a']}, estimation sans devis |", "", "## Parcours de la matière", "",
-        f"1. **Réception :** deux silos ({cfg['stockage_amont']['autonomie_h']} h), puis un silo tampon.",
-        f"2. **Broyage :** {d['nb_broyeurs']} broyeurs de {cfg['broyeur']['capacite_t_h']:g} t/h en service, {cfg['broyeur']['secours']} de secours.",
-        f"3. **Mélange** avec les fines et les bavures recyclées, dimensionné pour {c['auxiliaires_t_h']:g} t/h.",
-        "4. **Formation des billes**, selon la variante ci-dessous.", f"5. **Séchage** sur {fr(d['secheur_surface'], 0)} m² de bande, à l'air de la cogénération ({cfg['cogeneration']['temperature_air']} °C).",
-        f"6. **Refroidissement** ({c['auxiliaires_t_h']:g} t/h), puis retour au début de la rangée avant.", f"7. **Tamisage** ({cfg['tamis']['capacite_t_h']:g} t/h entrants), avec retour des fines au mélangeur.",
-        f"8. **Enrobage** de gomme guar et de zéolite ({c['auxiliaires_t_h']:g} t/h), depuis des big bags.",
-        f"9. **Mise en boîtes :** formeuse, doseuse et fermeuse à {cfg['cadences']['doseuse_boites_min']} boîtes/min.",
-        f"10. **Fin de ligne :** regroupeuse et palettiseur à {cfg['cadences']['palettiseur_colis_h']} colis/h, banderoleuse, stockage, camion.", "", "## Les trois variantes", "",
-        "| | a, presses à rouleaux | b, extrusion | c, granulation |", "|---|---|---|---|",
-        "| Débit maximal | " + " | ".join(f"**{fr(mx[k][0], 1)} t/h**" for k in "abc") + " |", "| Ce qui limite | " + " | ".join(", ".join(mx[k][1]).lower() for k in "abc") + " |",
-        "| Prix des machines | " + " | ".join(bu[k] for k in "abc") + " |",
-        "| Puissance installée | " + " | ".join(fr(sum(x[2] for x in electricite(cfg, ligne, k)), 0) + " kW" for k in "abc") + " |",
-        f"| Point faible | tenue des billes sans liant, non prouvée | farine à mouiller, beaucoup de chaleur | farine trop humide : {round((1 - F['facteur_humidite']) * 100)} % de débit en moins |", "",
-        "## Sécurité", "", "Aspiration centrale et filtre extérieur avec évents, détection d'étincelles et extinction, zones ATEX, garde-corps, arrêts d'urgence, allées d'au moins 1 m.", "", "## À régler avant tout achat", "",
-        "1. Essai de pressage avec la vraie farine, pour les variantes a et c.", "2. Chiffres réels de la cogénération.", "3. Épaisseur du carton, qui fixe la hauteur de la boîte.", "4. Étude ATEX par un spécialiste.", "5. Devis des fabricants.", ""])
+        f"| Débit | {P:g} t/h en marche normale, {fr(mx, 1)} t/h au maximum calculé (limite : {', '.join(noms).lower()}) |", f"| Production | {fr(c['production_annuelle_t'], 0)} t par an, en {fr(v['heures'], 0)} h de marche |",
+        f"| Produit | billes de {fr(p['diametre_bille_mm'], 1)} mm, {p['humidite_sortie_secheur'] * 100:g} % d'humidité, {fr(E['densite_vrac_kg_l'], 2)} kg/L, {p['guar'] * 100:g} % de gomme guar, {p['zeolite'] * 100:g} % de zéolite |",
+        f"| Boîte | {b['volume_l']:g} L, environ {fr(b['masse_kg'], 1)} kg ({b['longueur']} × {b['largeur']} × {b['hauteur']} mm) |", f"| Colis et palette | {e['boites_par_colis']} boîtes par colis ; {e['palette']['colis']} colis et {fr(e['palette']['masse_kg'], 0)} kg par palette ; {bilan.palettes_par_camion(cfg)} palettes par camion |",
+        f"| Cadence à {P:g} t/h | {fr(m['boites_min'], 0)} boîtes par minute, {fr(m['palettes_h'], 1)} palettes par heure |", f"| Vente au volume | {fr(v['litres_an'] / 1e6, 0)} millions de litres et {fr(v['boites_an'] / 1e6, 1)} millions de boîtes par an |",
+        f"| Bois économisé | {fr(v['economie_t'], 0)} t de farine par an, par rapport à {fr(p['densite_reference_kg_l'], 2)} kg/L pour les mêmes boîtes |", f"| Chaleur à {P:g} t/h | {fr(s['kw'] / 1000)} MW avec récupération, {fr(bilan.sechage(cfg, m, False)['kw'] / 1000)} MW sans |",
+        f"| Chaudière biomasse | {fr(d['chaudiere_kw'] / 1000, 2)} MW, {fr(d['bois_t_h'], 2)} t/h de bois, environ {fr(bilan.bois_an(cfg), 0)} t par an |", f"| Sans la chaudière | {fr(bilan.debit_max_chaleur(cfg, cog), 1)} t/h au maximum |", f"| Bâtiment | hall de {h['longueur'] / 1000:g} × {h['largeur'] / 1000:g} × {h['hauteur'] / 1000:g} m, chaufferie dehors |",
+        f"| Électricité | {fr(sum(x[2] for x in el), 0)} kW installés, {fr(sum(x[3] for x in el), 0)} kW absorbés à {c['mecanique_t_h']:g} t/h |", "| Prix des machines | {} à {} M€, estimation sans devis |".format(*(fr(x / 1000, 1) for x in budget(ligne, "g"))), "",
+        "## Parcours de la matière", "", f"1. **Réception :** fosse, deux silos ({cfg['stockage_amont']['autonomie_h']} h), silo tampon.", f"2. **Broyage fin :** {d['nb_broyeurs']} broyeurs de {cfg['broyeur']['capacite_t_h']:g} t/h en service, {cfg['broyeur']['secours']} de secours, à {E['finesse_broyage_um']:g} µm.",
+        f"3. **Mélange humide :** eau et {E['liant']}, avec les billes et les fines recyclées.", f"4. **Granulation :** {a['nombre']} assiettes de {fr(a['diametre'] / 1000, 1)} m. Les billes grossissent en roulant.", f"5. **Classement :** {E['part_bonnes'] * 100:.0f} % de billes bonnes ; les petites retournent aux assiettes, les grosses sont broyées.",
+        f"6. **Séchage :** {fr(d['secheur_surface'], 0)} m² de bande sur {cfg['secheur']['nombre_etages']} étages, de {E['humidite_billes_mouillees'] * 100:g} % à {p['humidite_sortie_secheur'] * 100:g} %.", "7. **Refroidissement**, puis tamis final.", "8. **Enrobage à sec** de gomme guar et de zéolite.",
+        f"9. **Conditionnement :** {cfg['cadences']['lignes']} lignes identiques, de la formeuse à la banderoleuse.", "10. **Stockage et chargement** des camions.", "", "## À confirmer par l'essai sur assiette", "",
+        "> **Encadré.** Toute la ligne dépend de ces valeurs. Elles sont dans `essai.yaml` ; après l'essai, les corriger puis lancer `python build.py`.", ">", *("> " + l for l in tableau_essai(cfg)), "", "## Ce qui limite la ligne", "", *tableau_limites(cfg, d), "",
+        "## Sécurité", "", "Aspiration centrale et filtre extérieur avec évents, clapets anti-explosion, détection d'étincelles et extinction, zones ATEX, garde-corps, arrêts d'urgence, allées d'au moins 1 m. Le broyage fin rend la poussière plus explosive : l'étude ATEX est à refaire pour cette finesse.", "",
+        "## À régler avant tout achat", "", "1. Essai sur assiette avec la vraie farine : humidité, densité, solidité et classement.", "2. Chiffres réels de la cogénération.", "3. Essai de séchage sur un lit de billes mouillées.", "4. Permis et émissions de la chaudière.", "5. Étude ATEX par un spécialiste.", "6. Devis des fabricants.", ""])
 
 
 if __name__ == "__main__":
     from assembly import Ligne
-    cfg = charger()
+    c = charger()
     with open(os.path.join(RACINE, "calculs.md"), "w", encoding="utf-8") as f:
-        f.write(rediger(cfg, Ligne(cfg)))
-    print("calculs.md mis à jour")
+        f.write(rediger(c, Ligne(c)))

@@ -7,11 +7,11 @@ from common.forme import Machine
 
 
 def construire(cfg, d):
-    p, dia = cfg["formation"]["a_presse"], cfg["produit"]["diametre_bille_mm"]
+    p, dia = cfg["formation"]["presse"], cfg["produit"]["diametre_bille_mm"]
     R, W, kw = p["diametre_rouleau"] / 2, p["largeur_rouleau"], d["kw_presse"]
     par_tour = int(math.pi * 2 * R / p["pas_alveoles"])
-    m = Machine("presse", "Presse à rouleaux (variante a)", 4, role="Comprime la farine entre deux cylindres à alvéoles", masse_kg=9500,
-                kw=kw + 11 + 5.5 + 1.5, kw_absorbe=d["a"]["formation"] * p["energie_kwh_t"] / p["nombre"] + 8, origine="Chine ou Europe", prix_keur=(90, 260),
+    m = Machine("presse", "Presse à rouleaux (à l'essai)", 4, role="Comprime la farine entre deux cylindres à alvéoles", masse_kg=9500,
+                kw=kw + 11 + 5.5 + 1.5, kw_absorbe=d["p"]["melange"] * p["energie_kwh_t"] / p["nombre"] + 8, origine="Chine ou Europe", prix_keur=(90, 260),
                 specs={"Billes": f"{dia:g} mm, " + f"{d['billes_s'] / p['nombre']:,.0f}".replace(",", "\u00a0") + " par seconde et par presse",
                        "Rouleaux": f"Ø {2 * R:.0f} × {W} mm, {d['tr_min_rouleau']:.0f} tr/min",
                        "Alvéoles": f"{d['alveoles_par_rang']} × {par_tour} par rouleau", "Moteur principal": f"{kw:g} kW",
@@ -78,7 +78,7 @@ def construire(cfg, d):
 
 def detail_moule(cfg, d):
     """Segment de rouleau de 90 × 70 mm, avec ses alvéoles hémisphériques réelles et quelques billes."""
-    p, dia = cfg["formation"]["a_presse"], cfg["produit"]["diametre_bille_mm"]
+    p, dia = cfg["formation"]["presse"], cfg["produit"]["diametre_bille_mm"]
     R, pas = p["diametre_rouleau"] / 2, p["pas_alveoles"]
     m = Machine("detail_moule", "Détail du moule (segment de rouleau)", 4, role="Alvéoles hémisphériques à l'échelle réelle",
                 specs={"Alvéole": f"demi-sphère Ø {dia:g} mm", "Pas": f"{pas:g} mm", "Paroi entre alvéoles": f"{pas - dia:.1f} mm"})

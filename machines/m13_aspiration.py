@@ -1,24 +1,34 @@
 """13. Aspiration centrale : filtre à manches extérieur, ventilateur et réseau de conduits."""
 import math
+from common.bilan import prix
 from common.forme import Machine
 
 
 def filtre(cfg, d):
     """Filtre à manches. Origine : bord gauche ; évents côté +y, vers la zone interdite."""
     A = d["filtre_m2"]
-    m = Machine("filtre", "Filtre à manches et ventilateur", 13, role="Capte les poussières de toute la ligne", masse_kg=5200, kw=d["kw_aspiration"] + 1.9,
-                kw_absorbe=d["kw_aspiration"] * .85, origine="Europe", prix_keur=(60, 140),
+    m = Machine("filtre", "Filtre à manches et ventilateur", 13, role="Capte les poussières de toute la ligne", masse_kg=round(15 * A, -2), kw=d["kw_aspiration"] + 1.9,
+                kw_absorbe=d["kw_aspiration"] * .85, origine="Europe", prix_keur=prix(60, 140, A / 320),
                 specs={"Débit": f"{d['aspiration_m3_h']} m³/h", "Surface filtrante": f"{A:.0f} m²", "Ventilateur": f"{d['kw_aspiration']:g} kW, côté air propre",
                        "Sécurité": "évents d'explosion vers une zone interdite, clapet anti-retour, écluse rotative"})
     L, l = 3600, 2400
     m.chassis(0, L, -l / 2, l / 2, 0, 2500, 140, nx=3)
-    m.boite("Caisson à manches", 0, L, -l / 2, l / 2, 2500, 6300)
-    m.boite("Plénum d'air propre", 0, L, -l / 2, l / 2, 6300, 7000, "capot")
+    with m.enveloppe():
+        m.boite("Caisson à manches", 0, L, -l / 2, l / 2, 2500, 6300)
+        m.boite("Plénum d'air propre", 0, L, -l / 2, l / 2, 6300, 7000, "capot")
+    for i in range(12):
+        for j in range(8):
+            m.cyl("Manche filtrante", (200 + i * (L - 400) / 11, -l / 2 + 200 + j * (l - 400) / 7, 2800), "z", 75, 3450, "blanc")
+    for i in range(12):
+        m.tube("Rampe de décolmatage", (200 + i * (L - 400) / 11, -l / 2 + 60, 6650), (200 + i * (L - 400) / 11, l / 2 - 120, 6650), 24, "air")
+    m.capteur("pression", (L * .3, -l / 2, 4000), "-y")
+    m.capteur("temperature", (L * .6, -l / 2, 6500), "-y")
+    m.capteur("niveau", (L * .55, -500, 1800), "-y")
+    m.trappe((L * .75, -l / 2, 3400), "-y", 600, 900)
     for x in range(3):
         m.boite("Raidisseur", L * (x + 1) / 4 - 40, L * (x + 1) / 4 + 40, -l / 2 - 60, l / 2 + 60, 2500, 7000, "etape2")
     m.tremie("Trémie à poussières", (0, L, -l / 2, l / 2), 2500, (L / 2 - 300, L / 2 + 300, -200, 200), 1150, "etape2")
-    m.cyl("Écluse rotative", (L / 2 - 200, 0, 1000), "x", 190, 400, "sombre")
-    m.moteur((L / 2 + 200, 0, 1000), "x", 1.1, "Moteur d'écluse")
+    m.vanne_rotative((L / 2 - 200, 0, 1000), "x", 190, 400, 1.1, "Écluse rotative")
     m.boite("Benne à poussières", L / 2 - 600, L / 2 + 600, -550, 550, 0, 780, "gris")
     for i in range(3):
         for z in (3300, 5000):
@@ -52,7 +62,7 @@ def reseau(cfg, d, prises, x_filtre, p_filtre):
     diam = lambda q: max(100.0, 1000 * math.sqrt(4 * q / 3600 / v / math.pi))
     m = Machine("reseau_aspiration", "Réseau d'aspiration", 13, role="Relie chaque point de poussière au filtre", masse_kg=2800, origine="Europe", prix_keur=(35, 80))
     m.aspiration = True
-    y, z = 11150, 6900
+    y, z = cfg["hall"]["y_transfert"] + 900, cfg["hall"]["hauteur"] - 1500
     pr = sorted(prises, key=lambda t: t[0][0])
     # conduit principal, dont le diamètre augmente vers la sortie x_filtre
     for cote in (-1, 1):
@@ -69,7 +79,10 @@ def reseau(cfg, d, prises, x_filtre, p_filtre):
     for p, dq in pr:
         r = diam(dq) / 2
         m.conduit("Descente d'aspiration", [p, (p[0], p[1], z), (p[0], y, z)], r)
-        m.cyl("Registre de réglage", (p[0], p[1], (p[2] + z) / 2), "z", r + 30, 60, "gris")
+        m.registre((p[0], p[1], p[2] + (z - p[2]) * .35), "z", r)
+        m.cyl("Clapet anti-explosion", (p[0], p[1], p[2] + (z - p[2]) * .6), "z", r + 55, 190, "event")
+        m.cyl("Bride de clapet", (p[0], p[1], p[2] + (z - p[2]) * .6 - 20), "z", r + 75, 20, "sombre")
+        m.cyl("Bride de clapet", (p[0], p[1], p[2] + (z - p[2]) * .6 + 190), "z", r + 75, 20, "sombre")
     H = cfg["hall"]["largeur"]
     xf, yf, zf = p_filtre
     m.conduit("Conduit vers le filtre", [(x_filtre, y, z), (x_filtre, H + 900, z), (x_filtre, H + 900, zf), (xf, H + 900, zf), (xf, yf, zf)], R)
@@ -77,40 +90,8 @@ def reseau(cfg, d, prises, x_filtre, p_filtre):
     xs = [t[0][0] for t in pr]
     x = min(xs) + 1500
     while x < max(xs):
-        m.boite("Suspente", x - 12, x + 12, y - 12, y + 12, z, 7600, "acier")
+        m.boite("Suspente", x - 12, x + 12, y - 12, y + 12, z, cfg["hall"]["hauteur"] - 400, "acier")
         x += 5000
     m.fiche["specs"] = {"Débit total": f"{total:.0f} m³/h", "Points captés": f"{len(pr)}", "Vitesse": f"{v} m/s", "Conduit principal": f"Ø {2 * R:.0f} mm à la sortie"}
     m.rayon, m.z_conduit = R, z
-    return m
-
-
-def air_chaud(cfg, d, p):
-    """Conduit d'air chaud entre la cogénération existante et le sécheur. p = bride du sécheur, coordonnées du hall."""
-    c = cfg["cogeneration"]
-    m = Machine("air_chaud", "Arrivée d'air chaud de la cogénération", 5, role="Raccord en attente vers la cogénération existante", masse_kg=900, origine="Europe", prix_keur=(15, 40),
-                specs={"Air": f"{d['secheur_air']:.0f} m³/h à {c['temperature_air']} °C (capacité mécanique)", "Puissance disponible": f"{c['puissance_mw']:g} MW (valeur par défaut)",
-                       "À confirmer": "chiffres réels de la cogénération"})
-    x, y, z = p
-    H = cfg["hall"]["largeur"]
-    m.conduit("Conduit d'air chaud calorifugé", [(x, y, z), (x, H + 2600, z)], 480, "calorifuge")
-    m.anneau("Bride en attente", (x, H + 2600, z), "y", 580, 480, 50, "sombre")
-    m.boite("Registre d'isolement", x - 560, x + 560, H + 900, H + 1200, z - 560, z + 560, "gris")
-    m.moteur((x + 560, H + 1050, z), "x", 0.37, "Servomoteur")
-    for yy in (H + 700, H + 2100):
-        for s in (-1, 1):
-            m.boite("Support de conduit", x + s * 420 - 50, x + s * 420 + 50, yy, yy + 100, 0, z - 230, "chassis")
-        m.boite("Berceau de conduit", x - 470, x + 470, yy, yy + 100, z - 560, z - 470, "chassis")
-    return m
-
-
-def cheminees(cfg, d, pts, r):
-    """Rejets d'air humide du sécheur, à travers la toiture."""
-    m = Machine("cheminees", "Cheminées d'air humide du sécheur", 5, role="Rejette l'air humide au-dessus du toit", masse_kg=600, origine="Europe", prix_keur=(8, 20),
-                specs={"Rejet": "à 2 m au-dessus de la toiture", "À vérifier": "dépoussiérage et autorisation de rejet"})
-    h = cfg["hall"]["hauteur"] + 2300
-    for x, y, z in pts:
-        m.cyl("Cheminée", (x, y, z), "z", r, h - z, "conduit")
-        m.cyl("Chapeau de cheminée", (x, y, h + 250), "z", r * 1.5, 220, "conduit", r2=60)
-        for s in ((r, 0), (-r, 0), (0, r), (0, -r)):
-            m.boite("Patte", x + s[0] * .95 - 12, x + s[0] * .95 + 12, y + s[1] * .95 - 12, y + s[1] * .95 + 12, h - 60, h + 260, "acier")
     return m

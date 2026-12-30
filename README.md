@@ -1,6 +1,6 @@
 # Ligne de production Wood Pearl
 
-Modèle 3D paramétrique d'une ligne de litière pour chat en billes de farine de bois (5 t/h, 6 t/h mécanique).
+Modèle 3D paramétrique d'une ligne de litière pour chat en billes de farine de bois (5 t/h en marche normale, 7 t/h au maximum). Les billes sont formées par croissance sur des assiettes granulatrices.
 **Étude de concept, non certifiée pour la fabrication.**
 
 ## Voir le modèle
@@ -10,9 +10,18 @@ open viewer/index.html
 ```
 
 La page est autonome : ni serveur, ni connexion Internet. Il faut un navigateur récent (Safari 16.4 ou plus, Chrome, Edge, Firefox 113 ou plus).
-Une machine touchée, ou choisie dans la nomenclature, affiche sa fiche technique. Les boutons changent la variante de formation des billes, l'arrivée de la farine et l'affichage : bâtiment, aspiration, zones ATEX, flux animé, arêtes, couleurs par étape.
-« Parcours matière » trace en tirets bleus le chemin de la farine jusqu'au camion.
-Avec « Bâtiment », les parois situées entre l'œil et la ligne s'effacent. « Plan coté » montre la vue de dessus à l'échelle, avec une grille de 1 m. L'échelle affichée suppose un écran à 96 points par pouce : pour mesurer, se fier à la barre d'échelle.
+
+**« Suivre la farine »** lance une visite guidée : la caméra accompagne un lot du camion de livraison au camion de départ. Lecture, pause, vitesse de ×1 à ×50, étape précédente ou suivante, barre de progression par étape et vue embarquée. Faire glisser l'image rend la main ; « Reprendre la caméra » revient à la visite. Au clavier : espace, flèches et Échap.
+
+Une machine touchée, ou choisie dans la nomenclature, affiche sa fiche technique. Les autres boutons :
+
+- **Vue en coupe** : les carters deviennent transparents.
+- **Animations** : assiettes, tambours, vis, bandes, pulvérisation, palettiseurs, chariot et camion. Elles sont coupées au départ si l'appareil demande moins de mouvement.
+- **Parcours matière** : trace en tirets bleus le chemin de la farine jusqu'au camion.
+- **Plan coté** : vue de dessus à l'échelle, avec une grille de 1 m et la réserve de chaudière en pointillés. L'échelle suppose un écran à 96 points par pouce : pour mesurer, se fier à la barre d'échelle.
+- **Presses à l'essai** : l'ancienne variante, masquée par défaut.
+
+Le petit matériel n'est dessiné que de près, et la qualité baisse seule si l'image saccade. Les billes sont agrandies pour être visibles.
 
 ## Installer sur Mac
 
@@ -35,27 +44,28 @@ Ce modèle a été construit et testé sous Linux, **pas encore sur un Mac**. To
 
 | Commande | Effet |
 |---|---|
-| `python build.py` | Tout refaire : exports, visualiseur, nomenclature, bilans, schéma (moins d'une minute sur la machine d'essai) |
+| `python build.py` | Tout refaire : exports, visualiseur, nomenclature, bilans, schéma (environ 3 minutes sur la machine d'essai) |
 | `python build.py --rapide` | Pareil, sans les fichiers STEP |
 | `python calculs.py` | Seulement `calculs.md` |
 | `python assembly.py` | Liste des machines et de leurs positions |
-| `pytest tests` | Tous les tests (environ 3 minutes, après `build.py`) |
+| `pytest tests` | Tous les tests (environ 5 minutes, après `build.py`) |
 
-Tous les réglages sont dans `config.yaml`. Relancer `python build.py` après une modification.
+**Après l'essai sur assiette, modifier seulement `essai.yaml`**, puis lancer `python build.py` : bilans, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat et visualiseur sont recalculés. Les autres réglages sont dans `config.yaml`.
 
 ## Contenu
 
 | Élément | Rôle |
 |---|---|
-| `config.yaml` | Paramètres |
+| `essai.yaml` | Valeurs à confirmer par l'essai sur assiette, avec leur source |
+| `config.yaml` | Tous les autres paramètres |
 | `machines/` | Un fichier par machine |
 | `assembly.py` | Implantation et convoyeurs |
-| `common/` | Formes, bilans, exports, contrôles |
+| `common/` | Formes, bilans, exports, contrôles, chapitres de la visite (`suivi.py`) |
 | `exports/step`, `stl`, `glb` | Chaque machine, et `ligne_complete` (variante et mode choisis dans `config.yaml`) |
-| `viewer/index.html` | Visualiseur, avec les trois variantes |
+| `viewer/index.html` | Visualiseur |
 | `bom.csv` | Nomenclature (séparateur : point-virgule) |
 | `SOMMAIRE.md` | La ligne en une page |
-| `calculs.md` | Bilan matière et énergie, limites de la ligne, budget |
+| `calculs.md` | Bilans matière, eau et chaleur, vente au volume, limites de la ligne, budget |
 | `fiche_achat.md` | Besoins par machine, pour la recherche de fournisseurs |
 | `process_flow.svg` | Schéma du procédé |
 
@@ -65,54 +75,52 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 
 ## Points à régler avant d'aller plus loin
 
-1. **Tenue des billes.** Rien ne prouve qu'une farine à 18-20 % d'humidité, sans liant, donne des billes solides de 7-8 mm. Un essai chez un fabricant de presses est nécessaire avant tout achat.
-2. **Boîte sans marge.** À 131 mm de haut, la boîte contient tout juste 5 kg, avec un carton de 1,5 mm et des billes à 0,50 kg/L. Avec un carton plus épais ou des billes plus légères, il faut l'agrandir. Voir `calculs.md`.
-3. **Variantes b et c.** Aucune n'atteint 5 t/h avec cette installation. La b demande une réhumidification et beaucoup plus de chaleur. La c perd environ 39 % de son débit parce que la farine est trop humide pour une presse à granuler.
-4. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
-5. **Explosion.** Le classement des zones, la surface des évents, la taille de la zone interdite et la détection d'étincelles sont indicatifs. Un spécialiste ATEX doit les calculer.
-6. **Couleurs de sécurité.** La maquette est volontairement sobre : les panneaux Ex y sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes, comme l'exigent les règles de signalisation.
+1. **Essai sur assiette.** Toute la ligne dépend de l'humidité, de la densité, de la solidité et du classement des billes. Les valeurs actuelles viennent d'une étude de laboratoire, de catalogues d'engrais ou d'hypothèses : voir le tableau de `calculs.md`.
+2. **Séchage.** C'est le premier poste d'énergie. La récupération de chaleur suppose un échangeur qui ne s'encrasse pas avec la poussière et la condensation.
+3. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
+4. **Chaudière.** Permis, émissions, distance aux silos et au filtre : à étudier. La place d'une chaudière de 6 MW est réservée.
+5. **Boîte sans marge.** À 131 mm de haut, elle contient tout juste 10 L avec un carton de 1,5 mm.
+6. **Explosion.** Le broyage fin rend la poussière plus explosive. Zones, évents, zone interdite et détection d'étincelles sont indicatifs : un spécialiste ATEX doit les calculer.
+7. **Couleurs de sécurité.** Dans la maquette, les panneaux Ex sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes.
 
 ## Hypothèses
 
 **Procédé**
-- Farine à 19 % d'humidité et 165 kg/m³. Billes de 7,5 mm, sorties du sécheur à 8 %.
-- Compacité du vrac de 62 %, donc une bille de densité 0,81.
-- 8 % de fines au tamis, 10 % de bavures sous les presses, 0,5 % de pertes.
-- 1 % d'eau en brouillard pour faire adhérer la guar et la zéolite. Cette étape n'était pas demandée.
-- Pâte à 35 % d'humidité pour la variante b. Sphéroniseurs de 150 kg par cycle de 5 min.
-
-- Variante c : 4,0 t/h par presse avec du bois sec, réduits à 61 % avec la farine à 18 %, d'après deux fabricants (liens dans `calculs.md`). 12 % de fines au tamis. L'arrondi de granulés de bois n'a été trouvé chez aucun fabricant.
-- Sphéroniseurs : 1,8 t/h par disque de 1,2 m. C'est bien plus que les modèles pharmaceutiques (0,1 à 0,3 t/h) et moins que les polisseurs d'engrais (3 à 5 t/h).
+- Farine à 19 % d'humidité et 165 kg/m³, broyée à 150 µm en moyenne. Mélange à 30 % d'humidité, puis assiettes.
+- Billes de 7,5 mm, sorties du sécheur à 8 %. 4 % de fines au tamis final, 0,5 % de pertes.
+- Le vrac mouillé est calculé sans retrait des billes au séchage.
+- 1 % d'eau en brouillard pour faire adhérer la guar et la zéolite.
 
 **Énergie**
-- Séchage : 1,25 kWh par kg d'eau évaporée, 20 kg/h d'eau par m² de bande.
-- Broyage : 18 kWh/t. Pressage : 30 kWh/t. Extrusion : 15 kWh/t.
+- Chaleur utile de 0,75 kWh par kg d'eau. Le reste part avec l'air rejeté : la recirculation (40 %) et l'échangeur (50 %) en récupèrent 70 %.
+- Bois de chaudière à 30 % d'humidité et 3,4 kWh/kg, rendement de 85 %.
 - Puissance absorbée : 70 % de la puissance installée si elle n'est pas calculée.
 
 **Capacité**
 - Le tableau « Ce qui limite la ligne » de `calculs.md` donne le débit maximal de chaque étape. Les cadences demandées aux fabricants sont dans `config.yaml`, sous `cadences`.
-- Tamis : 2,1 t/h de billes par m² de grille.
-- Mélangeur, refroidisseur, enrobeuse et doseurs : 7 t/h (`capacite.auxiliaires_t_h`). Le reste est dimensionné pour 6 t/h.
+- Deux lignes de conditionnement identiques. Une seule tient environ 4 t/h.
 - Un 5e broyeur de secours est installé. Le filtre est dimensionné pour quatre broyeurs en marche.
-- Un emplacement vide est marqué au sol pour une 3e presse (variante a). Ses convoyeurs ne sont pas modélisés.
+- Option : `formation.assiettes.tambour_arrondisseur: true` ajoute un tambour qui lisse les billes avant le sécheur.
 
 **Implantation**
 - Allées d'au moins 1 m entre machines, passerelles comprises. Les élévateurs et convoyeurs qui relient les machines occupent une partie de certains passages : il faut contourner.
-- Les billes refroidies reviennent au début de la rangée avant par une bande suspendue.
+- Les billes refroidies reviennent vers le conditionnement par une bande suspendue au-dessus de l'allée centrale.
 - Carton de 1,5 mm. Cour de chargement 1,2 m plus bas que le hall.
 
 **Consommables, sécurité et contrôle**
-- Boîtes livrées pliées à plat (600 × 325 mm), en piles de 1,5 m sur palettes Europe : 10 emplacements.
+- Boîtes livrées pliées à plat (600 × 325 mm), en piles de 1,5 m sur palettes Europe : 16 emplacements.
 - Big bags de 500 kg de guar et de 1 000 kg de zéolite, un sac en cours et quatre en réserve. Transfert vers les doseurs par aspiration.
 - Étincelles : 0,3 s entre la détection et l'arrivée de l'eau. La distance dans le conduit du filtre en découle. Réserve d'eau de 800 L.
 - Laboratoire : un prélèvement par heure.
 
 **Coûts, masses et fournisseurs**
-- Les prix, masses et puissances de `bom.csv` sont des ordres de grandeur estimés, sans devis ni source de fournisseur. Ils excluent transport, montage, génie civil, bâtiment et électricité de puissance.
+- Les prix, masses et puissances de `bom.csv` sont des ordres de grandeur estimés, sans devis ni source de fournisseur. Ils suivent la taille des machines et excluent transport, montage, génie civil, bâtiment et électricité de puissance.
 
 ## Limites du modèle
 
-- Formes et encombrements réalistes, mais pas de visserie, de tôlerie ni de plans d'atelier.
+- Formes et encombrements réalistes, mais ni visserie complète, ni intérieur des moteurs, ni plans d'atelier.
+- Dans la visite, les durées de séjour viennent des calculs ; les températures sont des estimations.
+- La fluidité n'a pas été mesurée sur un Mac.
 - Les alvéoles ne sont pas dessinées sur les rouleaux (environ 16 000 par rouleau). `detail_moule` en montre un segment réel.
 - Aucun calcul de résistance, de bruit, de ventilation du hall ou de fondations.
 - Changer la capacité modifie le nombre et la taille des machines, mais pas leur position. Si une machine grandit trop, `pytest tests` signale le chevauchement : ajuster alors `implantation` dans `config.yaml`.

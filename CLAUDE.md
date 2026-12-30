@@ -9,14 +9,16 @@ Modèle 3D paramétrique d'une ligne de litière pour chat en billes de farine d
 Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. L'utilisateur consulte souvent le visualiseur sur téléphone.
 
 ## Décisions de l'utilisateur
-- 5 t/h nominal, 6 t/h mécanique. Presses à rouleaux (variante a) par défaut ; extrusion (variante b) et granulation avec sphéronisation (variante c) en option, signalées comme limitées.
-- Hall de 40 × 20 × 8 m, deux rangées, tout paramétrique. Silos et filtre à l'extérieur, évents vers une zone interdite.
+- Granulation par croissance : 3 assiettes de 4,5 m, crible, recyclage, sécheur à bande. 5 t/h nominal, 7 t/h au minimum pour chaque machine.
+- Presses à rouleaux gardées « à l'essai » (variante `p`), masquées par défaut. Extrusion et granulation à filière supprimées ; elles restent dans l'historique git.
+- **`essai.yaml` est le seul fichier à modifier après l'essai sur assiette.** Tout doit être recalculé à partir de lui.
+- Vente au volume : boîte de 400 × 200 × 131 mm, 10 L ; la masse est un résultat (volume × densité).
+- Billes mouillées à 40 % par défaut, cas 35, 45 et 50 % comparés.
+- Cogénération d'abord, chaudière biomasse ensuite. Réserve en pointillés pour 6 MW. Récupération de chaleur sous 1 kWh par kg d'eau.
+- Hall de 56 × 24 × 10 m, chaufferie dehors. Silos et filtre à l'extérieur, évents vers une zone interdite.
 - Stockage amont de 24 h, avec une option de liaison directe à la ligne de pellets.
 - Cogénération : 1,2 MW et 90 °C par défaut. L'utilisateur doit donner les vrais chiffres.
-- Boîte de 400 × 200 × 131 mm (5 kg), 3 boîtes par colis de 600 × 400 × 131 mm, 52 colis par palette Europe, 780 kg.
-- Cadences à garantir : doseuse à 25 boîtes/min (2 têtes ou 2 machines), regroupeuse et palettiseur à 480 colis/h (9,2 palettes/h), tamis à 8 t/h, sécheur de 45 m².
-- Mélangeur, refroidisseur, enrobeuse et doseurs à 7 t/h. Cinq broyeurs, dont un de secours.
-- Emplacement réservé, sans machine : 3e presse.
+- Deux lignes de conditionnement : doseuses à 25 boîtes/min, palettiseurs à 480 colis/h. Au moins 20 % de marge. Cinq broyeurs, dont un de secours.
 - Allées d'au moins 1 m, vérifiées par les tests.
 - Style « bureau d'études » : gris industriels, acier galvanisé, bleu acier en seul accent, jaune réservé à la sécurité. Pas de couleurs vives, ni de pastilles, ni d'emoji. Couleurs par étape en option seulement.
 - Parcours de la matière en tirets bleus, de l'arrivée de la farine au camion, visible par défaut.
@@ -25,13 +27,15 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - V1 : ligne complète, exports, visualiseur, bilans, tests.
 - V2 : nouveau rendu, plan coté, nomenclature numérotée, magasin de boîtes à plat et formeuse, big bags de guar et de zéolite, détection d'étincelles, laboratoire.
 - V3 : cadences d'emballage, boîte de 131 mm, sécheur, tamis, emplacements réservés, tableau « Ce qui limite la ligne » dans `calculs.md` (`bilan.limites`).
-- V4 : auxiliaires à 7 t/h, 5e broyeur, variante c (`machines/m04c_granulation.py`), `SOMMAIRE.md` et `fiche_achat.md`.
+- V4 : auxiliaires à 7 t/h, 5e broyeur, variante c (supprimée en V5), `SOMMAIRE.md` et `fiche_achat.md`.
+- V5 : assiettes granulatrices, chaufferie et récupération de chaleur, vente au volume, modèle détaillé, vues en coupe, animations, mode « Suivre la farine ».
 - Ensuite : parcours de la matière (`Ligne.parcours` dans `assembly.py`, fonction `parcours` dans `viewer/gabarit.html`).
 
 ## Où modifier
-- Réglages : `config.yaml`. Implantation et flux : `assembly.py`. Machines : `machines/`. Couleurs et matériaux : `common/forme.py`.
+- Réglages : `essai.yaml` et `config.yaml`. Bilans : `common/bilan.py`. Visite guidée : `common/suivi.py` (temps, états, caméra) et `Ligne.troncons` (trajets). Implantation et flux : `assembly.py`. Machines : `machines/`. Couleurs et matériaux : `common/forme.py`.
+- Dans `Machine` : `with m.enveloppe()` pour ce qui devient transparent en coupe, `with m.mobile(...)` pour ce qui bouge, `m.effet(...)` pour la matière dessinée par le visualiseur, `m.capteur`, `m.trappe`, `m.reducteur`… pour les détails.
 - Visualiseur : modifier `viewer/gabarit.html`, jamais `viewer/index.html`, qui est généré.
-- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (55 tests).
+- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (60 tests).
 - Contrôler le rendu par des captures, sur grand écran et sur téléphone.
 
 ## Dépôt GitHub
@@ -43,11 +47,11 @@ Artefact privé de l'utilisateur : https://claude.ai/artifact/NqvtvHPsrvN7j8KZyV
 Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 
 ## Points ouverts
-1. Rien n'a été testé sur Mac : commencer par `bash verif_mac.sh`.
-2. Boîte sans marge : 5,0 kg tout juste avec un carton de 1,5 mm. Avec 3 mm, il faut environ 137 mm de haut.
-3. Variante a limitée à 6,9 t/h par la puissance des presses, non prouvé.
-4. Tenue des billes sans liant à 18-20 % d'humidité : essai nécessaire chez un fabricant.
-5. Variante b limitée à 2,1 t/h (sécheur), variante c à 4,1 t/h (farine trop humide pour granuler). Sécher la farine avant permettrait environ 7 t/h, mais les granulés durs s'arrondissent mal.
-6. Étincelles à l'entrée du filtre : 6,4 m disponibles pour 6,0 m nécessaires, avec une réaction supposée de 0,3 s.
-7. Prix (2,0 à 4,9 M€ de machines), masses et puissances (937 kW installés) : ordres de grandeur, sans devis.
+1. Essai sur assiette avec la vraie farine : humidité, densité, solidité, classement. Rien ne doit être acheté avant.
+2. Rien n'a été testé sur Mac : commencer par `bash verif_mac.sh`, puis vérifier la fluidité du visualiseur.
+3. Chiffres réels de la cogénération.
+4. Limite actuelle : surface du sécheur, 7,0 t/h. Sans chaudière : 2,6 t/h.
+5. Encrassement de l'échangeur, permis et émissions de la chaudière.
+6. Étude ATEX à refaire pour une poussière de 150 µm.
+7. Prix, masses et puissances : ordres de grandeur, sans devis.
 8. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.

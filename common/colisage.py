@@ -49,7 +49,7 @@ def dessin_palette_vide(m, cfg, x, y, z, tourne=False):
 
 
 def dessin_palette(m, cfg, x, y, z, couches=None, film=False, detail=True):
-    """Palette chargée. Avec detail=False, chaque colis est un seul volume (pour le stockage)."""
+    """Palette chargée. Avec detail=False, deux blocs par couche (pour le stockage)."""
     p, c = cfg["emballage"]["palette"], cfg["emballage"]["colis"]
     n = p["couches"] if couches is None else couches
     nx, ny = int(p["longueur"] // c["longueur"]), int(p["largeur"] // c["largeur"])
@@ -63,11 +63,11 @@ def dessin_palette(m, cfg, x, y, z, couches=None, film=False, detail=True):
                 for j in range(ny):
                     dessin_colis(m, cfg, x + (i - (nx - 1) / 2) * c["longueur"], y + (j - (ny - 1) / 2) * c["largeur"], z + k * c["hauteur"])
     else:
+        L, l = p["longueur"] / 2, p["largeur"] / 2                # deux blocs par couche, croisés d'une couche à l'autre
         for k in range(n):
-            for i in range(nx):
-                for j in range(ny):
-                    a, b = x + (i - nx / 2) * c["longueur"], y + (j - ny / 2) * c["largeur"]
-                    m.boite("Colis", a + 2, a + c["longueur"] - 2, b + 2, b + c["largeur"] - 2, z + k * c["hauteur"], z + (k + 1) * c["hauteur"] - 1, "carton" if (i + j + k) % 3 else "carton2")
+            for q in (-1, 0):
+                x0, x1, y0, y1 = (q * L, (q + 1) * L, -l, l) if k % 2 else (-L, L, q * l, (q + 1) * l)
+                m.boite("Colis", x + x0 + 2, x + x1 - 2, y + y0 + 2, y + y1 - 2, z + k * c["hauteur"], z + (k + 1) * c["hauteur"] - 1, "carton" if (q + k // 2) % 2 else "carton2")
     if film:
         m.boite("Film étirable", x - p["longueur"] / 2 - 4, x + p["longueur"] / 2 + 4, y - p["largeur"] / 2 - 4, y + p["largeur"] / 2 + 4,
                 z - 60, z + n * c["hauteur"] + 4, "film")

@@ -1,60 +1,77 @@
-"""7. Tamis vibrant à deux étages, sur plateforme, avec retour pneumatique des fines. Origine : bord gauche, axe y."""
+"""7. Tamis final des billes sèches, sur plateforme, avec retour pneumatique des fines. Origine : bord gauche, axe y."""
 import math
 import cadquery as cq
+from common.bilan import prix
 from common.forme import Machine
 
 
 def construire(cfg, d):
-    dia, t = cfg["produit"]["diametre_bille_mm"], cfg["tamis"]
-    surf = t["capacite_t_h"] / t["charge_t_h_m2"]          # surface utile d'une grille, 2,21 m de long
-    b = max(500, math.ceil((surf / 2.21 / 2 * 1000 + 40) / 20) * 20)     # demi-largeur de la caisse
-    if b > 940:
-        raise ValueError("Tamis trop large pour sa plateforme : réduire tamis.capacite_t_h ou prévoir deux tamis")
-    m = Machine("tamis", "Tamis vibrant", 7, role="Sépare les billes conformes des fines et des amas", masse_kg=2700, kw=9.0, origine="Chine ou Europe",
-                prix_keur=(25, 65), specs={"Débit": f"{t['capacite_t_h']:g} t/h au maximum, {d['a']['sortie_secheur']:.1f} t/h nécessaires", "Surface d'une grille": f"{2.21 * (2 * b - 80) / 1000:.1f} m²", "Grilles": f"{dia + 1.5:g} mm puis {dia - 1.5:g} mm",
-                                          "Fines renvoyées": f"{d['a']['fines'] * 1000:.0f} kg/h vers le mélangeur (hypothèse {cfg['procede']['fines_tamis'] * 100:.0f} %)",
-                                          "Retour": "transport pneumatique, 7,5 kW"})
-    Z = 2300
-    m.passerelle(0, 2900, -1300, 1300, Z, "NSOE", z_sol=0)
-    m.escalier(2050, 1300, 2050, Z)
-    m.boite("Palier d'escalier", 2050, 2900, 1300, 2050, Z - 40, Z, "caillebotis")
-    m.boite("Pied de palier", 2820, 2900, 1970, 2050, 0, Z - 40, "chassis")
-    m.garde_corps([(2050, 2030), (2880, 2030), (2880, 1300)], Z)
-    # caisse inclinée de 4°
-    def pose(nom, x0, x1, y0, y1, z0, z1, c):
-        s = cq.Workplane().box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0)).rotate((1400, 0, Z + 600), (1400, 1, Z + 600), 4).val()
+    dia, t, rho = cfg["produit"]["diametre_bille_mm"], cfg["tamis"], cfg["essai"]["densite_vrac_kg_l"]
+    vol = t["capacite_t_h"] / rho
+    surf = vol / t["charge_m3_h_m2"]
+    b = min(1100, max(600, math.ceil(math.sqrt(surf / 1.55) * 1000 / 2 / 20) * 20))
+    L = max(2300, math.ceil(surf / (2 * b) * 1e6 / 100) * 100)
+    if L > 3700:
+        raise ValueError("Tamis final trop grand pour sa plateforme : réduire tamis.capacite_t_h ou prévoir deux tamis")
+    m = Machine("tamis", "Tamis vibrant final", 7, role="Sépare les billes sèches conformes des fines et des amas", masse_kg=round(1600 + 170 * surf, -2), kw=11.0, origine="Europe ou Chine", prix_keur=prix(35, 90, surf / 5),
+                specs={"Débit": f"{t['capacite_t_h']:g} t/h au maximum, soit {vol:.0f} m³/h", "Surface d'une grille": f"{L * 2 * b / 1e6:.1f} m²", "Grilles": f"{dia + 1.5:g} mm puis {dia - 1.5:g} mm",
+                       "Fines renvoyées": f"{d['n']['fines'] * 1000:.0f} kg/h vers le mélangeur (hypothèse {cfg['procede']['fines_tamis_final'] * 100:.0f} %)", "Retour": "transport pneumatique, 7,5 kW"})
+    Z, X = 2950, L + 650
+    P = max(1300, b + 420)
+    m.passerelle(0, X, -P, P, Z, "NSOE")
+    m.escalier(X - 850, P, P + 750, Z)
+    m.boite("Palier d'escalier", X - 850, X, P, P + 750, Z - 40, Z, "caillebotis")
+    m.boite("Pied de palier", X - 80, X, P + 670, P + 750, 0, Z - 40, "chassis")
+    m.garde_corps([(X - 850, P + 730), (X - 20, P + 730), (X - 20, P)], Z)
+    def pose(nom, x0, x1, y0, y1, z0, z1, c, env=False):
+        s = cq.Workplane().box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0)).rotate((L / 2, 0, Z + 600), (L / 2, 1, Z + 600), 4).val()
         m.ajoute(nom, s, c)
-    pose("Fond de caisse", 300, 2550, -b, b, Z + 330, Z + 370, "etape")
-    for y in (-b, b - 40):
-        pose("Flanc de caisse", 300, 2550, y, y + 40, Z + 370, Z + 850, "capot")
-    pose("Paroi arrière", 300, 340, -b + 40, b - 40, Z + 370, Z + 850, "etape")
-    pose("Grille des fines", 340, 2550, -b + 40, b - 40, Z + 540, Z + 552, "inox")
-    pose("Grille des amas", 340, 2400, -b + 40, b - 40, Z + 720, Z + 732, "inox")
-    pose("Billes sur la grille", 420, 2380, -b + 60, b - 60, Z + 733, Z + 760, "billes")
-    pose("Capot souple", 300, 2400, -b, b, Z + 850, Z + 890, "poly")
-    for x in (480, 2250):
-        for y in (-b - 100, b + 100):
+        m.pieces[-1].env = env
+    xb = 200 + L
+    with m.mobile("caisse", (0, 0, 0), "z", 0, type="vibre", v=9):
+        pose("Fond de caisse", 200, xb, -b, b, Z + 330, Z + 370, "etape")
+        for y in (-b - 40, b):
+            pose("Flanc de caisse", 200, xb, y, y + 40, Z + 370, Z + 850, "capot", True)
+        pose("Paroi arrière", 200, 240, -b, b, Z + 370, Z + 850, "etape", True)
+        pose("Grille des fines", 240, xb, -b, b, Z + 540, Z + 552, "inox")
+        pose("Grille des amas", 240, xb - 150, -b, b, Z + 720, Z + 732, "inox")
+        for i in range(int(L / 260)):
+            pose("Traverse de grille", 260 + i * 260, 290 + i * 260, -b, b, Z + 690, Z + 720, "etape2")
+            pose("Traverse de grille", 260 + i * 260, 290 + i * 260, -b, b, Z + 510, Z + 540, "etape2")
+        pose("Billes sur la grille", 320, xb - 180, -b + 40, b - 40, Z + 733, Z + 758, "billes")
+        pose("Capot souple", 200, xb - 150, -b - 40, b + 40, Z + 850, Z + 890, "poly", True)
+    m.effet("couche", p=[330, 0, Z + 790], p1=[xb - 180, 0, Z + 600], l=2 * b - 100, h=40, v=0.25, m="billes", saute=1)
+    for x in (450, L - 100):
+        for y in (-b - 170, b + 170):
             m.boite("Console de ressort", x - 90, x + 90, y - 90, y + 90, Z, Z + 180, "chassis")
             m.cyl("Ressort", (x, y, Z + 180), "z", 55, 230, "sombre")
-            m.boite("Appui de ressort", x - 80, x + 80, min(y, y * (b - 12) / (b + 100)), max(y, y * (b - 12) / (b + 100)), Z + 400, Z + 450, "etape2")
+            for k in range(5):
+                m.cyl("Spire de ressort", (x, y, Z + 192 + k * 44), "z", 63, 16, "acier")
+        m.boite("Traverse de caisse", x - 50, x + 50, -b - 230, b + 230, Z + 410, Z + 450, "etape2")
     for s in (-1, 1):
-        m.moteur((1300, s * b, Z + 620), "y" if s > 0 else "-y", 0.75, "Moteur vibrant")
+        m.moteur((L / 2, s * (b + 60), Z + 620), "y" if s > 0 else "-y", 1.1, "Moteur vibrant")
     m.boite("Manchette d'entrée", 480, 880, -300, 300, Z + 960, Z + 1250, "acier")
-    m.boite("Bec des billes", 2540, 3000, -250, 250, Z + 270, Z + 380, "acier")
+    m.boite("Soufflet d'entrée", 500, 860, -280, 280, Z + 890, Z + 960, "noir")
+    m.boite("Bec des billes", xb - 10, xb + 450, -250, 250, Z + 230, Z + 340, "acier")
     # fines : trémie sous la caisse, vanne rotative, éjecteur
-    m.tremie("Trémie des fines", (500, 1900, -560, 560), Z - 170, (1050, 1350, -150, 150), 1150, "etape2")
-    m.boite("Manchette des fines", 700, 1700, -400, 400, Z - 170, Z + 320, "etape2")
-    m.cyl("Vanne rotative", (1000, 0, 1000), "x", 150, 400, "sombre")
-    m.moteur((1400, 0, 1000), "x", 0.75, "Moteur de vanne")
+    m.tremie("Trémie des fines", (500, L - 400, -b + 140, b - 140), Z - 170, (1050, 1350, -150, 150), 1150, "etape2")
+    m.boite("Manchette des fines", 700, L - 600, -400, 400, Z - 170, Z + 320, "etape2")
+    m.vanne_rotative((1000, 0, 1000), "x", 150, 400, 0.75)
     m.boite("Éjecteur pneumatique", 1080, 1320, -160, 160, 650, 860, "acier")
     m.boite("Surpresseur de retour des fines", 150, 750, -500, 100, 0, 700, "gris")
+    m.trappe((450, -500, 360), "-y", 380, 380, "Capot de surpresseur", "gris")
     m.conduit("Conduit d'air", [(750, -100, 750), (900, 0, 750), (1080, 0, 750)], 60)
-    m.boite("Goulotte des amas", 2450, 2700, -b - 260, -b - 20, 900, Z + 560, "etape2")
-    m.boite("Bac à amas", 2150, 2800, -1250, -700, 0, 850, "gris")
-    m.cyl("Piquage d'aspiration", (1800, 0, Z + 860), "z", 100, 300, "conduit")
-    m.panneau_ex(1450, -1300, Z + 480, c=300)
-    m.aru(2800, -1450)
-    m.atex(21, 300, 2550, -b, b, Z + 330, Z + 1000)
-    m.atex(22, 0, 2900, -1300, 1300, 600, Z + 1900)
-    m.ports.update(entree=(680, 0, Z + 1250), sortie=(2950, 0, Z + 300), fines=(1320, 0, 755), asp=(1800, 0, Z + 1160))
+    m.boite("Goulotte des amas", xb - 100, xb + 150, -b - 260, -b - 40, 900, Z + 500, "etape2")
+    m.boite("Bac à amas", xb - 350, xb + 300, -b - 420, -b + 60, 0, 850, "gris")
+    m.cyl("Piquage d'aspiration", (L * .7, 0, Z + 860), "z", 110, 300, "conduit")
+    m.registre((L * .7, 0, Z + 1060), "z", 110)
+    m.capteur("niveau", (1600, -b + 160, Z - 400), "-y")
+    m.capteur("rotation", (1200, 0, 850), "-y")
+    m.capteur("temperature", (xb + 200, -250, Z + 290), "-y")
+    m.armoire(X - 900, -P - 350, larg=500, h=1600) if P < 1500 else m.aru(400, -P - 150)
+    m.aru(X - 100, -P - 150)
+    m.panneau_ex(1450, -P - 5, Z + 480, c=300)
+    m.atex(21, 200, xb, -b, b, Z + 330, Z + 1000)
+    m.atex(22, 0, X, -P, P, 600, Z + 1900)
+    m.ports.update(entree=(680, 0, Z + 1250), sortie=(xb + 400, 0, Z + 260), fines=(1320, 0, 755), asp=(L * .7, 0, Z + 1160))
     return m

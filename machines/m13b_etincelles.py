@@ -24,7 +24,7 @@ def detection(cfg, d, points, filtre, y_mur, x_groupe):
                        "Temps de réaction admis": f"{c['temps_reaction_s'] * 1000:.0f} ms (hypothèse)", "Action": "injection d'eau, alarme, arrêt du convoyeur",
                        "À faire": "étude et réglage par un spécialiste"})
     m.distance_filtre_m = dist
-    zc, r = cfg["hall"]["hauteur"] - 600, 17
+    zc, r = cfg["hall"]["hauteur"] - 700, 17
     xs = [p[1] for p in points] + [x]
     m.tube("Collecteur d'eau", (min(xs) - 90, y_mur, zc), (max(max(xs), x_groupe) + 90, y_mur, zc), 24, "gris")
     m.tube("Colonne du groupe d'extinction", (x_groupe, y_mur, 1500), (x_groupe, y_mur, zc), 24, "gris")

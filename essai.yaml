@@ -1,0 +1,83 @@
+# LE SEUL FICHIER À MODIFIER APRÈS L'ESSAI SUR ASSIETTE.
+# Changer « valeur », puis lancer : python build.py
+# Tout est recalculé : bilans, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat, visualiseur.
+# type : étude, hypothèse ou catalogue. Il dit d'où vient la valeur actuelle.
+
+densite_vrac_kg_l:
+  valeur: 0.28
+  nom: Densité en vrac des billes finies
+  unite: kg/L
+  type: étude
+  source: "déduite de billes de pin de 452 kg/m³ (Yandapalli et Mani, 2014) et d'un vrac rempli à 62 %"
+humidite_billes_mouillees:
+  valeur: 0.40                  # cas calculés à côté : voir humidites_comparees dans config.yaml
+  nom: Humidité des billes à la sortie des assiettes
+  unite: "%"
+  type: hypothèse
+  source: "à mesurer ; des essais sur compost travaillent entre 52 et 61 %"
+part_bonnes:
+  valeur: 0.70
+  nom: Billes bonnes à la sortie des assiettes
+  unite: "%"
+  type: hypothèse
+  source: "à mesurer ; les fabricants annoncent plus de 90 %, mais pour des engrais et une plage de tailles plus large"
+part_petites:
+  valeur: 0.20
+  nom: Billes trop petites, renvoyées aux assiettes
+  unite: "%"
+  type: hypothèse
+  source: "à mesurer"
+part_grosses:
+  valeur: 0.10
+  nom: Billes trop grosses, broyées puis renvoyées au mélangeur
+  unite: "%"
+  type: hypothèse
+  source: "à mesurer"
+capacite_assiette_t_h:
+  valeur: 5.5
+  nom: Débit réel d'une assiette de 4,5 m (billes mouillées, tout-venant)
+  unite: t/h
+  type: catalogue
+  source: "moitié d'un débit de catalogue d'environ 11 t/h pour des engrais, car le bois est plus léger"
+kwh_par_kg_eau:
+  valeur: 1.25
+  nom: Chaleur par kg d'eau évaporée, sans récupération
+  unite: kWh/kg
+  type: hypothèse
+  source: "bilan d'air à 90 °C ; Swiss Combi annonce 0,75 à 1 kWh/kg pour ses sécheurs"
+finesse_broyage_um:
+  valeur: 150
+  nom: Finesse du broyage (taille moyenne)
+  unite: µm
+  type: étude
+  source: "135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014)"
+energie_broyage_kwh_t:
+  valeur: 60
+  nom: Énergie de broyage fin
+  unite: kWh/t
+  type: hypothèse
+  source: "à mesurer avec la vraie farine à 19 % d'humidité"
+dosage_liant:
+  valeur: 0.02
+  nom: Dose de liant, sur matière sèche
+  unite: "%"
+  type: hypothèse
+  source: "déduite d'une solution à 5 % d'amidon, optimum de l'étude"
+concentration_solution:
+  valeur: 0.05
+  nom: Concentration de la solution de liant
+  unite: "%"
+  type: étude
+  source: "5 % d'amidon de maïs, optimum de l'étude (Yandapalli et Mani, 2014)"
+liant:
+  valeur: amidon                # amidon ou guar
+  nom: Liant de granulation
+  unite: ""
+  type: étude
+  source: "l'étude utilise de l'amidon de maïs ; la gomme guar reste à essayer"
+evaporation_kg_h_m2:
+  valeur: 20
+  nom: Eau évaporée par m² de bande et par heure
+  unite: kg/h/m²
+  type: hypothèse
+  source: "à mesurer en séchant un lit de vraies billes"

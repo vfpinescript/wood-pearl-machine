@@ -8,10 +8,11 @@ X_ELEVATEUR = -1450     # axe de l'élévateur des broyeurs, contre le mur gauch
 
 def _silo(m, x, y, r, z0, z1, toit):
     """Virole, viroles de renfort, toit conique, garde-corps de toit et évents."""
-    m.cyl("Virole de silo", (x, y, z0), "z", r, z1 - z0, "galva")
+    with m.enveloppe():
+        m.anneau("Virole de silo", (x, y, z0), "z", r, r - 14, z1 - z0, "galva")
     n = max(2, round((z1 - z0) / 1500))
     for i in range(n + 1):
-        m.cyl("Cercle de renfort", (x, y, z0 + (z1 - z0 - 60) * i / n), "z", r + 35, 60, "galva2")
+        m.anneau("Cercle de renfort", (x, y, z0 + (z1 - z0 - 60) * i / n), "z", r + 35, r - 10, 60, "galva2")
     m.cyl("Toit conique", (x, y, z1), "z", r, toit, "acier", r2=r * 0.28)
     m.cyl("Platine de toit", (x, y, z1 + toit), "z", r * 0.28, 60, "acier")
 
@@ -51,6 +52,13 @@ def fosse(cfg, d):
     m.panneau_ex(2400, -1960, 2300)
     m.atex(21, 500, 4300, -1900, 1900, 160, 1500)
     m.atex(22, -800, 5100, -2700, 2700, 0, 2900)
+    m.capteur("niveau", (3600, -1900, 900), "-y")
+    m.capteur("presence", (300, -2100, 700), "x")
+    m.trappe((4650, -350, 420), "-y", 420, 420)
+    with m.mobile("chaine", (0, 0, 0), (1, 0, 0), 0, type="vibre", v=.2, amp=300):
+        for i in range(7):
+            m.boite("Barrette d'extracteur", 800 + i * 480, 860 + i * 480, -1500, 1500, 124, 160, "acier")
+    m.effet("chute", p=[2400, 0, 2300], p1=[2400, 0, 180], l=2600, m="farine")
     m.ports.update(sortie=(5000, 0, 420), entree=(2400, 0, 1200))
     return m
 
@@ -72,6 +80,11 @@ def stockage_amont(cfg, d):
     for s in (-1, 1):
         y = s * ecart
         m.cyl("Jupe de silo", (0, y, 0), "z", r - 60, z0, "beton")
+        m.cyl("Farine dans le silo", (0, y, z0 + 30), "z", r - 60, h * .7, "billes")
+        with m.mobile(f"extracteur{s}", (0, y, 0), "z", 1.5):
+            m.tube("Bras extracteur", (0, y, z0 + 60), (r - 300, y, z0 + 60), 120, "acier")
+        m.trappe((0, y - (r - 60) if s < 0 else y + r - 60, 900), "-y" if s < 0 else "y", 700, 900)
+        m.capteur("niveau", (r * .3, y, z0 + h + 1000), "z")
         _silo(m, 0, y, r, z0, z0 + h, 1300)
         _event_toit(m, 0, y, r, z0 + h, 1300, 4)
         zt = z0 + h + 1360
@@ -124,7 +137,10 @@ def silo_tampon(cfg, d):
                 masse_kg=6800, kw=9.5, origine="Europe", prix_keur=(70, 130),
                 specs={"Volume": f"{s['volume_m3']} m³", "Autonomie": f"{d['tampon_h'] * 60:.0f} min à {cfg['capacite']['nominale_t_h']:g} t/h",
                        "Extraction": "dévoûteur 4 kW + vis 5,5 kW", "Sécurité": "4 évents en toiture, niveau haut et bas"})
-    m.ajoute("Cône de silo", Solid.makeCone(rb, r, hc, Vector(0, 0, zc0)), "galva")
+    with m.enveloppe():
+        m.ajoute("Cône de silo", Solid.makeCone(rb, r, hc, Vector(0, 0, zc0)), "galva")
+    m.cyl("Farine dans le silo", (0, 0, z1), "z", r - 40, h * .6, "billes")
+    m.ajoute("Farine dans le cône", Solid.makeCone(rb - 20, r - 40, hc - 20, Vector(0, 0, zc0 + 15)), "billes")
     _silo(m, 0, 0, r, z1, z1 + h, 700)
     _event_toit(m, 0, 0, r, z1 + h, 700, 4)
     for k in range(4):
@@ -139,7 +155,13 @@ def silo_tampon(cfg, d):
             m.barre("Ceinture", (t, -c, z), (t, c, z), 90, 120, "chassis")
     m.cyl("Dévoûteur", (0, 0, 1050), "z", 330, 350, "acier")
     m.moteur((0, -330, 1220), "-y", 4)
-    m.cyl("Vis d'extraction", (-500, 0, 850), "x", 190, 500 + lv, "acier")
+    with m.enveloppe():
+        m.cyl("Vis d'extraction", (-500, 0, 850), "x", 190, 500 + lv, "acier")
+    with m.mobile("vis", (0, 0, 850), "x", 40):
+        m.cyl("Arbre de vis", (-490, 0, 850), "x", 40, 480 + lv, "acier")
+        for i in range(int((lv + 400) / 210)):
+            t = i * 2.1
+            m.cyl("Spire de vis", (-400 + i * 210, 0, 850), (.92, .39 * math.cos(t), .39 * math.sin(t)), 165, 7, "acier")
     m.cyl("Bride", (lv - 40, 0, 850), "x", 225, 40, "etape2")
     if lv > 3000:
         m.boite("Support de vis", lv - 700, lv - 620, -60, 60, 0, 670, "chassis")

@@ -58,19 +58,16 @@ COTES = np.array([(0, 1), (1, 3), (3, 2), (2, 0), (4, 5), (5, 7), (7, 6), (6, 4)
 
 
 def aretes(machine, mini=60):
-    """Arêtes vives des pièces assez grandes pour être soulignées, en mm : tableau (n, 2, 3)."""
+    """Arêtes vives des pièces assez grandes pour être soulignées, en mm : tableau (n, 2, 3). Les parallélépipèdes sont tracés par le visualiseur."""
     r = []
     for p in machine.pieces:
-        if p.calque != "corps" or len(MATERIAUX[p.matiere][0]) > 3 or p.matiere == "mannequin":
+        if p.calque != "corps" or p.anim or len(MATERIAUX[p.matiere][0]) > 3 or p.matiere == "mannequin":
             continue
         P = mailler(p)[0]
         lo, hi = P.min(0), P.max(0)
         if sorted(hi - lo)[1] < mini:
             continue
-        if p.bords is None:     # parallélépipède
-            c = np.array([[(hi if (i >> k) & 1 else lo)[k] for k in range(3)] for i in range(8)])
-            r.append(c[COTES])
-        else:
+        if p.bords is not None:
             r.append(p.bords)
     return np.concatenate(r) if r else np.zeros((0, 2, 3))
 
@@ -84,6 +81,27 @@ def groupes(machine):
         e[0].append(P), e[1].append(N), e[2].append(T + e[3])
         e[3] += len(P)
     return {k: (np.concatenate(a), np.concatenate(b), np.concatenate(c)) for k, (a, b, c, _) in g.items()}
+
+
+def niveau(piece):
+    """Niveau de détail : 0 = grandes pièces, toujours visibles ; 1 = pièces moyennes ; 2 = petit matériel, visible de près."""
+    P = mailler(piece)[0]
+    t = sorted(np.ptp(P, axis=0))
+    g = t[2] * .4 + t[1]
+    return 0 if g > 420 else 1 if g > 150 else 2
+
+
+def lots(machine):
+    """Regroupement pour le visualiseur : (calque, matériau, niveau, enveloppe, mobile) → parallélépipèdes et maillages, en mm."""
+    g = {}
+    for p in machine.pieces:
+        e = g.setdefault((p.calque, p.matiere, niveau(p), p.env, p.anim or ""), dict(boites=[], mailles=[]))
+        P, N, T = mailler(p)
+        if p.bords is None:
+            e["boites"].append((*P.min(0), *P.max(0)))
+        else:
+            e["mailles"].append((P, N, T))
+    return g
 
 
 def ecrire_glb(chemin, grp):

@@ -53,8 +53,8 @@ def formeuse(cfg, d):
     b = cfg["emballage"]["boite"]
     L, l, e = boite_a_plat(cfg)
     m = Machine("formeuse", "Formeuse de boîtes", 9, role="Ouvre les boîtes livrées à plat, plie et colle le fond", masse_kg=950, kw=3.5, origine="Chine ou Europe", prix_keur=(25, 70),
-                specs={"Cadence": f"{d['a']['boites_min']:.0f} boîtes/min nécessaires, machine de {cfg['cadences']['formeuse_boites_min']:g} boîtes/min", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm",
-                       "Magasin de bord": "environ 150 boîtes à plat, soit 9 min", "Fermeture du fond": "colle thermofusible"})
+                specs={"Cadence": f"{cfg['cadences']['formeuse_boites_min']:g} boîtes/min par ligne, {d['n']['boites_min'] / cfg['cadences']['lignes']:.0f} nécessaires à {cfg['capacite']['nominale_t_h']:g} t/h", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm",
+                       "Magasin de bord": "environ 150 boîtes à plat", "Fermeture du fond": "colle thermofusible"})
     X = 1700
     m.boite("Bâti", 0, X, -480, 480, 120, 700, "etape")
     for x in (60, X - 140):
@@ -73,10 +73,13 @@ def formeuse(cfg, d):
     m.boite("Guide de sortie", 900, X, -b["longueur"] / 2 - 30, -b["longueur"] / 2 - 10, Z, Z + 90, "acier")
     m.boite("Guide de sortie", 900, X, b["longueur"] / 2 + 10, b["longueur"] / 2 + 30, Z, Z + 90, "acier")
     m.boite("Poutre des ventouses", 200, 1200, -60, 60, 1720, 1800, "acier")
-    m.boite("Bras de ventouses", 420, 500, -40, 40, 1150, 1720, "acier")
-    for y in (-110, 110):
-        m.cyl("Ventouse", (460, y, 1120), "z", 32, 50, "noir")
-    m.boite("Porte-ventouses", 430, 490, -140, 140, 1165, 1195, "sombre")
+    with m.mobile("ventouses", (0, 0, 0), "z", 0, type="vibre", v=.4, amp=110):
+        m.boite("Bras de ventouses", 420, 500, -40, 40, 1260, 1900, "acier")
+        for y in (-110, 110):
+            m.cyl("Ventouse", (460, y, 1230), "z", 32, 50, "noir")
+        m.boite("Porte-ventouses", 430, 490, -140, 140, 1275, 1305, "sombre")
+    m.capteur("presence", (300, -330, Z + 60), "-y")
+    m.trappe((380, 480, 420), "y", 420, 420)
     dessin_boite(m, cfg, 460, 0, Z, ouverte=False)
     dessin_boite(m, cfg, 1000, 0, Z)
     dessin_boite(m, cfg, 1420, 0, Z)

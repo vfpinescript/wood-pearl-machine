@@ -1,33 +1,56 @@
 """2. Broyeur-calibreur à marteaux. Origine : bord gauche, axe y."""
+import math
+from common.bilan import prix
 from common.forme import Machine
 
 
 def construire(cfg, d):
     kw = d["kw_broyeur"]
-    m = Machine("broyeur", "Broyeur-calibreur", 2, role="Affine et calibre la farine", masse_kg=1900, kw=kw + 1.1,
-                kw_absorbe=cfg["broyeur"]["energie_kwh_t"] * d["a"]["farine"] / d["nb_broyeurs_installes"], origine="Chine ou Europe", prix_keur=(20, 60),
-                specs={"Capacité": f"{cfg['broyeur']['capacite_t_h']:g} t/h", "Moteur principal": f"{kw:g} kW",
+    m = Machine("broyeur", "Broyeur-calibreur", 2, role="Broie la farine très finement, pour que les billes tiennent", masse_kg=2600, kw=kw + 1.1,
+                kw_absorbe=cfg["essai"]["energie_broyage_kwh_t"] * d["a"]["farine"] / d["nb_broyeurs_installes"], origine="Chine ou Europe", prix_keur=prix(45, 120, kw / 132),
+                specs={"Finesse visée": f"{cfg['essai']['finesse_broyage_um']:g} µm en moyenne, tout sous 500 µm", "Capacité": f"{cfg['broyeur']['capacite_t_h']:g} t/h", "Moteur principal": f"{kw:g} kW",
                        "Marche": f"{d['nb_broyeurs']} en service, {d['nb_broyeurs_installes'] - d['nb_broyeurs']} de secours",
                        "Protection": "séparateur magnétique, piège à pierres, évent sans flamme"})
     m.boite("Socle antivibratoire", 0, 2150, -600, 600, 60, 260, "chassis")
     for x in (100, 1050, 1950):
         for y in (-480, 480):
             m.cyl("Plot antivibratoire", (x, y, 0), "z", 75, 60, "noir")
-    m.cyl("Chambre de broyage", (130, 0, 850), "x", 560, 720, "capot")
-    m.boite("Bâti de chambre", 130, 850, -520, 520, 260, 850)
+    with m.enveloppe():
+        m.cyl("Chambre de broyage", (130, 0, 850), "x", 560, 720, "capot")
+        m.boite("Bâti de chambre", 130, 850, -520, 520, 260, 850)
+    with m.mobile("rotor", (0, 0, 850), "x", 160):
+        m.cyl("Arbre de rotor", (120, 0, 850), "x", 70, 760, "acier")
+        for i in range(6):
+            m.cyl("Disque porte-marteaux", (190 + i * 118, 0, 850), "x", 330, 16, "acier")
+        for i in range(5):
+            for k in range(8):
+                a = math.pi * k / 4 + i * .35
+                m.barre("Marteau", (250 + i * 118, 300 * math.cos(a), 850 + 300 * math.sin(a)), (250 + i * 118, 500 * math.cos(a), 850 + 500 * math.sin(a)), 60, 14, "inox")
+    for k in range(9):                                         # grille fine sous le rotor
+        a = math.pi * (1.08 + .84 * k / 8)
+        m.boite("Barre de grille", 150, 830, 530 * math.cos(a) - 8, 530 * math.cos(a) + 8, 850 + 530 * math.sin(a) - 8, 850 + 530 * math.sin(a) + 8, "acier")
+    m.effet("chute", p=[490, 0, 1900], p1=[490, 0, 500], l=420, m="farine", dans=1)
     for x in (110, 850):
-        m.cyl("Flasque", (x, 0, 850), "x", 600, 30, "etape2")
-    m.boite("Porte de visite", 230, 750, -545, -515, 420, 1000, "inox")
-    m.cyl("Poignée", (490, -545, 700), "-y", 25, 90, "noir")
+        with m.enveloppe():
+            m.cyl("Flasque", (x, 0, 850), "x", 600, 30, "etape2")
+        for k in range(12):
+            a = math.pi * k / 6
+            m.cyl("Boulon", (x - 14, 575 * math.cos(a), 850 + 575 * math.sin(a)), "x", 12, 58, "acier")
+    m.trappe((490, -520, 560), "-y", 480, 420, "Porte de visite")
     m.cyl("Palier", (880, 0, 850), "x", 130, 120, "sombre")
-    m.boite("Carter d'accouplement", 1000, 1240, -210, 210, 560, 1110, "capot")
+    m.accouplement((1000, 0, 850), (1240, 0, 850), 120)
+    with m.enveloppe():
+        m.boite("Capot d'accouplement", 1000, 1240, -210, 210, 560, 1110, "capot")
     m.boite("Chaise moteur", 1240, 2120, -300, 300, 260, 600, "chassis")
     r, _ = m.taille_moteur(kw)
     m.moteur((1240, 0, 850), "x", kw)
     m.tremie("Trémie d'alimentation", (170, 810, -420, 420), 2350, (290, 690, -230, 230), 1900)
     m.boite("Séparateur magnétique", 250, 730, -270, 270, 1640, 1900, "gris")
-    m.cyl("Vanne rotative", (250, 0, 1510), "x", 150, 480, "acier")
-    m.moteur((730, 0, 1510), "x", 1.1, "Moteur de vanne")
+    m.vanne_rotative((250, 0, 1510), "x", 150, 440, 1.1)
+    m.capteur("temperature", (900, 130, 860), "y")
+    m.capteur("temperature", (300, 520, 600), "y")
+    m.capteur("niveau", (700, -420, 2230), "-y")
+    m.capteur("rotation", (980, 0, 980), "z")
     m.boite("Goulotte d'entrée", 330, 650, -160, 160, 1300, 1640, "etape2")
     m.event_sans_flamme(490, 400, 1240, 170)
     m.boite("Piquage d'évent", 380, 600, 290, 510, 1100, 1240, "etape2")

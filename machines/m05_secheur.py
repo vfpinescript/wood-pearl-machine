@@ -1,80 +1,155 @@
-"""5. Sécheur à bande, chauffé par l'air de la cogénération. Origine : bord gauche, axe y."""
-from common.bilan import sechage, matiere
+"""5. Sécheur à bande à plusieurs étages, avec zone de croûtage douce en haut et recirculation d'air. Origine : bord gauche, axe y."""
+import math
+from common.bilan import prix, sechage
 from common.forme import Machine
+
+PAS, Z0 = 1050, 750
+
+
+def hauteur(cfg):
+    return Z0 + cfg["secheur"]["nombre_etages"] * PAS + 300
 
 
 def construire(cfg, d):
-    s, c = cfg["secheur"], cfg["cogeneration"]
+    s, e = cfg["secheur"], cfg["essai"]
     n, lb, L = s["nombre_etages"], s["largeur_bande"], d["secheur_long_bande"]
-    kwv = d["kw_ventil_secheur"]
-    nom = matiere(cfg, cfg["capacite"]["nominale_t_h"], "a")
+    nom = d["n"]
     ch = sechage(cfg, nom)
-    m = Machine("secheur", "Sécheur à bande", 5, role="Sèche les billes à l'air chaud de la cogénération", masse_kg=round(d["secheur_surface"] * 380, -2),
-                kw=2 * kwv + 1.5 * n + 2 * kwv, kw_absorbe=(4 * kwv) * .8 + n, origine="Chine ou Europe", prix_keur=(250, 620),
-                specs={"Bande": f"{n} étages de {L / 1000:g} × {lb / 1000:g} m, soit {d['secheur_surface']:.0f} m²",
-                       "Eau évaporée": f"{nom['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['nominale_t_h']:g} t/h",
-                       "Chaleur": f"{ch['kw'] / 1000:.2f} MW, soit {ch['taux_cogeneration'] * 100:.0f} % de la cogénération",
-                       "Air": f"{ch['air_m3_h']:.0f} m³/h à {c['temperature_air']} °C", "Séjour": f"environ {d['residence_min']:.0f} min (couche de 150 mm)"})
-    X = L + 1700                          # longueur hors tout
-    e = lb / 2 + 200                      # demi-largeur du caisson
-    pas, z0 = 1080, 700
-    H = z0 + n * pas + 250
-    m.chassis(100, X - 100, -e, e, 0, z0, 140, nx=4, bas=False)
-    m.boite("Plancher de caisson", 100, X - 100, -e, e, z0, z0 + 60, "etape2")
-    m.boite("Toit isolé", 60, X - 60, -e - 40, e + 40, H, H + 120, "capot")
-    m.boite("Paroi arrière isolée", 100, X - 100, e - 60, e, z0 + 60, H)
-    for x in (100, X - 160):
-        m.boite("Paroi d'extrémité", x, x + 60, -e, e - 60, z0 + 60, H)
-    k = round(L / 1100)                    # façade : portes pleines et hublots alternés, bandes visibles
+    kwv = d["kw_ventil_secheur"]
+    m = Machine("secheur", "Sécheur à bande à plusieurs étages", 5, role="Croûte puis sèche les billes mouillées, sans les brasser", masse_kg=round(d["secheur_surface"] * 330, -2),
+                kw=2.2 * n + 4 * kwv, kw_absorbe=n * 1.4 + 4 * kwv * .8, origine="Europe", prix_keur=prix(700, 1500, d["secheur_surface"] / 185),
+                specs={"Bandes": f"{n} étages de {L / 1000:g} × {lb / 1000:g} m, soit {d['secheur_surface']:.0f} m²", "Étage 1, croûtage": f"couche de {s['couche_croutage_mm']} mm, air à {s['temperature_croutage']} °C, vitesse d'air réduite",
+                       "Étages suivants": f"couche de {s['couche_mm']} mm, air à {cfg['cogeneration']['temperature_air']} °C", "Eau évaporée": f"{nom['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['nominale_t_h']:g} t/h, {d['a']['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['mecanique_t_h']:g} t/h",
+                       "Humidité": f"de {e['humidite_billes_mouillees'] * 100:g} % à {cfg['produit']['humidite_sortie_secheur'] * 100:g} %", "Chaleur": f"{ch['kw'] / 1000:.2f} MW à {cfg['capacite']['nominale_t_h']:g} t/h, avec récupération",
+                       "Air à travers les bandes": f"{ch['air_m3_h']:.0f} m³/h, dont {s['part_recirculee'] * 100:.0f} % recirculés" if s["recuperation"] else f"{ch['air_m3_h']:.0f} m³/h", "Séjour": f"environ {d['sejour_secheur_min']:.0f} min"})
+    X = L + 1700
+    e_ = lb / 2 + 200
+    H = hauteur(cfg)
+    m.longueur, m.demi, m.haut = X, e_, H
+    m.chassis(100, X - 100, -e_, e_, 0, Z0, 150, nx=6, bas=False)
+    m.boite("Plancher de caisson", 100, X - 100, -e_, e_, Z0, Z0 + 60, "etape2")
+    # façade : une travée sur deux vitrée ; tout le caisson est transparent en vue en coupe
+    k = round(L / 1250)
     w = (X - 200) / k
+    with m.enveloppe():
+        m.boite("Toit isolé", 60, X - 60, -e_ - 40, e_ + 40, H, H + 120, "capot")
+        m.boite("Paroi arrière isolée", 100, X - 100, e_ - 60, e_, Z0 + 60, H)
+        for x in (100, X - 160):
+            m.boite("Paroi d'extrémité", x, x + 60, -e_, e_ - 60, Z0 + 60, H)
+        for i in range(k):
+            x = 100 + i * w
+            if i % 2:
+                for j, (za, zb) in enumerate(((Z0 + 70, Z0 + (H - Z0) / 2 - 15), (Z0 + (H - Z0) / 2 + 15, H - 10))):
+                    m.boite("Porte de visite isolée", x + 95, x + w - 5, -e_, -e_ + 60, za, zb)
+    for i in range(k + 1):
+        x = min(100 + i * w, X - 190)
+        m.boite("Montant de façade", x, x + 90, -e_ - 6, -e_ + 60, Z0 + 60, H, "etape2")
     for i in range(k):
         x = 100 + i * w
-        m.boite("Montant de façade", x, x + 90, -e, -e + 60, z0 + 60, H, "etape2")
+        zm = Z0 + (H - Z0) / 2
         if i % 2:
-            m.boite("Porte de visite", x + 90, x + w, -e, -e + 50, z0 + 60, H)
-            for z in (z0 + 700, H - 700):
-                m.cyl("Poignée", (x + w - 130, -e, z), "-y", 22, 90, "noir")
+            for z in (Z0 + (H - Z0) * .25, Z0 + (H - Z0) * .75):
+                m.boite("Barre de fermeture", x + w - 150, x + w - 118, -e_ - 40, -e_, z - 350, z + 350, "acier")
+                m.cyl("Poignée", (x + w - 134, -e_ - 30, z), "-y", 20, 70, "noir")
+                for dz in (-600, 600):
+                    m.boite("Charnière", x + 92, x + 150, -e_ - 30, -e_, z + dz - 50, z + dz + 50, "sombre")
         else:
-            m.boite("Porte vitrée", x + 90, x + w, -e, -e + 12, z0 + 60, H, "poly")
-    for i in range(n):                     # étages, le premier en haut
-        z = z0 + 500 + (n - 1 - i) * pas
-        xa, xb = (450, 450 + L) if i % 2 == 0 else (X - 450 - L, X - 450)
-        m.boite("Bande perforée", xa, xb, -lb / 2, lb / 2, z - 8, z + 8, "inox")
-        m.boite("Brin de retour", xa, xb, -lb / 2, lb / 2, z - 230, z - 216, "inox")
-        for x in (xa, xb):
-            m.cyl("Tambour de bande", (x, -lb / 2, z - 111), "y", 105, lb, "sombre")
-        m.boite("Couche de billes", xa + 60, xb - 20, -lb / 2 + 60, lb / 2 - 60, z + 8, z + 158, "billes")
-        m.boite("Longeron de bande", xa, xb, -lb / 2 - 60, -lb / 2 - 20, z - 150, z - 60, "chassis")
-        xm = xb if i % 2 == 0 else xa
-        m.boite("Carter de transmission", xm - 170, xm + 170, e, e + 120, z - 280, z + 60, "capot")
-        m.moteur((xm, e + 120, z - 111), "y", 1.5, "Motoréducteur de bande")
-    # arrivée d'air chaud côté fond, un piquage par étage
-    xc = X / 2
-    m.boite("Collecteur d'air chaud", xc - 1100, xc + 1100, e + 5, e + 420, z0 + 300, H - 150, "calorifuge")
-    m.cyl("Raccord d'air chaud", (xc, e + 420, H - 800), "y", 480, 300, "calorifuge")
-    m.anneau("Bride d'air chaud", (xc, e + 700, H - 800), "y", 570, 480, 40, "sombre")
+            m.boite("Porte vitrée", x + 95, x + w - 5, -e_, -e_ + 12, Z0 + 70, H - 10, "poly")
+            m.boite("Traverse de porte vitrée", x + 95, x + w - 5, -e_ - 4, -e_ + 30, zm - 40, zm + 40, "etape2")
+    # étages, le premier en haut
+    v = L / 1000 / (d["sejour_secheur_min"] * 60 / n)
     for i in range(n):
-        z = z0 + 350 + i * pas
-        m.boite("Registre de réglage", xc - 1250, xc - 1100, e + 100, e + 300, z, z + 250, "gris")
-    # extraction de l'air humide en toiture
-    m.r_cheminee = 430
-    m.cheminees = []
-    for x in (X * .25, X * .75):
-        m.boite("Caisson d'extraction", x - 550, x + 550, -600, 600, H + 120, H + 700, "acier")
-        m.cyl("Ventilateur d'extraction", (x, 0, H + 700), "z", 480, 420, "acier")
-        m.moteur((x + 480, 0, H + 900), "x", kwv, "Moteur d'extraction")
-        m.cheminees.append((x, 0, H + 1120))
+        z = Z0 + 560 + (n - 1 - i) * PAS
+        droite = i % 2 == 0
+        xa, xb = (450, 450 + L) if droite else (X - 450 - L, X - 450)
+        ep = s["couche_croutage_mm"] if i == 0 else s["couche_mm"]
+        with m.defile(f"bande{i}", (1 if droite else -1, 0, 0), max(.02, v * 6)):
+            m.boite("Bande perforée", xa, xb, -lb / 2, lb / 2, z - 8, z + 8, "inox")
+            m.boite("Couche de billes", xa + 60, xb - 20, -lb / 2 + 60, lb / 2 - 60, z + 8, z + 8 + ep, "humide" if i < 2 else "billes")
+        with m.defile(f"retour{i}", (-1 if droite else 1, 0, 0), max(.02, v * 6)):
+            m.boite("Brin de retour", xa, xb, -lb / 2, lb / 2, z - 230, z - 216, "inox")
+        for x in (xa, xb):
+            with m.mobile(f"tambour{i}{'a' if x == xa else 'b'}", (x, 0, z - 111), (0, 1 if droite else -1, 0), 4):
+                m.cyl("Tambour de bande", (x, -lb / 2, z - 111), "y", 105, lb, "sombre")
+                for a in range(6):
+                    t = math.pi * a / 3
+                    m.boite("Barre de tambour", x + 105 * math.cos(t) - 8, x + 105 * math.cos(t) + 8, -lb / 2, lb / 2, z - 111 + 105 * math.sin(t) - 8, z - 111 + 105 * math.sin(t) + 8, "acier")
+        for q in range(1, int(L / 1000)):
+            x = xa + q * L / int(L / 1000)
+            m.cyl("Rouleau porteur", (x, -lb / 2, z - 40), "y", 30, lb, "acier")
+        m.effet("couche", p=[xa + 60 if droite else xb - 60, 0, z + 8 + ep], p1=[xb - 20 if droite else xa + 20, 0, z + 8 + ep], l=lb - 160, h=26, v=v * 6, m="humide" if i < 2 else "billes", dense=1)
+        for y in (-lb / 2 - 60, lb / 2 + 20):
+            m.boite("Longeron de bande", xa, xb, y, y + 40, z - 150, z + 8 + ep + 30, "chassis")
+        for q in range(int(L / 2300)):                       # caissons de soufflage sous la bande
+            x = xa + 700 + q * 2300
+            m.boite("Caisson de soufflage", x, x + 1300, -lb / 2 + 40, lb / 2 - 40, z - 200, z - 70, "galva2")
+        xm = xb if droite else xa
+        with m.enveloppe():
+            m.boite("Carter de transmission", xm - 170, xm + 170, e_, e_ + 120, z - 280, z + 60, "capot")
+        m.reducteur((xm, e_ + 120, z - 111), "y", 130)
+        m.moteur((xm, e_ + 290, z - 111), "y", 2.2, "Motoréducteur de bande")
+        if i < n - 1:                                         # tôle de transfert d'un étage à l'autre
+            xx = xb + 60 if droite else xa - 60
+            m.barre("Tôle de transfert", (xx, 0, z - 20), (xx - (190 if droite else -190), 0, z - PAS + 190), lb - 80, 10, "inox")
+        m.capteur("temperature", (X * (.3 if i % 2 else .62), -e_, z + 330), "-y")
+        m.capteur("humidite", (X * (.36 if i % 2 else .68), -e_, z + 330), "-y")
+    # entrée : trémie, répartiteur oscillant et râteau d'égalisation
     m.boite("Trémie d'entrée", 250, 850, -lb / 2, lb / 2, H + 120, H + 330, "etape")
-    m.cyl("Vis de répartition", (550, -lb / 2, H + 430), "y", 130, lb, "acier")
-    m.boite("Sortie des billes", X - 420, X + 150, -350, 350, 380, z0 + 30, "acier")
-    # accès
-    m.passerelle(900, X - 700, -e - 1000, -e - 120, 1900, "SE")
-    m.escalier(900, -e - 1000, -e - 120, 1900)
-    m.garde_corps([(300, -e + 60), (X - 200, -e + 60), (X - 200, e - 60)], H + 120)
-    m.echelle(X + 90, e - 500, 0, H + 1200, vers="x")
-    m.armoire(X - 1300, -e - 1300)
-    m.panneau_ex(250, -e - 10, 2500, c=280)
-    m.atex(22, 100, X - 100, -e, e, z0 + 60, H)
-    m.ports.update(entree=(550, 0, H + 560), sortie=(X + 20, 0, 380), air_chaud=(xc, e + 740, H - 800))
+    m.boite("Bride d'entrée", 330, 770, -260, 260, H + 330, H + 620, "etape2")
+    with m.mobile("repartiteur", (550, 0, H - 120), "x", 0, type="oscille", a=28, v=.25):
+        m.barre("Goulotte répartitrice", (550, -120, H + 60), (550, 0, H - 260), 300, 260, "inox")
+    z1 = Z0 + 560 + (n - 1) * PAS
+    with m.mobile("rateau", (1150, 0, z1 + 150), "y", 25):
+        m.cyl("Rouleau égaliseur", (1150, -lb / 2 + 40, z1 + 8 + s["couche_croutage_mm"] + 95), "y", 60, lb - 80, "inox")
+        for a in range(4):
+            t = math.pi * a / 2
+            m.boite("Lame d'égalisation", 1150 + 70 * math.cos(t) - 6, 1150 + 70 * math.cos(t) + 6, -lb / 2 + 40, lb / 2 - 40, z1 + 143 + 70 * math.sin(t) - 6, z1 + 143 + 70 * math.sin(t) + 6, "inox")
+    m.boite("Cloison de la zone de croûtage", 100, X - 100, -e_ + 70, e_ - 70, z1 - 330, z1 - 316, "etape2")
+    # soufflage : collecteur et quatre ventilateurs à l'arrière
+    xc = X / 2
+    with m.enveloppe():
+        m.boite("Collecteur d'air chaud", 900, X - 900, e_ + 480, e_ + 1100, Z0 + 250, H - 700, "calorifuge")
+    for i in range(4):
+        x = 1500 + i * (X - 3000) / 3
+        m.boite("Manche de soufflage", x - 350, x + 350, e_, e_ + 480, Z0 + 500, H - 900, "calorifuge")
+        m.boite("Registre de réglage", x - 370, x + 370, e_ + 210, e_ + 300, Z0 + 480, H - 880, "gris")
+    m.cyl("Raccord d'air chaud", (xc, e_ + 1100, H - 1500), "y", 620, 200, "calorifuge")
+    m.bride((xc, e_ + 1300, H - 1500), "y", 620, 40, 16, "sombre")
+    m.capteur("temperature", (xc + 760, e_ + 1100, H - 1500), "y")
+    m.capteur("pression", (xc - 760, e_ + 1100, H - 1500), "y")
+    # extraction de l'air humide en toiture
+    m.extractions = []
+    for x in (X * .42, X * .80):
+        m.boite("Caisson d'extraction", x - 650, x + 650, -700, 700, H + 120, H + 620, "acier")
+        with m.enveloppe():
+            m.cyl("Virole de ventilateur", (x, 0, H + 620), "z", 560, 420, "acier")
+        with m.mobile(f"helice{x:.0f}", (x, 0, H + 820), "z", 60):
+            m.cyl("Moyeu d'hélice", (x, 0, H + 740), "z", 130, 180, "sombre")
+            for a in range(7):
+                t = 2 * math.pi * a / 7
+                m.barre("Pale d'hélice", (x + 120 * math.cos(t), 120 * math.sin(t), H + 830), (x + 530 * math.cos(t), 530 * math.sin(t), H + 830), 16, 170, "sombre")
+        m.boite("Support de moteur", x + 540, x + 700, -160, 160, H + 620, H + 760, "chassis")
+        m.moteur((x + 560, 0, H + 920), "x", kwv, "Moteur d'extraction")
+        m.extractions.append((x, 0, H + 1040))
+        m.capteur("humidite", (x - 650, 300, H + 400), "-x")
+    m.boite("Sortie des billes", X - 420, X + 150, -350, 350, 400, Z0 + 30, "acier")
+    m.vanne_rotative((X - 60, -260, 560), "y", 130, 520, 0.75)
+    # accès : passerelles sur deux niveaux, toit et échelle
+    for z in (2100, 4200):
+        if z < H - 1500:
+            m.passerelle(2400, X - 900, -e_ - 1000, -e_ - 120, z, "SEO" if z > 3000 else "SE", pieds=z < 3000, z_sol=0)
+    for x in (2400, 2400 + (X - 3380) / 2, X - 980):
+        if H > 5700:
+            m.boite("Pied de passerelle", x, x + 80, -e_ - 1000, -e_ - 920, 2100, 4040, "chassis")
+    m.escalier(2400, -e_ - 1000, -e_ - 120, 2100)
+    m.echelle(X - 950, -e_ - 560, 2100, 5300, vers="-x", crinoline=False)
+    m.garde_corps([(300, -e_ + 60), (X - 200, -e_ + 60), (X - 200, e_ - 60)], H + 120)
+    m.echelle(X + 90, e_ - 500, 0, H + 1200, vers="x")
+    m.armoire(X - 700, -e_ - 700, larg=600)
+    m.aru(300, -e_ - 300)
+    m.panneau_ex(250, -e_ - 10, 2500, c=280)
+    m.plaque((X - 145, -e_ - 8, 1500), (0, -1, 0), 220)
+    m.atex(22, 100, X - 100, -e_, e_, Z0 + 60, H)
+    m.ports.update(entree=(550, 0, H + 620), sortie=(X + 20, 0, 400), air_chaud=(xc, e_ + 1340, H - 1500))
     m.fiche["specs"]["Hauteur"] = f"{H / 1000:.1f} m sans les ventilateurs"
     return m

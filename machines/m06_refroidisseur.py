@@ -1,43 +1,65 @@
 """6. Refroidisseur à contre-courant avec cyclone. Origine : bord gauche, axe y."""
-from common.bilan import moteur
+import math
+from common.bilan import moteur, prix
 from common.forme import Machine
 
 
 def construire(cfg, d):
-    h = round(1220 * (d["ratio_aux"] - 1))          # cuve plus haute pour garder le temps de séjour
-    kw = moteur(9.5 * d["ratio_aux"])
-    m = Machine("refroidisseur", "Refroidisseur à contre-courant", 6, role="Ramène les billes près de la température ambiante", masse_kg=2600, kw=kw + 2.2,
-                origine="Chine ou Europe", prix_keur=(28, 78),
-                specs={"Débit": f"{max(d['aux'][v]['sortie_secheur'] for v in 'ac'):.1f} t/h", "Air": f"{d['aspiration']['refroidisseur']} m³/h", "Ventilateur": f"{kw:g} kW",
-                       "Objectif": "sortie à moins de 10 °C au-dessus de l'ambiante"})
-    m.chassis(0, 1900, -950, 950, 0, 1500, 120)
-    m.tremie("Trémie de sortie", (60, 1840, -890, 890), 1500, (700, 1200, -250, 250), 820)
-    m.boite("Grille d'extraction", 0, 1900, -950, 950, 1500, 1680, "sombre")
-    m.boite("Cuve de refroidissement", 40, 1860, -910, 910, 1680, 2900 + h)
-    m.boite("Hublot", 500, 1400, -922, -910, 1850, 2700 + h, "poly")
-    m.boite("Billes visibles", 510, 1390, -912, -905, 1860, 2400 + h, "billes")
-    m.tremie("Capot", (450, 1450, -450, 450), 3350 + h, (40, 1860, -910, 910), 2900 + h, "capot")
-    m.cyl("Vanne rotative", (650, 0, 3500 + h), "x", 190, 600, "acier")
-    m.boite("Bride d'entrée", 700, 1200, -230, 230, 3350 + h, 3780 + h, "etape2")
-    m.moteur((1250, 0, 3500 + h), "x", 1.1, "Moteur de vanne")
-    m.boite("Volets d'air", -30, 0, -700, 700, 1080, 1420, "gris")
-    m.cyl("Vérin de grille", (950, 950, 1590), "y", 50, 300, "sombre")
+    x, X = d["x"], cfg["capacite"]["auxiliaires_t_h"]
+    V = d["refroidisseur_m3"]
+    a = 1000                                              # demi-côté de la cuve
+    h = max(900, round(V * 1e9 / (4 * a * a) + 250, -1))
+    kw = moteur(11 * X / 7)
+    m = Machine("refroidisseur", "Refroidisseur à contre-courant", 6, role="Ramène les billes sèches près de la température ambiante", masse_kg=round(2300 + 300 * V, -2), kw=kw + 2.6,
+                origine="Europe ou Chine", prix_keur=prix(35, 90, V / 2),
+                specs={"Débit": f"{x['sortie_secheur']:.1f} t/h, soit {d['m3_h']:.0f} m³/h", "Volume de la cuve": f"{V:.1f} m³, 10 min de séjour", "Air": f"{d['aspiration']['refroidisseur']} m³/h", "Ventilateur": f"{kw:g} kW",
+                       "Température": "de 55 °C à moins de 10 °C au-dessus de l'ambiante"})
+    m.chassis(0, 2 * a + 80, -a - 40, a + 40, 0, 1500, 120)
+    m.tremie("Trémie de sortie", (60, 2 * a + 20, -a + 20, a - 20), 1500, (a - 200, a + 280, -250, 250), 820)
+    with m.mobile("grille", (0, 0, 0), "x", 0, type="vibre", v=.6, amp=25):
+        for i in range(12):
+            m.boite("Lame de grille d'extraction", 60 + i * (2 * a / 12), 60 + i * (2 * a / 12) + 90, -a + 30, a - 30, 1560, 1620, "acier")
+    m.boite("Cadre de grille", 0, 2 * a + 80, -a - 40, -a + 10, 1500, 1690, "sombre")
+    m.boite("Cadre de grille", 0, 2 * a + 80, a - 10, a + 40, 1500, 1690, "sombre")
+    with m.enveloppe():
+        m.boite("Cuve de refroidissement", 40, 2 * a + 40, -a, a, 1690, 1690 + h)
+        m.tremie("Capot", (a - 460, a + 540, -450, 450), 1690 + h + 500, (40, 2 * a + 40, -a, a), 1690 + h, "capot")
+    m.boite("Lit de billes", 70, 2 * a + 10, -a + 30, a - 30, 1640, 1640 + h * .7, "billes")
+    m.effet("couche", p=[100, 0, 1645 + h * .7], p1=[2 * a - 20, 0, 1645 + h * .7], l=2 * a - 120, h=40, v=0.01, m="billes", dense=1)
+    zt = 1690 + h + 500
+    m.boite("Hublot", 500, 1500, -a - 12, -a, 1690 + h * .15, 1690 + h * .85, "poly")
+    m.trappe((1750, -a, 1690 + h * .5), "-y", 340, 420)
+    m.vanne_rotative((a - 280, 0, zt + 150), "x", 190, 620, 1.1)
+    m.boite("Bride d'entrée", a - 230, a + 310, -230, 230, zt + 340, zt + 440, "etape2")
+    m.boite("Boîte d'entrée", a - 200, a + 280, -210, 210, zt + 20, zt + 340, "etape2")
+    m.transparent("Boîte d'entrée")
+    with m.mobile("repartiteur", (a + 40, 0, zt - 200), "z", 12):
+        m.barre("Bras répartiteur", (a - 560, 0, zt - 420), (a + 640, 0, zt - 420), 60, 40, "inox")
+    for k in range(5):
+        m.boite("Volets d'air", -30, 0, -700, 700, 1080 + k * 75, 1130 + k * 75, "gris")
+    m.cyl("Vérin de grille", (a, a + 40, 1590), "y", 50, 300, "sombre")
+    for z, g in ((1690 + h * .8, "niveau"), (1690 + h * .4, "niveau"), (1690 + h * .6, "temperature")):
+        m.capteur(g, (300 if g == "niveau" else 420, -a, z), "-y")
+    m.capteur("temperature", (a + 40, -250, 900), "-y")
     # cyclone et ventilateur côté fond
-    m.cyl("Cyclone", (500, 1650, 2300), "z", 380, 800, "acier")
-    m.cyl("Cône de cyclone", (500, 1650, 1200), "z", 120, 1100, "acier", r2=380)
-    m.cyl("Vanne de cyclone", (350, 1650, 1080), "x", 130, 300, "sombre")
-    m.boite("Bac à fines", 200, 800, 1350, 1950, 0, 850, "gris")
-    m.conduit("Conduit d'air", [(500, 440, 3130 + h), (500, 1000, 3130 + h), (500, 1300, 2950)], 170)
-    for x in (100, 860):
-        m.boite("Support de cyclone", x, x + 60, 1620, 1680, 0, 2400, "chassis")
-    m.boite("Socle de ventilateur", 1050, 1900, 1200, 2050, 0, 300, "chassis")
-    m.cyl("Volute de ventilateur", (1250, 1650, 800), "x", 430, 260, "etape")
-    m.moteur((1510, 1650, 800), "x", kw, "Moteur de ventilateur")
-    m.conduit("Conduit d'air", [(500, 1650, 3100), (500, 1650, 3300), (950, 1650, 3300), (950, 1650, 800), (1250, 1650, 800)], 140)
-    m.boite("Couloir vibrant", 700, 2100, -260, 260, 620, 800, "acier")
-    m.moteur((1000, 0, 620), "-z", 1.1, "Moteur vibrant")
-    m.aru(100, -1080)
-    m.panneau_ex(230, -915, 2350, c=240)
-    m.atex(22, 40, 1860, -910, 910, 1680, 3350 + h)
-    m.ports.update(entree=(950, 0, 3780 + h), sortie=(2030, 0, 620), asp=(1380, 1650, 1230))
+    yc = a + 800
+    m.cyl("Cyclone", (500, yc, 2400), "z", 420, 900, "acier")
+    m.cyl("Cône de cyclone", (500, yc, 1200), "z", 120, 1200, "acier", r2=420)
+    m.vanne_rotative((350, yc, 1080), "x", 120, 300, 0.37, "Vanne de cyclone")
+    m.boite("Bac à fines", 200, 800, yc - 300, yc + 300, 0, 850, "gris")
+    m.conduit("Conduit d'air", [(a - 460 + 60, 400, zt - 60), (500, 1100, zt - 60), (500, yc - 350, 3050)], 180)
+    for x_ in (60, 880):
+        m.boite("Support de cyclone", x_, x_ + 60, yc - 30, yc + 30, 0, 2500, "chassis")
+    m.boite("Socle de ventilateur", 1050, 2000, yc - 450, yc + 400, 0, 300, "chassis")
+    m.cyl("Volute de ventilateur", (1250, yc, 800), "x", 460, 280, "etape")
+    m.moteur((1530, yc, 800), "x", kw, "Moteur de ventilateur")
+    m.conduit("Conduit d'air", [(500, yc, 3300), (500, yc, 3520), (980, yc, 3520), (980, yc, 800), (1250, yc, 800)], 150)
+    m.registre((980, yc, 2100), "z", 150)
+    m.boite("Couloir vibrant", a - 250, 2 * a + 250, -260, 260, 620, 800, "acier")
+    m.moteur((a + 100, 0, 620), "-z", 1.1, "Moteur vibrant")
+    m.armoire(1900, -a - 700, larg=500, h=1600)
+    m.aru(100, -a - 200)
+    m.panneau_ex(230, -a - 5, 1690 + h * .5, c=240)
+    m.atex(22, 40, 2 * a + 40, -a, a, 1690, zt)
+    m.ports.update(entree=(a + 40, 0, zt + 440), sortie=(2 * a + 180, 0, 620), asp=(1390, yc, 1260))
     return m

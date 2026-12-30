@@ -19,7 +19,7 @@ def test_fichiers_presents(ligne):
         for e in ("step", "stl", "glb"):
             f = os.path.join(EXP, e, f"{i}.{e}")
             assert os.path.exists(f) and os.path.getsize(f) > 500, f
-    for f in ("bom.csv", "calculs.md", "SOMMAIRE.md", "fiche_achat.md", "process_flow.svg", "viewer/index.html"):
+    for f in ("essai.yaml", "bom.csv", "calculs.md", "SOMMAIRE.md", "fiche_achat.md", "process_flow.svg", "viewer/index.html"):
         assert os.path.exists(os.path.join(RACINE, f)), f
 
 
@@ -38,7 +38,7 @@ def test_glb_en_metres(ligne):
             assert max(x["max"][1] for x in a) * 1000 == pytest.approx(e[5], abs=1)
 
 
-@pytest.mark.parametrize("ident", ["presse", "extrudeuse", "granuleuse", "secheur", "palettiseur"])
+@pytest.mark.parametrize("ident", ["presse", "assiette", "chaudiere", "secheur", "palettiseur"])
 def test_step_relu(ligne, ident):
     import cadquery as cq
     m = next(p.m for p in ligne.poses if p.m.ident == ident)
@@ -46,3 +46,10 @@ def test_step_relu(ligne, ident):
     assert len(s.solids().vals()) >= len(m.pieces)
     v0 = sum(q.forme.Volume() for q in m.pieces)
     assert sum(x.Volume() for x in s.solids().vals()) == pytest.approx(v0, rel=1e-3)
+
+
+def test_page_legere():
+    """La page reste bien sous 16 Mo, et contient le mode suivi."""
+    f = os.path.join(RACINE, "viewer", "index.html")
+    assert os.path.getsize(f) < 8e6
+    assert 'id="suivre"' in open(f, encoding="utf-8").read()
