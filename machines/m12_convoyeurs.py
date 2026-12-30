@@ -17,8 +17,20 @@ def _support(m, x, y, z, au_sol, larg=0, axe="x"):
     for a, b in pts:
         if au_sol:
             m.boite("Pied de support", a - 50, a + 50, b - 50, b + 50, 0, z, "chassis")
+            m.platine(a, b, 0, 200, 14, 14)
         else:
-            m.boite("Suspente", a - 12, a + 12, b - 12, b + 12, z, Z_PLAFOND, "acier")
+            suspente(m, a, b, z)
+
+
+def suspente(m, x, y, z):
+    """Tige filetée accrochée à la charpente, avec tendeur à lanterne et écrous."""
+    m.cyl("Suspente", (x, y, z), "z", 9, Z_PLAFOND - z, "acier", n=8)
+    with m.menu():
+        m.boite("Patte de suspente", x - 45, x + 45, y - 30, y + 30, z - 6, z + 6, "chassis")
+        m.cyl("Écrou de suspente", (x, y, z + 6), "z", 17, 14, "acier", n=6, plat=True)
+        if Z_PLAFOND - z > 900:
+            m.cyl("Tendeur", (x, y, z + 420), "z", 19, 170, "galva2", n=6, plat=True)
+        m.boite("Crapaud de charpente", x - 60, x + 60, y - 45, y + 45, Z_PLAFOND - 12, Z_PLAFOND, "chassis")
 
 
 def vis(ident, nom, p0, p1, r, kw, role, sol=None, supports=(), prix=(6, 15), moteur="debut"):
@@ -43,6 +55,28 @@ def vis(ident, nom, p0, p1, r, kw, role, sol=None, supports=(), prix=(6, 15), mo
     for t in (0.0, 1.0):
         a = tuple(p + c * (L * t - 20) for p, c in zip(p0, u))
         m.cyl("Bride", a, u, r + 35, 40, "etape2")
+    q_ = lambda t, dz=0: tuple(a + b * t + (dz if k == 2 else 0) for k, (a, b) in enumerate(zip(p0, u)))
+    if abs(u[2]) < .5:                                           # brides de tronçons, trappes de visite et paliers d'extrémité
+        nt = max(1, round(L / 2500))
+        for i in range(1, nt):
+            with m.menu():
+                m.cyl("Bride de tronçon", q_(L * i / nt - 14), u, r + 32, 28, "etape2")
+            for k in range(8):
+                a = 2 * math.pi * (k + .5) / 8
+                e = (w[0] * math.cos(a), w[1] * math.cos(a), math.sin(a))
+                m.vis_hexa(tuple(c + b * (r + 18) + g * 14 for c, b, g in zip(q_(L * i / nt), e, u)), u, 12)
+        for i in range(nt):
+            c = q_(L * (i + .5) / nt, r - 4)
+            lx, ly = (260, 130) if abs(u[0]) > abs(u[1]) else (130, 260)
+            m.boite("Trappe de visite", c[0] - lx, c[0] + lx, c[1] - ly, c[1] + ly, c[2] - 20, c[2] + 26, "etape2")
+            for a in (-1, 1):
+                for b in (-1, 1):
+                    m.vis_hexa((c[0] + a * (lx - 25), c[1] + b * (ly - 25), c[2] + 26), "z", 10)
+            with m.menu():
+                m.boite("Poignée de trappe", c[0] - 50, c[0] + 50, c[1] - 10, c[1] + 10, c[2] + 26, c[2] + 62, "noir")
+        for t, sg in ((-4, -1), (L + 4, 1)):
+            with m.menu():
+                m.tour("Palier d'extrémité", q_(t), tuple(c * sg for c in u), [(0, r * .55), (24, r * .5), (60, r * .34), (60, 0)], "sombre")
     axe = max("xy", key=lambda k: abs(u["xy".index(k)]))
     s = -1 if u["xy".index(axe)] > 0 else 1
     if moteur == "debut":
@@ -57,7 +91,15 @@ def vis(ident, nom, p0, p1, r, kw, role, sol=None, supports=(), prix=(6, 15), mo
 
 def goulotte(m, p0, p1, r=130, coul="acier"):
     m.conduit("Goulotte", [p0, p1], r, coul)
-    m.cyl("Bride de goulotte", (p1[0], p1[1], p1[2] - 10), "z", r + 45, 30, "sombre")
+    m.bride((p1[0], p1[1], p1[2] - 10), "z", r, 30, 8, "sombre")
+    L = math.dist(p0, p1)
+    if L > 900 and r > 90:                                       # regard et manchette souple
+        u = tuple((b - a) / L for a, b in zip(p0, p1))
+        with m.menu():
+            for t in (.08, .5, .92):
+                m.cyl("Collier de goulotte", tuple(a + b * L * t for a, b in zip(p0, u)), u, r + 9, 34, "galva2")
+        c = tuple(a + b * L * .3 for a, b in zip(p0, u))
+        m.hublot_rond((c[0], c[1] - r + 6, c[2]), "-y", min(70, r * .5))
     m.effet("chute", p=list(p0), p1=list(p1), l=r, m="farine", dans=1)
 
 
@@ -86,11 +128,27 @@ def elevateur(ident, nom, x, y, z_in, z_out, role, kw=4, dehors=False, z_pied=0,
     for i in range(1, n + 1):
         z = z0 + (zt - 100 - z0) * i / (n + 1)
         m.boite("Bride de gaine", x - 340, x + 340, y - 190, y + 190, z, z + 50, "etape2")
+        for yy in (y - 176, y + 176):
+            m.rang_vis((x - 320, yy, z + 50), (x + 320, yy, z + 50), "z", 105, 10)
     m.boite("Tête d'élévateur", x - 340, x + 340, y - 210, y + 210, zt - 100, zt + 480)
     m.pieces[-1].env = True
     m.cyl("Poulie de tête", (x, y - 240, zt + 150), "y", 60, 480, "sombre")
     m.boite("Carter de transmission", x - 150, x + 150, y + 210, y + 300, zt, zt + 320, "capot")
     m.moteur((x, y + 300, zt + 150), "y", kw)
+    for s in (-1, 1):                                             # tendeurs de sangle et paliers du pied
+        with m.menu():
+            for dx in (-60, 60):
+                m.cyl("Vis de tension", (x + dx, y + s * 235, z_pied + 230), "z", 11, 420, "acier")
+            m.boite("Palier tendeur", x - 95, x + 95, y + s * 235 - 28, y + s * 235 + 28, zg - 55, zg + 55, "sombre")
+            m.cyl("Couvercle de palier", (x, y + s * 263, zg), "y" if s > 0 else "-y", 40, 14, "acier")
+            for dx in (-320, 320):                                # cornières d'angle de la gaine
+                m.boite("Cornière de gaine", x + dx - 12, x + dx + 12, y + s * 168 - 12, y + s * 168 + 12, z0, zt - 100, "etape2")
+        m.rang_vis((x - 300, y + s * 212, zt - 60), (x + 300, y + s * 212, zt - 60), "y" if s > 0 else "-y", 120, 10)
+        m.rang_vis((x - 280, y + s * 202, z0 - 40), (x + 280, y + s * 202, z0 - 40), "y" if s > 0 else "-y", 110, 10)
+    if z_pied < 30:
+        for a in (-1, 1):
+            for b in (-1, 1):
+                m.platine(x + a * 330, y + b * 215, z_pied, 130, 14, 14, 2)
     if dehors:
         m.event(x, y, zt + 480, "z", 560, 340)
         m.event(x - sens * 0, y - 160, (z0 + zt) / 2, "-y", 560, 500)
@@ -126,6 +184,21 @@ def elevateur_z(ident, nom, p_in, x_v, z_haut, p_out, role, kw=2.2, charge=0):
     for a in range(int((z_haut - z) / 1200)):
         zz = z + 600 + a * 1200
         m.boite("Bride de gaine", x_v - 285, x_v + 285, y - l - 25, y + l + 25, zz, zz + 45, "etape2")
+        for yy in (y - l - 13, y + l + 13):
+            m.rang_vis((x_v - 260, yy, zz + 45), (x_v + 260, yy, zz + 45), "z", 130, 10)
+    xa, xb = sorted((x_v - s * 260, p_out[0] + s * 220))
+    for a, b, z0, z1 in ((x0, x_v + 260, z - h, z - 40), (xa, xb, z_haut, z_haut + 420)):
+        k = max(1, round((b - a) / 900))
+        m.panneautage("-y", y - l, a, b, z0, z1, k, 1, 34, 4, "etape2", 210)
+        m.panneautage("y", y + l, a, b, z0, z1, k, 1, 34, 4, "etape2", 210)
+    k = max(1, round((x_v + 260 - x0) / 1500))
+    if z - h > 150 and z - h < 1500:
+        for i in range(k + 1):
+            for yy in (y - l + 40, y + l - 40):
+                xx = x0 + 50 + (x_v + 160 - x0) * i / k
+                with m.menu():
+                    m.boite("Pied réglable", xx - 25, xx + 25, yy - 25, yy + 25, 0, z - h, "chassis")
+                    m.cyl("Vérin de pied", (xx, yy, 0), "z", 45, 16, "noir")
     m.boite("Carter de transmission", x_v - 160, x_v + 160, y + l, y + l + 90, z_haut + 60, z_haut + 380, "capot")
     m.moteur((x_v, y + l + 90, z_haut + 220), "y", kw)
     goulotte(m, (p_out[0], y, z_haut), p_out, 125)
@@ -150,6 +223,15 @@ def bande(ident, nom, p0, p1, larg, role, kw=1.5, sol=False, matiere=True, capot
     for i in range(1, int(L / 1100)):                          # rouleaux porteurs
         c = dec(tuple(a + b * 1100 * i for a, b in zip(p0, u)), -larg / 2, -56)
         m.cyl("Rouleau porteur", c, "y" if axe == "x" else "x", 32, larg, "acier")
+        with m.menu():
+            for s in (-1, 1):
+                q = dec(tuple(a + b * 1100 * i for a, b in zip(p0, u)), s * (larg / 2 + 58), -56)
+                m.cyl("Écrou d'axe", q, "y" if axe == "x" else "x", 13, 10, "acier", n=6, plat=True)
+            if i % 2:                                             # rouleau de retour et traverse
+                m.cyl("Rouleau de retour", dec(tuple(a + b * (1100 * i + 550) for a, b in zip(p0, u)), -larg / 2, -205), "y" if axe == "x" else "x", 26, larg, "acier")
+            q = dec(tuple(a + b * (1100 * i + 300) for a, b in zip(p0, u)), 0, -110)
+            t = (30, larg / 2 + 10) if axe == "x" else (larg / 2 + 10, 30)
+            m.boite("Traverse de bande", q[0] - t[0], q[0] + t[0], q[1] - t[1], q[1] + t[1], q[2] - 25, q[2] + 25, "chassis")
     for s in (-1, 1):
         m.barre("Rive de bande", dec(p0, s * (larg / 2 + 30), -70), dec(p1, s * (larg / 2 + 30), -70), 50, 220)
     for p in (p0, p1):
@@ -168,6 +250,27 @@ def bande(ident, nom, p0, p1, larg, role, kw=1.5, sol=False, matiere=True, capot
     if capot:
         m.barre("Capot transparent", dec(p0, 0, 150), dec(p1, 0, 150), larg + 60, 6, "poly")
     m.capteur("rotation", dec(tuple(a + b * 200 for a, b in zip(p0, u)), larg / 2 + 55, -70), "y" if axe == "x" else "x")
+    with m.menu():
+        for s in (-1, 1):                                         # ailes du profil en U, câble d'arrêt d'urgence, tendeurs de tambour
+            for dz in (-176, 36):
+                m.barre("Aile de rive", dec(p0, s * (larg / 2 + 62), dz), dec(p1, s * (larg / 2 + 62), dz), 14, 8, "etape")
+            m.barre("Câble d'arrêt d'urgence", dec(p0, s * (larg / 2 + 78), 60), dec(p1, s * (larg / 2 + 78), 60), 7, 7, "arret")
+            for i in range(max(2, int(L / 2500) + 1)):
+                q = dec(tuple(a + b * (120 + (L - 240) * i / max(1, int(L / 2500))) for a, b in zip(p0, u)), s * (larg / 2 + 62), 45)
+                m.cyl("Œillet de câble", q, "z", 6, 30, "acier")
+            for p in (p0, p1):
+                q = dec(p, s * (larg / 2 + 72), -92)
+                m.boite("Palier de tambour", q[0] - (52 if axe == "x" else 18), q[0] + (52 if axe == "x" else 18), q[1] - (18 if axe == "x" else 52), q[1] + (18 if axe == "x" else 52), q[2] - 42, q[2] + 42, "sombre")
+                m.cyl("Vis de tension", tuple(c - b * 190 * (1 if p is p1 else -1) for c, b in zip(q, u)), tuple(b * (1 if p is p1 else -1) for b in u), 8, 150, "acier", n=8)
+        q0, q1 = dec(p1, -larg / 2, -150), dec(p1, larg / 2, -150)
+        m.barre("Racleur de bande", tuple(c + b * 60 for c, b in zip(q0, u)), tuple(c + b * 60 for c, b in zip(q1, u)), 10, 60, "noir")
+        if capot:
+            for i in range(max(2, int(L / 1400) + 1)):            # arceaux du capot
+                t = 40 + (L - 80) * i / max(1, int(L / 1400))
+                c = tuple(a + b * t for a, b in zip(p0, u))
+                m.barre("Arceau de capot", dec(c, -larg / 2 - 30, 155), dec(c, larg / 2 + 30, 155), 24, 5, "inox")
+                for s in (-1, 1):
+                    m.barre("Arceau de capot", dec(c, s * (larg / 2 + 30), 40), dec(c, s * (larg / 2 + 30), 155), 24, 5, "inox")
     q = dec(p1 if moteur_fin else p0, larg / 2 + 55, -92)
     m.moteur(q, "y" if axe == "x" else "x", kw)
     n = n_sup or max(2, math.ceil(L / 5000) + 1)
@@ -222,10 +325,25 @@ def couloir_vibrant(ident, nom, p0, p1, role):
     for t in (.3, .75):
         x, z = p0[0] + (p1[0] - p0[0]) * t, p0[2] + (p1[2] - p0[2]) * t
         for s in (-1, 1):
-            m.boite("Suspente", x - 10, x + 10, p0[1] + s * 240 - 10, p0[1] + s * 240 + 10, z, Z_PLAFOND, "acier")
+            suspente(m, x, p0[1] + s * 240, z + 20)
+            with m.menu():
+                for k in range(6):
+                    m.anneau("Ressort de suspension", (x, p0[1] + s * 240, z + 60 + k * 20), "z", 28, 20, 9, "acier")
             m.boite("Attache", x - 20, x + 20, p0[1] + min(s * 205, s * 250), p0[1] + max(s * 205, s * 250), z - 20, z + 20, "chassis")
     m.moteur((c[0], c[1], c[2] - 55), "-z", 0.75, "Moteur vibrant")
     return _fiche(m, role, math.dist(p0, p1), 0.75, (3, 8))
+
+
+def axes_rouleaux(m, x0, x1, y, demi, z, n):
+    """Écrous d'axes de rouleaux, carter de chaîne et moteur-tambour, des deux côtés d'un convoyeur."""
+    with m.menu():
+        for i in range(n):
+            x = x0 + (i + .5) * (x1 - x0) / n
+            m.cyl("Écrou d'axe", (x, y - demi, z), "-y", 11, 9, "acier", n=6, plat=True)
+        m.boite("Carter de chaîne", x0 + 20, x1 - 20, y + demi, y + demi + 34, z - 45, z + 32, "capot")
+        for i in range(max(2, round((x1 - x0) / 500)) + 1):
+            k = max(2, round((x1 - x0) / 500))
+            m.cyl("Vis de carter", (x0 + 50 + (x1 - x0 - 100) * i / k, y + demi + 34, z), "y", 8, 5, "acier", n=6, plat=True)
 
 
 def rouleaux(ident, nom, x0, x1, y, larg, z, role, palettes=False):
@@ -236,9 +354,11 @@ def rouleaux(ident, nom, x0, x1, y, larg, z, role, palettes=False):
         m.boite("Rive", x0, x1, y + s * larg / 2 - 25, y + s * larg / 2 + 25, z - 120, z - 5 if palettes else z + 30)
         for x in (x0 + 80, x1 - 140):
             m.boite("Pied", x, x + 60, y + s * larg / 2 - 25, y + s * larg / 2 + 25, 0, z - 120, "chassis")
+            m.platine(x + 30, y + s * larg / 2, 0, 130, 10, 10, 2)
     n = max(2, int((x1 - x0) / (190 if palettes else 160)))
     for i in range(n):
         with m.mobile(f"r{i}", (x0 + (i + .5) * (x1 - x0) / n, y, z - r - 2), "y", 60):
             m.cyl("Rouleau", (x0 + (i + .5) * (x1 - x0) / n, y - larg / 2 + 25, z - r - 2), "y", r, larg - 50, "acier")
+    axes_rouleaux(m, x0, x1, y, larg / 2 + 25, z - r - 2, n)
     m.capteur("presence", (x0 + (x1 - x0) / 2, y - larg / 2 - 25, z - 60), "-y")
     return _fiche(m, role, x1 - x0, 0.75, (2, 6))

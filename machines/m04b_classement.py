@@ -74,6 +74,22 @@ def crible(cfg, d):
     m.capteur("niveau", (680, b + 320, 1500), "y")
     m.capteur("humidite", (2500, -210, 1150), "-y")
     m.armoire(400, -b - 1300, larg=600)
+    for y in (-b - 40, b + 40):
+        f_ = "-y" if y < 0 else "y"
+        for i in range(5):
+            x = 330 + i * 420
+            dz = (1300 - x) * math.tan(math.radians(8))
+            with m.menu():
+                m.boite("Raidisseur de caisse", x - 10, x + 10, min(y, y + (-34 if y < 0 else 34)), max(y, y + (-34 if y < 0 else 34)), Z + 420 + dz, Z + 950 + dz, "capot")
+                m.boite("Grenouillère", x + 180, x + 215, min(y, y + (-26 if y < 0 else 26)), max(y, y + (-26 if y < 0 else 26)), Z + 880 + dz, Z + 1000 + dz, "inox")
+            m.vis_hexa((x + 90, y, Z + 560 + dz), f_, 12)
+            m.vis_hexa((x + 90, y, Z + 800 + dz), f_, 12)
+    m.panneautage("-y", yb - 420, 1450, 2250, 1550, 2250, 2, 1, 44, 5, "etape2", 170)
+    m.panneautage("x", 2250, yb - 420, yb + 420, 1550, 2250, 2, 1, 44, 5, "etape2", 170)
+    m.collerette(350, 750, -280, 280, Z + 1560, -1)
+    with m.menu():
+        for k in range(4):
+            m.boite("Pli de soufflet", 362, 738, -268, 268, Z + 1092 + k * 26, Z + 1100 + k * 26, "sombre")
     m.aru(2650, -b - 1150)
     m.cyl("Piquage d'aspiration", (1700, 0, Z + 1000), "z", 100, 320, "conduit")
     m.atex(22, 0, 2800, -b - 750, b + 550, 700, Z + 1900)

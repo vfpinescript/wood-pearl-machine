@@ -51,13 +51,29 @@ def construire(cfg, d):
     for x_ in (60, 880):
         m.boite("Support de cyclone", x_, x_ + 60, yc - 30, yc + 30, 0, 2500, "chassis")
     m.boite("Socle de ventilateur", 1050, 2000, yc - 450, yc + 400, 0, 300, "chassis")
-    m.cyl("Volute de ventilateur", (1250, yc, 800), "x", 460, 280, "etape")
+    m.ventilateur((1530, yc, 800), "-x", 460, 280, "etape", pieds=300)
     m.moteur((1530, yc, 800), "x", kw, "Moteur de ventilateur")
     m.conduit("Conduit d'air", [(500, yc, 3300), (500, yc, 3520), (980, yc, 3520), (980, yc, 800), (1250, yc, 800)], 150)
     m.registre((980, yc, 2100), "z", 150)
     m.boite("Couloir vibrant", a - 250, 2 * a + 250, -260, 260, 620, 800, "acier")
     m.moteur((a + 100, 0, 620), "-z", 1.1, "Moteur vibrant")
     m.armoire(1900, -a - 700, larg=500, h=1600)
+    for f_, p_ in (("-y", -a), ("y", a)):
+        m.panneautage(f_, p_, 40, 2 * a + 40, 1690, 1690 + h, 3, 1, 50, 5, "etape2", 240)
+    for f_, p_ in (("-x", 40), ("x", 2 * a + 40)):
+        m.panneautage(f_, p_, -a, a, 1690, 1690 + h, 3, 1, 50, 5, "etape2", 240)
+    for k in range(4):
+        m.hublot_rond((560 + k * 290, -a - 12, 1690 + h * .92), "-y", 55) if h > 1500 else None
+    with m.menu():
+        for y in (-a - 46, a + 40):
+            for x in range(200, 2 * a, 300):
+                m.boite("Équerre de cadre", x - 6, x + 6, y - 24 if y < 0 else y, y if y < 0 else y + 24, 1510, 1680, "etape2")
+        for z in (2400, 3290):
+            m.tour("Virole de cyclone", (500, yc, z), "z", [(0, 419), (0, 446), (14, 446), (14, 419), (0, 419)], "etape2", n=40)
+    for k in range(12):
+        t = 2 * math.pi * k / 12
+        m.vis_hexa((500 + 433 * math.cos(t), yc + 433 * math.sin(t), 2414), "z", 12)
+    m.capteur("temperature", (2 * a + 40, 300, 1690 + h * .7), "x")
     m.aru(100, -a - 200)
     m.panneau_ex(230, -a - 5, 1690 + h * .5, c=240)
     m.atex(22, 40, 2 * a + 40, -a, a, 1690, zt)

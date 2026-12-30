@@ -83,6 +83,31 @@ def construire(cfg, d):
     m.registre((2700, 300, 2140), "z", 80)
     m.armoire(3300, -w - 700, larg=600)
     m.panneau_ex(1000, -w - 35, 1960, c=220)
+    # berceaux sous l'auge, brides de couvercle, vis, vérins de trappe et câblage
+    m.panneautage("-y", -w, 300, 2950, 1500, 1900, 5, 1, 44, 5, "etape2", 200)
+    m.panneautage("y", w, 300, 2950, 1500, 1900, 5, 1, 44, 5, "etape2", 200)
+    for y in (-w - 12, w + 12):
+        m.rang_vis((320, y, 1940), (2930, y, 1940), "z", 180, 12)
+    for xx in (520, 1300, 2080, 2860):
+        for y in (-r0 + 80, r0 - 80):
+            with m.menu():
+                m.tour("Cerce d'auge", (xx - 7, y, 1500), "x", [(0, r0 + 1), (0, r0 + 34), (14, r0 + 34), (14, r0 + 1), (0, r0 + 1)], "etape2", n=48)
+    for y in (-r0 + 80, r0 - 80):
+        with m.menu():
+            m.cyl("Presse-garniture", (2930, y, 1500), "x", 135, 20, "acier")
+            m.cyl("Bout d'arbre", (3060, y, 1500), "x", 50, 60, "acier")
+            m.cyl("Graisseur", (3010, y, 1610), "z", 7, 26, "cuivre")
+        for k in range(6):
+            t = math.pi * (k + .5) / 3
+            m.vis_hexa((3060, y + 88 * math.cos(t), 1500 + 88 * math.sin(t)), "x", 14)
+    for yy in (-w + 110, w - 110):
+        m.rang_vis((-60, yy, 1500 - r0 * .6), (-60, yy, 1500 + r0 * .6), "-x", 130, 14)
+    with m.menu():
+        m.boite("Coffret de raccordement", 3142, 3260, -w + 800, -w + 1060, 900, 1300, "blanc")
+    for z in (1500, 1150):
+        m.flexible("Câble de débitmètre", [(3190, -w + 255, z + 50), (3230, -w + 420, z + 110), (3230, -w + 700, z - 60), (3200, -w + 860, 1290)], 6)
+    m.collerette(420, 860, -220, 220, 1940, 1)
+    m.collerette(1920, 2280, 60, 460, 1940, 1)
     m.atex(21, 320, 2930, -w + 40, w - 40, 1300, 1880)
     m.atex(22, 0, 3200, -900, 1000, 900, 3300)
     m.ports.update(entree=(640, 0, 2350), fines=(1500, 460, 3050), recyclage=(2100, 260, 2500), sortie=(2725, 0, 800), asp=(2700, 300, 2290), eau=(3190, -w + 740, 1500), liant=(3190, -w + 740, 1150))

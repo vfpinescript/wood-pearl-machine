@@ -37,6 +37,16 @@ def construire(cfg, d):
         m.capteur("niveau", (x + r * .5, y - r * .5, z0 + h + 40), "z")
         m.capteur("temperature", (x, y - r, z0 + 300), "-y")
         m.trappe((x - r * .45, y - r * .35, z0 + h + 40), "z", 260, 260)
+        for a in (.35, 2.7, 4.7):                                 # piquages, sangles de calorifuge, trop-plein
+            m.piquage((x + (r - 4) * math.cos(a), y + (r - 4) * math.sin(a), z0 + h * .82), (math.cos(a), math.sin(a), 0), 28, "Piquage de cuve", 80)
+        with m.menu():
+            for z in (z0 + 20, z0 + h * .5, z0 + h - 30):
+                m.tour("Cerclage de cuve", (x, y, z), "z", [(0, r + 1), (0, r + 7), (26, r + 7), (26, r + 1), (0, r + 1)], "acier", n=56)
+            m.cyl("Tube de niveau", (x - r * .7, y - r * .74, z0 + 60), "z", 11, h - 140, "poly")
+        for a in range(12):
+            t = 2 * math.pi * (a + .5) / 12
+            m.vis_hexa((x + (r + 8) * math.cos(t), y + (r + 8) * math.sin(t), z0 + h + 40), "z", 12)
+        m.tuyau("Vidange de cuve", [(x, y, z0 - 170), (x, y, 330), (x, -110 if i else y + r * .5, 330)], 30, "inox", False)
     # poudre de liant : trémie et vis doseuse au-dessus de la première cuve
     x = 2 * (2 * r + 300) + 500
     m.chassis(x - 420, x + 420, y - 420, y + 420, 140, 1500, 70)

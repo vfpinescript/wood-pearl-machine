@@ -92,6 +92,25 @@ def formeuse(cfg, d):
     for i in range(12):
         m.boite("Boîte à plat", 460 - L / 2 + 10, 460 + L / 2 - 10, -1230 + i * 60, -1230 + i * 60 + 52, 662, 662 + l, "carton" if i % 2 else "carton2")
     m.armoire(950, -760, larg=450, h=1700)
+    m.panneautage("z", 2180, -20, X + 20, -500, 500, 2, 2, 40, 4, "sombre", 220)
+    with m.menu():
+        for y in (-486, 476):
+            for x in (90, X - 130):
+                for z in (760, 1920):
+                    m.boite("Charnière de porte", x, x + 40, y - 8, y + 18, z, z + 60, "inox")
+            m.boite("Poignée de porte", X / 2 - 70, X / 2 + 70, y - (30 if y < 0 else 0), y + (0 if y < 0 else 40), 1240, 1262, "noir")
+            m.boite("Contacteur de sécurité", X / 2 - 40, X / 2 + 40, y - 14, y + 24, 1950, 1995, "secu")
+        for y in (-160, 160):
+            m.cyl("Vérin de pliage", (1050, y, 1150), "z", 24, 320, "inox")
+            m.cyl("Tige de pliage", (1050, y, 1000), "z", 9, 160, "acier")
+            m.boite("Plieur de rabat", 960, 1140, y - 50, y + 50, 990, 1002, "inox")
+        for i in range(6):
+            m.cyl("Rouleau de sortie", (1160 + i * 90, -200, Z - 28), "y", 18, 400, "acier")
+        m.boite("Poussoir de magasin", 250, 690, -1262, -1240, 700, 1040, "sombre")
+        for x in (300, 640):
+            m.cyl("Guide de poussoir", (x, -1250, 690), "y", 11, 760, "acier")
+    m.flexible("Flexible de vide", [(460, 0, 1900), (560, 120, 1960), (760, 220, 1880), (900, 420, 1700)], 11)
+    m.flexible("Flexible chauffant de colle", [(1400, 260, 1350), (1300, 120, 1500), (1180, 40, 1400), (1120, 0, 1100)], 12)
     m.aru(X - 90, 640, face="y")
     m.ports.update(entree=(460, -900, 660), sortie=(X, 0, Z))
     return m

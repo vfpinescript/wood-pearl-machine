@@ -68,6 +68,19 @@ def construire(cfg, d):
         m.tremie("Trémie de vidange", (xm - 420, xm + 420, ym - 420, ym + 420), 1000, (xm - 120, xm + 120, ym - 120, ym + 120), 520, "inox")
         m.boite("Boîte d'aspiration", xm - 130, xm + 130, ym - 130, ym + 130, 330, 520, "etape2")
         m.boite("Pompe à vide", x0 + 120, x0 + 420, ym - 520, ym - 180, 0, 520, "gris")
+        with m.menu():
+            for a in range(6):
+                m.boite("Ouïe de pompe", x0 + 150, x0 + 390, ym - 526, ym - 520, 120 + a * 45, 142 + a * 45, "sombre")
+            for sx in (x0, x0 + c - 90):
+                for sy in (ym - c / 2, ym + c / 2 - 90):
+                    for z_ in (1080, H - 90):
+                        m.boite("Équerre de station", sx - 5, sx + 95, sy - 5, sy + 95, z_ - 60, z_, "etape2")
+            m.anneau("Crochet de palan", (xm, ym - 12, 2925), "y", 55, 34, 24, "secu")
+            m.boite("Boîte à boutons", xm + 330, xm + 400, ym + 380, ym + 440, 1450, 1650, "secu")
+        m.flexible("Câble de commande", [(xm + 130, ym + 60, H - 160), (xm + 300, ym + 300, H - 400), (xm + 365, ym + 410, 2300), (xm + 365, ym + 410, 1650)], 9)
+        for sx in (x0 + 45, x0 + c - 45):
+            for sy in (ym - c / 2 + 45, ym + c / 2 - 45):
+                m.platine(sx, sy, 0, 190, 14, 14)
         m.panneau_ex(xm, ym + c / 2 + 2, 1290, face="y", c=170)
         m.atex(20, xm - 400, xm + 400, ym - 400, ym + 400, 340, 1000)
         m.atex(22, x0, x0 + c, ym - c / 2, ym + c / 2, 0, 2600)
@@ -78,8 +91,8 @@ def construire(cfg, d):
 
 def transfert(cfg, d, ident, nom, p0, p1, z, y_montee):
     """Tuyauterie d'aspiration entre une station de vidange et un doseur de l'enrobeuse."""
-    from machines.m12_convoyeurs import Z_PLAFOND, pneumatique
+    from machines.m12_convoyeurs import pneumatique, suspente
     pts = [p0, (p0[0], y_montee, p0[2]), (p0[0], y_montee, z), (p1[0], y_montee, z), (p1[0], p1[1], z), p1]
     m = pneumatique(ident, nom, pts, 38, "Amène la poudre au doseur par aspiration")
-    m.boite("Suspente", p1[0] - 12, p1[0] + 12, y_montee + 900, y_montee + 924, z, Z_PLAFOND, "acier")
+    suspente(m, p1[0], y_montee + 912, z + 40)
     return m

@@ -20,6 +20,17 @@ def convoyeur_rouleaux(m, x0, x1, larg, z, coul="etape2", pas=200):
         x = x0 + 40 + (x1 - x0 - 140) * i / (k - 1)
         for s in (-1, 1):
             m.boite("Pied de convoyeur", x, x + 60, s * larg / 2 - 30, s * larg / 2 + 30, 0, z - 90, "chassis")
+            with m.menu():
+                m.cyl("Vérin de pied", (x + 30, s * larg / 2, 0), "z", 42, 14, "noir")
+                m.boite("Entretoise de pied", x + 15, x + 45, -larg / 2 + 30, larg / 2 - 30, 300, 330, "chassis") if s < 0 else None
+    for s in (-1, 1):                                             # supports de guides et écrous d'axes
+        with m.menu():
+            for i in range(max(2, int((x1 - x0) / 500))):
+                x = x0 + 120 + i * 500
+                m.boite("Support de guide", x - 12, x + 12, s * larg / 2 + (10 if s > 0 else -40), s * larg / 2 + (40 if s > 0 else -10), z + 20, z + 108, "acier")
+                m.cyl("Molette de guide", (x, s * (larg / 2 + 40), z + 95), "y" if s > 0 else "-y", 16, 22, "noir", n=10)
+    from machines.m12_convoyeurs import axes_rouleaux
+    axes_rouleaux(m, x0, x1, 0, larg / 2 + 25, z - 28, n)
 
 
 def convoi(m, cfg, x0, x1, y, z, n=1):
@@ -89,6 +100,37 @@ def construire(cfg, d):
     convoi(m, cfg, 0, xd - 620, 0, Z)
     convoi(m, cfg, xd + 620, LONG, 0, Z)
     m.armoire(2150, -900)
+    # doseuse : platine boulonnée, réglage de volume, vérins, chemin d'air, charnières de capots
+    m.collerette(xd - 600, xd + 600, -600, 600, 4300, -1)
+    for y in (-650, 650):
+        m.rang_vis((xd - 660, y * .97, 2960), (xd + 660, y * .97, 2960), "z", 220, 14)
+    for s in (-1, 1):
+        x = xd + s * 300
+        m.collerette(x - 210, x + 210, -260, 260, 2700, -1, 30, 160)
+        with m.menu():
+            for sy in (-1, 1):
+                m.cyl("Vérin de volet", (x + s * 90, sy * 150, 1500), "z", 26, 260, "inox")
+                m.cyl("Tige de volet", (x + s * 90, sy * 150, 1380), "z", 9, 130, "acier")
+            m.cyl("Volant de réglage de dose", (x, -290, 2560), "-y", 60, 16, "noir")
+            m.cyl("Vis de réglage de dose", (x, -262, 2560), "-y", 10, 30, "acier")
+        m.flexible("Flexible d'air", [(x + s * 90, 150, 1760), (x + s * 200, 330, 1900), (x + s * 260, 420, 2400), (xd + s * 640, 640, 2860)], 6, "capot")
+    with m.menu():
+        for y in (-706, 706):
+            for x in (xd - 640, xd, xd + 640):
+                for z in (1010, 2070):
+                    m.boite("Charnière de capot", x - 22, x + 22, y - 6, y + 6, z, z + 26, "inox")
+            m.boite("Poignée de capot", xd + 200, xd + 340, y - 24, y + 24, 1520, 1545, "noir")
+        m.boite("Ilot d'électrovannes", xd - 740, xd - 560, 560, 690, 1500, 1720, "sombre")
+        for k in range(5):
+            m.cyl("Raccord pneumatique", (xd - 720 + k * 34, 690, 1600), "y", 8, 18, "capot")
+    m.panneautage("-y", -520, 2900, 4000, 100, 1700, 2, 1, 40, 4, "sombre", 220)
+    m.panneautage("y", 520, 2900, 4000, 100, 1700, 2, 1, 40, 4, "sombre", 220)
+    with m.menu():
+        for k in range(4):
+            m.cyl("Buse de colle", (3090 + k * 60, 0, 1120), "z", 11, 60, "cuivre")
+        m.boite("Chaîne porte-câbles", 2920, 3960, 180, 240, 1852, 1900, "noir")
+        m.cyl("Volant de réglage de format", (3700, -330, 1760), "-y", 80, 18, "noir")
+    m.flexible("Flexible chauffant de colle", [(3180, 100, 2100), (3260, 140, 2280), (3240, 60, 2000), (3180, 0, 1720)], 13)
     m.aru(250, -850)
     m.aru(4200, 700, face="y")
     m.panneau_ex(xd, -610, 3850, c=260)

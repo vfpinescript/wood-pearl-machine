@@ -1,9 +1,12 @@
 """14. Hall paramétrique, quais, rayonnages, utilités et zones extérieures. Coordonnées du hall."""
+import math
 import cadquery as cq
+import numpy as np
 from cadquery import Solid, Vector
 from common.colisage import dessin_palette
 from common.bilan import palettes_par_camion
 from common.forme import Machine
+from machines import m18_equipements as m18
 
 
 def quais(cfg):
@@ -39,11 +42,22 @@ def _bardage(m, calque, x0, x1, y0, y1, z0, z1, trous=()):
     m.ajoute("Bardage", s, "bardage", calque)
 
 
-def _poteau(m, x, y, H, calque):
-    """Poteau en H (HEA 260), âme selon y."""
+def _poteau(m, x, y, H, calque, axe="y", mur=1):
+    """Poteau HEA 260 à cheval sur la paroi, platine boulonnée et goussets. axe : direction de l'âme. mur : côté extérieur."""
+    def b(nom, a0, a1, e0, e1, z0, z1, c="chassis", cal=calque):
+        m.boite(nom, *((x + a0, x + a1, y + e0, y + e1) if axe == "y" else (x + e0, x + e1, y + a0, y + a1)), z0, z1, c, cal)
     for s in (-1, 1):
-        m.boite("Poteau de hall, semelle", x - 130, x + 130, y + s * 118 - 12, y + s * 118 + 12, 0, H, "chassis", calque)
-    m.boite("Poteau de hall, âme", x - 7, x + 7, y - 106, y + 106, 0, H, "chassis", calque)
+        b("Poteau de hall, semelle", -130, 130, s * 118 - 12, s * 118 + 12, 0, H + 120)
+    b("Poteau de hall, âme", -7, 7, -106, 106, 0, H + 120)
+    b("Platine de poteau", -190, 190, -190, 190, 0, 28)
+    for a in (-155, 155):
+        for e in (-150, 150):
+            q = (x + a, y + e, 28) if axe == "y" else (x + e, y + a, 28)
+            m.cyl("Tige d'ancrage", q, "z", 15, 70, "acier", calque=calque, n=8)
+            m.cyl("Écrou d'ancrage", (q[0], q[1], 28), "z", 27, 24, "acier", calque=calque, n=6, plat=True)
+    for z in (2500, 5000, 7500):                                  # raidisseurs au droit des lisses
+        for a0, a1 in ((-128, -8), (8, 128)):
+            b("Raidisseur de poteau", a0, a1, -105, 105, z, z + 12)
 
 
 def hall(cfg, d, caniveaux):
@@ -61,19 +75,61 @@ def hall(cfg, d, caniveaux):
     for i in range(1, round(W / 5000)):
         y = i * W / round(W / 5000)
         m.boite("Joint de dalle", 0, L, y - 5, y + 5, 0, 1.5, "joint", "sol")
-    for i in range(n + 1):
+    k = round(W / 2500)
+    for i in range(n + 1):                      # portiques : poteaux, fermes en treillis, goussets de nœud
         x = i * L / n
-        _poteau(m, x, -150, H, "murav")
-        _poteau(m, x, W + 150, H, "murar")
-        m.boite("Ferme de toiture, membrure", x - 70, x + 70, -150, W + 150, H + 60, H + 180, "chassis", "toit")
-        m.boite("Ferme de toiture, membrure", x - 70, x + 70, -150, W + 150, H + 620, H + 740, "chassis", "toit")
-        k = round(W / 2500)
+        _poteau(m, x, -70, H, "murav")
+        _poteau(m, x, W + 70, H, "murar")
+        for z0, z1 in ((H + 60, H + 180), (H + 620, H + 740)):    # membrures : deux cornières dos à dos
+            for s_ in (-1, 1):
+                m.boite("Ferme de toiture, membrure", x + s_ * 8, x + s_ * 78, -150, W + 150, z0 if z0 < H + 300 else z1 - 12, z0 + 12 if z0 < H + 300 else z1, "chassis", "toit")
+                m.boite("Ferme de toiture, membrure", x + s_ * 8, x + s_ * 20, -150, W + 150, z0, z1, "chassis", "toit")
         for j in range(k):
             y0, y1 = W * j / k, W * (j + 1) / k
-            m.barre("Ferme de toiture, diagonale", (x, y0, H + (120 if j % 2 else 680)), (x, y1, H + (680 if j % 2 else 120)), 70, 70, "chassis", "toit")
-    for j in range(round(W / 2500) + 1):
-        y = W * j / round(W / 2500)
-        m.boite("Panne", 0, L, y - 35, y + 35, H + 740, H + 880, "galva2", "toit")
+            m.barre("Ferme de toiture, diagonale", (x, y0, H + (120 if j % 2 else 680)), (x, y1, H + (680 if j % 2 else 120)), 14, 70, "chassis", "toit")
+        for j in range(k + 1):
+            y = W * j / k
+            z = H + (680 if j % 2 else 120) if j else H + 680
+            for zz in (H + 130, H + 670):
+                m.boite("Gousset de ferme", x - 6, x + 6, y - 170, y + 170, zz - 110, zz + 110, "chassis", "toit")
+        if 0 < i < n:                           # jarrets et butons
+            for y0, y1 in ((60, 900), (W - 60, W - 900)):
+                m.barre("Jarret de portique", (x, y0, H - 700), (x, y1, H + 90), 90, 90, "chassis", "toit")
+    for j in range(k + 1):                      # pannes en Z et liernes
+        y = W * j / k
+        m.boite("Panne", 0, L, y - 6, y + 6, H + 740, H + 880, "galva2", "toit")
+        m.boite("Panne", 0, L, y, y + 60, H + 740, H + 752, "galva2", "toit")
+        m.boite("Panne", 0, L, y - 60, y, H + 868, H + 880, "galva2", "toit")
+    for i in (0, n // 2, n - 1):                # poutres au vent
+        xa, xb = i * L / n, (i + 1) * L / n
+        for j in range(0, k, 2):
+            y0, y1 = W * j / k, W * min(k, j + 2) / k
+            m.barre("Contreventement de toiture", (xa, y0, H + 700), (xb, y1, H + 700), 24, 24, "acier", "toit")
+            m.barre("Contreventement de toiture", (xa, y1, H + 676), (xb, y0, H + 676), 24, 24, "acier", "toit")
+    for y in (3 * W / 4, W / 2, W / 4):         # potelets de pignon
+        if not any(abs(y - q_) < 1900 for q_ in quais(cfg)):
+            _poteau(m, L + 70, y, H, "murd", "x")
+        if not any(a_ - 300 < y < b_ + 300 for a_, b_ in (portes_secours(cfg)[0],)):
+            _poteau(m, -70, y, H, "murg", "x")
+    for z in (3400, 5000, 6700, 8400):          # lisses de bardage en C, côté intérieur
+        for y0, y1, c_ in ((0, 42, "murav"), (W - 42, W, "murar")):
+            m.boite("Lisse de bardage", 0, L, y0, y1, z, z + 14, "galva2", c_)
+            m.boite("Lisse de bardage", 0, L, y0 + (30 if y0 == 0 else 0), y1 - (0 if y0 == 0 else 30), z, z + 130, "galva2", c_)
+        for x0, x1, c_ in ((0, 42, "murg"), (L - 42, L, "murd")):
+            if c_ == "murg" or z > 3700:
+                m.boite("Lisse de bardage", x0, x1, 0, W, z, z + 14, "galva2", c_)
+                m.boite("Lisse de bardage", x0 + (30 if x0 == 0 else 0), x1 - (0 if x0 == 0 else 30), 0, W, z, z + 130, "galva2", c_)
+    for i in (0, n - 1):                        # palées de stabilité, tirants en croix
+        xa, xb = i * L / n + 60, (i + 1) * L / n - 60
+        for y, c_ in ((62, "murav"), (W - 62, "murar")):
+            for za, zb in ((300, H / 2), (H / 2, H - 200)):
+                m.tube("Tirant de palée", (xa, y, za), (xb, y, zb), 12, "acier", c_, n=8)
+                m.tube("Tirant de palée", (xa, y, zb), (xb, y, za), 12, "acier", c_, n=8)
+    for x in [i * L / n for i in range(0, n + 1, 3)]:             # gouttières et descentes d'eau pluviale
+        m.tube("Descente d'eau pluviale", (x + 330, -240, 100), (x + 330, -240, H + 800), 55, "blanc", "murav")
+        m.tube("Descente d'eau pluviale", (x + 330, W + 240, 100), (x + 330, W + 240, H + 800), 55, "blanc", "murar")
+    for y0, c_ in ((-460, "murav"), (W + 300, "murar")):
+        m.boite("Gouttière", -200, L + 200, y0, y0 + 160, H + 790, H + 880, "blanc", c_)
     m.boite("Toiture", -120, L + 120, -300, W + 300, H + 880, H + 960, "bardage", "toit")
     q = quais(cfg)
     zm = Z_MURET
@@ -119,8 +175,41 @@ def hall(cfg, d, caniveaux):
             ligne(x, x + 900, y - 50, y + 50, "blanc")
             f = cq.Face.makeFromWires(cq.Wire.makePolygon([Vector(x + 900, y - 220, 0), Vector(x + 1350, y, 0), Vector(x + 900, y + 220, 0)], close=True))
             m.ajoute("Flèche de flux", Solid.extrudeLinear(f, Vector(0, 0, 5)), "blanc", "sol")
-    for x, y in ((8300, 13300), (19700, 13500), (26700, 2550), (12000, 2300), (33900, 12600)):
-        m.operateur(x, y)
+    # porte sectionnelle fermée du second quai, rails, ressorts, feux de quai
+    y = q[1]
+    for k_ in range(6):
+        z = 14 + k_ * 530
+        m.boite("Panneau de porte sectionnelle", L + 30, L + 74, y - 1490, y + 1490, z, z + 522, "blanc", "murd")
+        for v in range(3):
+            m.boite("Rainure de panneau", L + 26, L + 30, y - 1470, y + 1470, z + 100 + v * 160, z + 112 + v * 160, "etape2", "murd")
+        if k_ == 3:
+            for a in (-900, 0, 900):
+                m.boite("Hublot de porte", L + 22, L + 80, y + a - 300, y + a + 300, z + 90, z + 430, "ecran", "murd")
+    for y in q:
+        for s in (-1, 1):
+            m.boite("Rail de porte sectionnelle", L - 40, L + 20, y + s * 1525 - 20, y + s * 1525 + 20, 0, 3300, "galva")
+            m.boite("Rail de porte sectionnelle", L - 3000, L - 40, y + s * 1525 - 20, y + s * 1525 + 20, 3560, 3610, "galva", "haut")
+            m.boite("Bande de porte", L - 34, L - 28, y + s * 1590 - 40, y + s * 1590 + 40, 0, 1200, "secu")
+        with m.menu():
+            m.cyl("Arbre à ressorts", (L - 180, y - 1450, 3540), "y", 26, 2900, "acier")
+            for s in (-1, 1):
+                m.cyl("Ressort de porte", (L - 180, y + s * 700 - 450, 3540), "y", 62, 900, "sombre")
+            m.boite("Commande de porte et de niveleur", L - 130, L - 4, y + 1980, y + 2220, 1150, 1560, "blanc")
+            for b_, c_ in enumerate(("vert", "noir", "arret")):
+                m.cyl("Bouton de commande", (L - 130, y + 2100, 1460 - b_ * 110), "-x", 24, 14, c_)
+            m.boite("Feu de quai", L - 110, L - 4, y - 2180, y - 2040, 1900, 2240, "sombre")
+            m.cyl("Feu de quai rouge", (L - 110, y - 2110, 2150), "-x", 48, 10, "arret")
+            m.cyl("Feu de quai vert", (L - 110, y - 2110, 1990), "-x", 48, 10, "vert")
+            for k_ in range(-4, 5):
+                m.boite("Larme de niveleur", L - 1800, L + 60, y + k_ * 210 - 6, y + k_ * 210 + 6, 14, 17, "acier")
+            for s in (-1, 1):
+                m.boite("Rive de niveleur", L - 1900, L + t, y + s * 1000 - 50, y + s * 1000 + 50, 0, 15, "secu")
+    for x, y, cap, bras in ((8300, 13300, 200, 0), (19700, 13400, 90, 0), (26700, 2750, -90, 0), (12000, 2350, 90, 1), (34600, 9300, 180, 0), (14500, 7300, 0, 0)):
+        m.operateur(x, y, 0, cap, bras)
+    m18.atelier(m, 7450, W)
+    m18.recharge(m, L, 12600)
+    m18.securite(m, cfg, secours_g, secours_f, q)
+    m18.plafond(m, cfg)
     # portes de secours
     for x0, x1, y0, y1 in ((-60, -10, *secours_g), (*secours_f, W + 10, W + 60)):
         m.boite("Porte de secours", x0, x1, y0, y1, 0, 2240, "porte")
@@ -161,6 +250,16 @@ def stockage(cfg, d):
             x = x0 + t * lt
             for y in (y0 + 80, y0 + prof - 180):
                 m.boite("Échelle de rayonnage", x, x + 100, y, y + 100, 0, pas_z * (n_niv - 1) + 900, "galva2")
+                m.platine(x + 50, y + 50, 0, 170, 8, 14, 2)
+                with m.menu():                                    # perforations, sabots et goupilles des lisses, sabot de protection
+                    for z in np.arange(150, pas_z * (n_niv - 1) + 850, 150):
+                        m.boite("Perforation de montant", x + 30, x + 70, y - 1.5, y + 101.5, float(z), float(z) + 26, "sombre")
+                    for k in range(1, n_niv):
+                        for dx in ((104, 122) if t < trav else ()) + ((-22, -4) if t else ()):
+                            m.boite("Sabot de lisse", x + min(dx, dx + 14) , x + max(dx, dx + 14), y - 6, y + 90, k * pas_z - 190, k * pas_z + 20, "acier") if dx in (104, -22) else None
+                            m.boite("Goupille de sécurité", x + dx + 2, x + dx + 8, y - 14, y - 6, k * pas_z - 60, k * pas_z - 48, "arret") if dx in (104, -22) else None
+                    if y < y0 + 200:
+                        m.boite("Protection de montant", x - 25, x + 125, y - 60, y - 48, 0, 400, "secu")
             for z in range(300, int(pas_z * (n_niv - 1) + 800), 900):
                 m.boite("Entretoise", x + 30, x + 70, y0 + 180, y0 + prof - 180, z, z + 50, "galva2")
         for k in range(n_niv):
@@ -175,6 +274,13 @@ def stockage(cfg, d):
                 plein += 1
                 x = x0 + 100 + (i // par_travee) * lt + (i % par_travee + .5) * pas
                 dessin_palette(_Tourne(m, x, y0 + prof / 2, z), cfg, 0, 0, 0, detail=False)
+        with m.menu():                                            # plaques de charge
+            for k in range(1, n_niv):
+                for t in range(trav):
+                    x = x0 + t * lt + lt * .5
+                    m.boite("Plaque de charge", x - 160, x + 160, y0 + 84, y0 + 90, k * pas_z - 115, k * pas_z - 20, "blanc")
+                    m.boite("Texte de plaque", x - 130, x + 60, y0 + 82, y0 + 84, k * pas_z - 60, k * pas_z - 46, "noir")
+                    m.boite("Texte de plaque", x - 130, x + 110, y0 + 82, y0 + 84, k * pas_z - 90, k * pas_z - 80, "noir")
         m.boite("Protection de rayonnage", x0 - 160, x0 - 60, y0 + 50, y0 + prof - 50, 0, 400, "sombre")
     m.fiche["specs"] = {"Emplacements": f"{nb} palettes", "Autonomie": f"{nb / d['n']['palettes_h']:.0f} h de production", "Niveaux": f"{n_niv}", "Chargement": f"{palettes_par_camion(cfg)} palettes par camion, soit {palettes_par_camion(cfg) * (p['masse_kg'] + p['tare_kg']) / 1000:.1f} t", "Camions": f"environ {d['n']['camions_jour']:.0f} par jour en marche continue"}
     m.emplacements = nb
@@ -305,6 +411,26 @@ def utilites(cfg, d):
         for k in range(7):
             m.boite("Grille d'aération", i * 850 + 200, i * 850 + 640, 612, 618, 220 + k * 32, 236 + k * 32, "sombre")
     m.boite("Écran de supervision", 900, 1600, 600, 625, 1250, 1700, "sombre")
+    with m.menu():
+        m.boite("Image de supervision", 930, 1570, 625, 628, 1280, 1670, "ecran")
+        for i in range(6):
+            for z in (300, 1000, 1850):
+                m.boite("Charnière d'armoire", i * 850 + 14, i * 850 + 34, 600, 620, z, z + 90, "sombre")
+            m.boite("Goulotte d'arrivée", i * 850 + 120, i * 850 + 710, 60, 360, 2100, 2160, "galva2")
+            m.cyl("Voltmètre", (i * 850 + 200, 612, 1700), "y", 48, 8, "blanc")
+            m.cyl("Ampèremètre", (i * 850 + 330, 612, 1700), "y", 48, 8, "blanc")
+            for dx in (200, 330):
+                m.boite("Aiguille", i * 850 + dx - 2, i * 850 + dx + 2, 620, 622, 1690, 1735, "noir")
+            m.boite("Étiquette d'armoire", i * 850 + 460, i * 850 + 760, 612, 615, 1660, 1730, "noir")
+            for a in (60, 770):
+                m.anneau("Anneau de levage", (i * 850 + a, 300, 2126), "y", 26, 15, 10, "acier")
+        for k in range(12):
+            m.boite("Ouïe de compresseur", 5710, 6290, 912, 918, 320 + k * 64, 350 + k * 64, "gris")
+        m.boite("Écran de compresseur", 6500, 6800, 900, 908, 1180, 1330, "ecran")
+        m.cyl("Manomètre", (7300, 785, 1250), "y", 50, 24, "blanc")
+    m.tuyau("Air comprimé", [(6900, 300, 1200), (7100, 300, 1200), (7100, 450, 1200)], 24, "air", False)
+    m.piquage((7300, 450, 1790), "z", 60, "Tubulure", 60, "gris")
+    m.panneautage("z", 1560, 5480, 6920, 0, 920, 2, 1, 40, 4, "sombre", 220)
     m.boite("Boîtier d'arrêt général", 2000, 2200, 600, 640, 1250, 1500, "blanc")
     m.cyl("Arrêt d'urgence général", (2100, 640, 1375), "y", 60, 60, "arret")
     m.boite("Compresseur", 5500, 6900, 0, 900, 0, 1500, "etape")

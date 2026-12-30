@@ -91,6 +91,25 @@ def centrale_air(cfg, d):
         m.boite("Patte", 2300 + 400 * math.cos(t) - 12, 2300 + 400 * math.cos(t) + 12, 2300 + 400 * math.sin(t) - 12, 2300 + 400 * math.sin(t) + 12, zc, zc + 330, "acier")
     m.boite("Silencieux de rejet", 1800, 2800, 1800, 2800, 5200, 6900, "acier")
     m.armoire(L - 1000, P + 700, face="y", larg=700)
+    for _, x0, x1 in sections:                                    # assemblage vissé des panneaux, pieds et étiquettes de flux
+        for f_, y_ in (("-y", -50), ("y", P + 50)):
+            m.panneautage(f_, y_, x0 + 20, x1 - 20, 260, H, max(1, round((x1 - x0) / 1400)), 1, 46, 4, "etape2", 300)
+        m.panneautage("z", H + 60, x0 + 20, x1 - 20, -50, P + 50, max(1, round((x1 - x0) / 1400)), 2, 50, 4, "sombre", 340)
+        m.trappe(((x0 + x1) / 2, -50, 1400), "-y", min(620, x1 - x0 - 400), 1200, "Porte d'inspection", "etape2")
+        m.hublot_rond(((x0 + x1) / 2, P + 80, 1850), "y", 90)
+        for x in (x0 + 80, x1 - 80):
+            for y in (80, P - 80):
+                m.platine(x, y - (170 if y < P / 2 else -170), 60, 160, 14, 16, 2)
+    m.panneautage("x", L + 50, -50, P + 50, 260, H, 2, 1, 46, 4, "etape2", 300)
+    for x, y, r_ in ((9550, 1450, 620), (2900, 1000, 480), (4850, 1000, 400)):
+        m.bride((x, y, H + 235), "z", r_, 24, 16, "galva2")
+    m.panneautage("-y", 1800, 1800, 2800, 5200, 6900, 1, 2, 60, 4, "galva2", 260)
+    m.panneautage("-x", 1800, 1800, 2800, 5200, 6900, 1, 2, 60, 4, "galva2", 260)
+    for z in range(3600, int(zc), 1500):                          # viroles et haubans de la cheminée d'air
+        if not 5100 < z < 7000:
+            m.bride((2300, 2300, z), "z", 420, 20, 12, "galva2")
+    m.chemin_cables([(200, P + 260, 2550), (L - 1100, P + 260, 2550)], 200)
+    m.tuyau("Évacuation des condensats", [(2900, P + 320, 200), (2900, P + 420, 200), (4600, P + 420, 120)], 32, "eau")
     m.aru(400, P + 500, face="y")
     m.ports.update(depart=(9550, 1450, H + 260), humide=(2900, 1000, H + 260), recircule=(4850, 1000, H + 260))
     return m
@@ -152,7 +171,7 @@ def chaudiere(cfg, d):
             m.boite("Pied de multicyclone", x, x + 80, y, y + 80, 80, h * .55, "chassis")
     xc = L + 3000
     m.conduit("Carneau", [(xf + 520, 0, h * .9), (xc - 700, 0, h * .9), (xc - 700, 0, 900)], 280, "calorifuge")
-    m.cyl("Ventilateur de tirage", (xc - 700, -230, 700), "y", 460, 420, "etape2")
+    m.ventilateur((xc - 700, 190, 700), "-y", 460, 420, "etape2", "Ventilateur de tirage", pieds=80)
     m.moteur((xc - 700, 190, 700), "y", 18.5)
     m.conduit("Carneau", [(xc - 500, 0, 1050), (xc, 0, 1050)], 260, "calorifuge")
     m.cyl("Cheminée de la chaudière", (xc, 0, 80), "z", 330, 14000, "inox")
@@ -163,6 +182,30 @@ def chaudiere(cfg, d):
     for z in (3000, 3120):
         m.capteur("temperature", (xc + 330, 0, z), "x") if z == 3000 else m.capteur("debit", (xc - 330, 0, z), "-x")
     m.armoire(L * .55, -l - 850, larg=700)
+    # chaudronnerie : viroles, trous de poing, brides, échelons, lignes de purge et d'alarme
+    yc_, zc_ = 0, h * .72 + l * .15
+    with m.menu():
+        for t in (.02, .25, .5, .75, .97):
+            m.tour("Virole de calorifuge", (L * t, yc_, zc_), "x", [(0, l * .92 + 1), (0, l * .92 + 9), (46, l * .92 + 9), (46, l * .92 + 1), (0, l * .92 + 1)], "galva2", n=64)
+        m.boite("Plaque du constructeur", L * .3, L * .3 + 420, -l - 36, -l - 30, h * .53, h * .59, "inox")
+    m.panneautage("-y", -l, 0, L * .55, 420, h * .52, 3, 1, 60, 5, "etape2", 260)
+    m.panneautage("y", l, 0, L * .55, 420, h * .52, 3, 1, 60, 5, "etape2", 260)
+    m.panneautage("-x", 0, -l, l, 420, h * .72, 2, 1, 70, 5, "etape2", 220)
+    for y in (-l * .62, l * .62):
+        m.hublot_rond((0, y, 1250), "-x", 80)
+    for i in range(3):
+        m.piquage((L * (.62 + .1 * i), -l * .58, zc_ + l * .72), (0, -.62, .78), 55, "Trou de poing", 110, "etape2")
+    for x in (L * .12, L * .86):                                  # crochets de levage et pieds
+        with m.menu():
+            m.boite("Oreille de levage", x - 14, x + 14, -70, 70, zc_ + l * .9, zc_ + l * .9 + 150, "sombre")
+    m.tuyau("Ligne de soupape", [(L * .55, 0, h * .72 + l * 1.05 + 330), (L * .55, 0, h * .72 + l * 1.05 + 700), (L * .55, l + 950, h * .72 + l * 1.05 + 700), (L * .55, l + 950, 300)], 30, "acier")
+    m.tuyau("Purge de chaudière", [(L * .8, -l * .3, 420), (L * .8, -l - 120, 420), (L * .8, -l - 120, 120)], 24, "acier")
+    m.vanne((L * .8, -l + 40, 420), "y", 24, "Vanne de purge")
+    m.tuyau("Arrivée d'eau d'appoint", [(L + 300, l + 300, 90), (L + 300, l + 300, 1700), (L * .92, l + 300, 1700), (L * .92, l * .5, 1700)], 22, "eau")
+    for z in range(1500, 14000, 1500):
+        m.bride((xc, 0, z), "z", 330, 16, 12, "inox")
+    m.panneautage("-y", -620, xf - 520, xf + 520, h * .55, h * 1.05, 2, 1, 50, 5, "etape2", 200)
+    m.panneautage("x", xf + 520, -620, 620, h * .55, h * 1.05, 2, 1, 50, 5, "etape2", 200)
     m.aru(-700, -l - 700)
     # ballon tampon et pompes d'eau chaude
     m.ports.update(bois=(-450, 860, 1500), depart=(L * .62, l * .6, h * .72 + l * .87), retour=(L * .3, l * .6, h * .72 + l * .87), cheminee=(xc, 0, 14080))
@@ -199,6 +242,13 @@ def silo_bois(cfg, d):
     for x in (-150, L + 50):
         for y in (-l / 2 - 250, l / 2 + 150):
             m.boite("Poteau d'abri", x, x + 100, y, y + 100, 80, z0 + h + 900, "chassis")
+    for y_, f_ in ((-l / 2 - 90, "-y"), (l / 2 + 90, "y")):
+        for i in range(7):
+            m.rang_vis((i * (L - 100) / 6 + 50, y_, 300), (i * (L - 100) / 6 + 50, y_, z0 + h - 200), f_, 420, 16)
+    for i in range(7):
+        with m.menu():
+            m.barre("Chevron d'abri", (i * (L + 200) / 6 - 100, -l / 2 - 250, z0 + h + 860), (i * (L + 200) / 6 - 100, l / 2 + 250, z0 + h + 860), 60, 80, "chassis")
+    m.echelle(-160, 0, 80, z0 + h + 800, vers="-x", crinoline=False)
     m.boite("Fosse de reprise", L, L + 520, -l / 2 + 200, l / 2 - 200, 80, z0 + 200, "etape2")
     m.tuyau("Rampe de sprinkler", [(200, 0, z0 + h + 300), (L - 200, 0, z0 + h + 300)], 30, "eau", False)
     m.capteur("niveau", (L * .3, -l / 2 - 90, z0 + h - 200), "-y")

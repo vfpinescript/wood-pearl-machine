@@ -6,7 +6,7 @@ import re
 import zlib
 import numpy as np
 from common.config import RACINE
-from common.export import aretes, lots, mailler, niveau
+from common.export import aretes, mailler, niveau
 from common.forme import ETAPES, MATERIAUX
 
 POLICES = {("Plex", 400): "ibm-plex-sans-latin-400-normal", ("Plex", 600): "ibm-plex-sans-latin-600-normal", ("Plex Cond", 500): "ibm-plex-sans-condensed-latin-500-normal"}
@@ -32,31 +32,64 @@ def _octa(n):
     return np.round((xy + 1) * 127.5).astype(np.int64)
 
 
+def _octa16(n):
+    """Directions sur deux mots de 16 bits ; les axes du repère sont exacts."""
+    n = np.asarray(n, float)
+    n = n / np.maximum(np.abs(n).sum(1, keepdims=True), 1e-9)
+    xy = np.where(n[:, 2:3] < 0, (1 - np.abs(n[:, 1::-1])) * np.where(n[:, :2] >= 0, 1, -1), n[:, :2])
+    return np.round((xy + 1) * 32767).astype(np.int64)
+
+
 def binaire(m):
     """Maillage d'une machine : une partie de base (niveau 0) et une partie détaillée (niveaux 1 et 2).
 
-    Chaque lot : [calque, matériau, niveau, enveloppe, mobile, nb de parallélépipèdes, nb de sommets, nb d'indices].
+    Les parallélépipèdes, cylindres, barres et coudes sont transmis comme des formules, et redessinés par le visualiseur.
+    Chaque lot : [calque, matériau, niveau, enveloppe, mobile, boîtes, cylindres, barres, coudes, maillages, sommets, indices, tronçon].
     """
     tout = np.concatenate([mailler(p)[0] for p in m.pieces])
     lo, hi = tout.min(0), tout.max(0)
     ech = np.maximum(hi - lo, 1.0)
-    q = lambda P: np.clip(np.round((P - lo) / ech * 65535), 0, 65535).astype(np.int64)
-    cles = list(m.mobiles)
+    diag = float(np.linalg.norm(ech))
+    u16 = lambda a: np.clip(np.round(a), 0, 65535).astype(np.int64)
+    q = lambda P: u16((np.asarray(P, float).reshape(-1, 3) - lo) / ech * 65535)
+    d = lambda a: u16(np.asarray(a, float) * 10)               # dixièmes de mm
+    cles, noms = list(m.mobiles), {}
+    large = ech[0] > 25000                                     # tronçons de 14 m : chacun affiche ses détails quand on s'en approche
+    g = {}
+    for p in m.pieces:
+        cal = "corps" if p.calque == "menu" else p.calque
+        P = mailler(p)[0]
+        tr = int((P[:, 0].min() + P[:, 0].max()) / 2 // 14000) + 10 if large and np.ptp(P[:, 0]) < 14000 else 0
+        g.setdefault((cal, p.matiere, niveau(p), p.env, p.anim or "", tr), []).append(p)
     parts = ([], []), ([], [])
-    for (cal, mat, niv, env, anim), g in lots(m).items():
+    for (cal, mat, niv, env, anim, tr), ps in g.items():
         tete, data = parts[0 if niv == 0 else 1]
-        B = np.array(g["boites"], float).reshape(-1, 6)
-        P, N, T, n = [], [], [], 0
-        for a, b, c in g["mailles"]:
-            P.append(a), N.append(b), T.append(c + n)
+        genre = lambda p: p.prim[0] if p.prim and max(p.prim[10:] if p.prim[0] == "barre" else p.prim[7:9] if p.prim[0] == "cyl" else (0,)) < 6500 else "maille"
+        t = {k: [p for p in ps if genre(p) == k] for k in ("boite", "cyl", "barre", "coude", "maille")}
+        if t["boite"]:
+            A = np.array([p.prim[1:] for p in t["boite"]], float)
+            data.append(_delta(np.concatenate([q(A[:, :3]), q(A[:, 3:])], 1)))
+        if t["cyl"]:
+            A = np.array([p.prim[1:] for p in t["cyl"]], float)
+            data.append(_delta(np.concatenate([q(A[:, :3]), _octa16(A[:, 3:6]), u16(A[:, 6:7] / diag * 65535), d(A[:, 7:9]), u16(A[:, 9:])], 1)))
+        if t["barre"]:
+            A = np.array([p.prim[1:] for p in t["barre"]], float)
+            data.append(_delta(np.concatenate([q(A[:, :3]), _octa16(A[:, 3:6]), _octa16(A[:, 6:9]), u16(A[:, 9:10] / diag * 65535), d(A[:, 10:])], 1)))
+        if t["coude"]:
+            A = np.array([p.prim[1:] for p in t["coude"]], float)
+            data.append(_delta(np.concatenate([q(A[:, :3]), _octa16(A[:, 3:6]), _octa16(A[:, 6:9]), d(A[:, 9:11]), u16(A[:, 11:])], 1)))
+        P, N, T, nv, n = [], [], [], [], 0
+        for p in t["maille"]:
+            a, b, c = mailler(p)
+            P.append(a), N.append(b), T.append(c + n), nv.append(len(a))
             n += len(a)
-        nt = sum(len(t) for t in T)
-        tete.append([cal, MATS.index(mat), niv, int(env), cles.index(anim) + 1 if anim else 0, len(B), n, nt * 3])
-        if len(B):
-            data.append(_delta(np.concatenate([q(B[:, :3]), q(B[:, 3:])], 1)))
+        ni = sum(len(c) for c in T) * 3
         if n:
-            data += [_delta(q(np.concatenate(P))), _delta(_octa(np.concatenate(N)), 8), _delta(np.concatenate(T).reshape(-1, 1), 32 if n > 65535 else 16)]
-    r = dict(lo=(lo / 1000).round(5).tolist(), t=(ech / 1000).round(5).tolist())
+            data += [_delta(q(np.concatenate(P))), _delta(_octa(np.concatenate(N)), 8), _delta(np.concatenate(T).reshape(-1, 1), 32 if n > 65535 else 16), _delta(np.array(nv).reshape(-1, 1), 32)]
+        # nom de chaque pièce, dans l'ordre du dessin : sert à nommer la pièce touchée et à la vue éclatée
+        data.append(_delta(np.array([noms.setdefault(p.nom, len(noms)) for k in t.values() for p in k]).reshape(-1, 1)))
+        tete.append([cal, MATS.index(mat), niv, int(env), cles.index(anim) + 1 if anim else 0, *(len(k) for k in t.values()), n, ni, tr])
+    r = dict(lo=(lo / 1000).round(5).tolist(), t=(ech / 1000).round(5).tolist(), noms=list(noms))
     for nom, (tete, data) in zip(("base", "fin"), parts):
         if tete:
             r[nom] = dict(l=tete, d=b64(zlib.compress(b"".join(data), 9)))

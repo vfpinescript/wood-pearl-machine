@@ -40,6 +40,23 @@ def construire(cfg, d):
     convoi(m, cfg, 0, 900, 0, Z)
     convoi(m, cfg, 1500, 2500, 0, Z, 3)
     m.moteur((1300, -250, 480), "-y", 1.5)
+    m.panneautage("z", 2000, 550, 2100, -500, 500, 2, 1, 40, 4, "sombre", 220)
+    for x in (590, 2060):
+        for y in (-460, 460):
+            m.platine(x, y, 0, 170, 12, 14)
+    with m.menu():
+        for y in (-508, 508):
+            m.boite("Poignée de capot", 1260, 1400, min(y, y * 1.05), max(y, y * 1.05), 1300, 1322, "noir")
+            for x in (650, 1300, 1960):
+                m.boite("Charnière de capot", x - 25, x + 25, y - 8, y + 8, 1850, 1890, "inox")
+        for x in range(660, 1500, 120):
+            m.cyl("Vis de rail", (x, 0, 1380), "z", 9, 6, "acier", n=6, plat=True)
+        m.boite("Chaîne porte-câbles", 680, 1480, 60, 110, 1385, 1440, "noir")
+        m.cyl("Tendeur de banderole", (1610, 470, 1420), "y", 30, 150, "acier")
+        m.cyl("Tendeur de banderole", (1610, 470, 980), "y", 30, 150, "acier")
+        m.boite("Lame de soudure", 1575, 1645, -200, 200, 1050, 1090, "inox")
+        for y in (-190, 190):
+            m.cyl("Vérin de soudure", (1610, y, 1090), "z", 22, 410, "inox")
     m.aru(350, -650)
     m.armoire(2050, 780, face="y", h=1700, larg=450)
     m.ports.update(entree=(0, 0, Z), sortie=(2500, 0, Z))

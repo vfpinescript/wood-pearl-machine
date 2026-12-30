@@ -67,7 +67,7 @@ def aretes(machine, mini=60):
         lo, hi = P.min(0), P.max(0)
         if sorted(hi - lo)[1] < mini:
             continue
-        if p.bords is not None:
+        if p.bords is not None and p.prim is None:
             r.append(p.bords)
     return np.concatenate(r) if r else np.zeros((0, 2, 3))
 
@@ -88,20 +88,9 @@ def niveau(piece):
     P = mailler(piece)[0]
     t = sorted(np.ptp(P, axis=0))
     g = t[2] * .4 + t[1]
+    if piece.calque == "menu":
+        return 1 if t[2] > 1500 and t[1] > 40 else 2
     return 0 if g > 420 else 1 if g > 150 else 2
-
-
-def lots(machine):
-    """Regroupement pour le visualiseur : (calque, matériau, niveau, enveloppe, mobile) → parallélépipèdes et maillages, en mm."""
-    g = {}
-    for p in machine.pieces:
-        e = g.setdefault((p.calque, p.matiere, niveau(p), p.env, p.anim or ""), dict(boites=[], mailles=[]))
-        P, N, T = mailler(p)
-        if p.bords is None:
-            e["boites"].append((*P.min(0), *P.max(0)))
-        else:
-            e["mailles"].append((P, N, T))
-    return g
 
 
 def ecrire_glb(chemin, grp):
@@ -147,8 +136,8 @@ def ecrire_glb(chemin, grp):
 
 
 def triangles(grp, calques=None):
-    """Tableau (n, 3, 3) en mm. Sans calques précisés : tout, sauf les volumes ATEX."""
-    t = [P[T] for (c, _), (P, N, T) in grp.items() if (c in calques if calques else c != "atex")]
+    """Tableau (n, 3, 3) en mm. Sans calques précisés : tout, sauf les volumes ATEX et le petit matériel."""
+    t = [P[T] for (c, _), (P, N, T) in grp.items() if (c in calques if calques else c not in ("atex", "menu"))]
     return np.concatenate(t).astype("<f4")
 
 
@@ -167,6 +156,8 @@ def assemblage(machine):
     a = cq.Assembly(name=machine.ident)
     vus = {}
     for p in machine.pieces:
+        if p.calque == "menu":
+            continue
         k = vus[p.nom] = vus.get(p.nom, 0) + 1
         a.add(p.forme, name=f"{p.nom} {k}".replace("/", "-"), color=cq.Color(*MATERIAUX[p.matiere][0]))
     return a

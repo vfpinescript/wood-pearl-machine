@@ -149,6 +149,42 @@ def construire(cfg, d):
     m.aru(300, -e_ - 300)
     m.panneau_ex(250, -e_ - 10, 2500, c=280)
     m.plaque((X - 145, -e_ - 8, 1500), (0, -1, 0), 220)
+    # caisson : couvre-joints vissés, poutres de levage, joints de porte, hublots éclairés, gouttes d'huile
+    m.panneautage("y", e_, 100, X - 100, Z0 + 60, H, k, 4, 60, 4, "etape2", 300)
+    for f_, x_ in (("-x", 100), ("x", X - 100)):
+        m.panneautage(f_, x_, -e_, e_, Z0 + 60, H, 3, n, 60, 4, "etape2", 300)
+    m.panneautage("z", H + 120, 60, X - 60, -e_ - 40, e_ + 40, k, 2, 60, 4, "sombre", 320)
+    m.rang_vis((130, -e_ - 40, H + 60), (X - 130, -e_ - 40, H + 60), "-y", 300, 10)
+    for i in range(1, k, 2):
+        x = 100 + i * w
+        for z in (Z0 + (H - Z0) * .25, Z0 + (H - Z0) * .75):
+            m.hublot_rond((x + w * .42, -e_, z + 380), "-y", 95)
+            with m.menu():
+                m.boite("Étiquette de porte", x + w * .42 - 90, x + w * .42 + 90, -e_ - 4, -e_, z - 40, z + 40, "blanc")
+                m.boite("Repère de porte", x + w * .42 - 70, x + w * .42 - 10, -e_ - 5, -e_ - 4, z - 14, z + 18, "noir")
+                m.boite("Texte de porte", x + w * .42 + 4, x + w * .42 + 74, -e_ - 5, -e_ - 4, z - 4, z + 4, "noir")
+    with m.menu():
+        for i in range(k + 1):
+            x = min(100 + i * w, X - 190) + 45
+            m.boite("Oreille de levage", x - 10, x + 10, -e_ - 20, -e_ + 60, H + 120, H + 200, "sombre")
+        for i in range(0, k, 2):                                  # petits bois des portes vitrées
+            x = 100 + i * w
+            for a_ in (x + 95, x + w - 35):
+                m.boite("Cadre de porte vitrée", a_, a_ + 30, -e_ - 6, -e_ + 14, Z0 + 70, H - 10, "etape2")
+            m.boite("Poignée de porte vitrée", x + w - 60, x + w - 45, -e_ - 60, -e_ - 44, Z0 + 900, Z0 + 1300, "noir")
+    for x in [100 + (X - 350) * i / 5 + 75 for i in range(6)]:
+        for y in (-e_ + 75, e_ - 75):
+            m.gousset((x + 75, y, Z0 - 150), (1, 0, 0), (0, 0, -1), 240, 12)
+            m.gousset((x - 75, y, Z0 - 150), (-1, 0, 0), (0, 0, -1), 240, 12)
+    m.panneautage("y", e_ + 1100, 900, X - 900, Z0 + 250, H - 700, 6, 2, 50, 4, "galva2", 300)
+    m.chemin_cables([(500, e_ + 1180, H - 420), (X - 500, e_ + 1180, H - 420)], 200)
+    for i in range(n):
+        z = Z0 + 560 + (n - 1 - i) * PAS
+        for x_ in ((X - 450) if i % 2 == 0 else 450,):
+            with m.menu():
+                m.boite("Coffret local", x_ - 420, x_ - 260, e_ + 4, e_ + 90, z - 260, z - 40, "blanc")
+                m.cyl("Voyant", (x_ - 340, e_ + 90, z - 90), "y", 11, 10, "vert")
+                m.boite("Vis de réglage de bande", x_ + 200, x_ + 420, e_ + 6, e_ + 40, z - 135, z - 95, "acier")
     m.atex(22, 100, X - 100, -e_, e_, Z0 + 60, H)
     m.ports.update(entree=(550, 0, H + 620), sortie=(X + 20, 0, 400), air_chaud=(xc, e_ + 1340, H - 1500))
     m.fiche["specs"]["Hauteur"] = f"{H / 1000:.1f} m sans les ventilateurs"

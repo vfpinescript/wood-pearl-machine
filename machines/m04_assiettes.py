@@ -35,7 +35,7 @@ def construire(cfg, d):
         a.anneau("Couronne dentée", (0, 0, -300), "z", 820, 700, 120, "sombre")
         for k in range(36):
             t = 2 * math.pi * k / 36
-            a.ajoute("Dent de couronne", Solid.makeCylinder(20, 120, Vector(828 * math.cos(t), 828 * math.sin(t), -300)), "sombre")
+            a.cyl("Dent de couronne", (828 * math.cos(t), 828 * math.sin(t), -300), "z", 20, 120, "sombre")
         a.cyl("Moyeu", (0, 0, -300), "z", 480, 300, "etape2")
     a.cyl("Couronne d'orientation", (0, 0, -420), "z", 640, 120, "acier")
     a.boite("Platine d'entraînement", -1100, 1100, -900, 1050, -500, -420, "chassis")
@@ -46,7 +46,7 @@ def construire(cfg, d):
         a.cyl("Pignon", (0, 960, -310), "z", 130, 140, "acier")
         for k in range(10):
             t = 2 * math.pi * k / 10
-            a.ajoute("Dent de pignon", Solid.makeCylinder(18, 140, Vector(132 * math.cos(t), 960 + 132 * math.sin(t), -310)), "acier")
+            a.cyl("Dent de pignon", (132 * math.cos(t), 960 + 132 * math.sin(t), -310), "z", 18, 140, "acier")
     with a.enveloppe():
         a.boite("Carter de pignon", -260, 260, 760, 1210, -420, -140, "capot")
     a.boite("Réducteur planétaire", -260, 260, 700, 1220, -860, -500, "sombre")
@@ -54,11 +54,8 @@ def construire(cfg, d):
         a.boite("Nervure de réducteur", -270, 270, 690, 1230, -830 + k * 80, -815 + k * 80, "sombre")
     r, l = a.taille_moteur(s["puissance_kw"])
     l = 780
-    a.cyl(f"Moteur {s['puissance_kw']:g} kW", (0, 960, -860 - l * .8), "z", r, l * .8, "moteur")
-    a.cyl("Capot de ventilateur", (0, 960, -860 - l), "z", r * 1.04, l * .2, "sombre")
-    for k in range(6):
-        a.cyl("Ailette", (0, 960, -960 - k * 90), "z", r * 1.07, 16, "moteur")
-    a.boite("Boîte à bornes", r * .8, r * 1.5, 830, 1090, -1300, -1080, "sombre")
+    a.moteur((0, 960, -860), "-z", s["puissance_kw"])
+    a.bride((0, 960, -872), "z", r * .9, 24, 8)
     # portique fixe des racleurs, au-dessus de l'assiette
     z = H + 260
     for x in (-R * .52, R * .52):
@@ -90,6 +87,27 @@ def construire(cfg, d):
     with a.enveloppe():                                       # hotte de captage sur le haut de l'assiette
         a.boite("Hotte d'aspiration", -R * .45, R * .45, R * .70, R + 200, z + 150, z + 190, "etape")
         a.boite("Jupe de hotte", -R * .45, R * .45, R + 170, R + 200, H - 100, z + 150, "etape")
+    with a.menu():                                            # visserie, cordons et câblage de la partie inclinée
+        for k in range(48):
+            t = 2 * math.pi * (k + .5) / 48
+            a.cyl("Vis de revêtement", ((R - 90) * math.cos(t), (R - 90) * math.sin(t), 28), "z", 11, 4, "acier", n=6, plat=True)
+        for k in range(24):
+            t = 2 * math.pi * (k + .5) / 24
+            a.cyl("Vis de couronne", (590 * math.cos(t), 590 * math.sin(t), -432), "-z", 13, 14, "acier", n=6, plat=True)
+        for x in (-1080, 1080):
+            a.boite("Raidisseur de platine", x - 14, x + 14, -900, 1050, -560, -420, "chassis")
+        a.boite("Coffret de jonction", -1090, -900, 200, 460, -640, -510, "blanc")
+    for q_ in a.pieces[-75:]:
+        if q_.nom == "Vis de revêtement":
+            q_.anim = "assiette"
+    for x in (-1000, -500, 500, 1000):
+        for y in (-820, 980):
+            a.vis_hexa((x, y, -420), "z", 20)
+    for x in (-R * .52, R * .52):
+        a.gousset((x, R + 210, z), (0, -1, 0), (0, 0, -1), 260, 10)
+        for y in (R * .62 + 55, -5):
+            a.vis_hexa((x, y - 40, z + 140), "z", 16)
+            a.vis_hexa((x, y + 40, z + 140), "z", 16)
     m.incorpore(a, al, (0, 0, Z_AXE))
     # ---------- parties fixes ----------
     c, sn = math.cos(math.radians(al)), math.sin(math.radians(al))
@@ -151,6 +169,23 @@ def construire(cfg, d):
     m.echelle(1010, 2720, 0, 3000, vers="x", crinoline=False)
     m.armoire(1500, -3020, larg=560, h=1700)
     m.aru(-1750, -2900)
+    # chaise : goussets, échelle graduée d'inclinaison, groupe hydraulique, supports de goulotte, câblage
+    for x in (-1000, 880):
+        with m.menu():
+            for y in (-300, 700, 1700):
+                m.boite("Raidisseur de semelle", x - 62, x + 182, y + 60, y + 72, 40, 130, "chassis")
+        m.gousset((x + 60, 2110, 40), (0, -1, 0), (0, 0, 1), 260, 12)
+        m.gousset((x + 60, W(-780, -500)[0] + 140, 40), (0, 1, 0), (0, 0, 1), 260, 12)
+    with m.menu():
+        for k in range(9):
+            t = math.radians(40 + k * 2.5)
+            m.barre("Graduation d'inclinaison", (1070, -620 * math.cos(t) * .6, Z_AXE - 900 + 300 * math.sin(t)), (1070, -680 * math.cos(t) * .6, Z_AXE - 900 + 330 * math.sin(t)), 4, 5, "noir")
+    m.flexible("Flexible hydraulique", [(60, 2150, 420), (260, 2260, 700), (200, 2050, 1250), (40, (2150 + y1) / 2, (300 + z1) / 2)], 13)
+    m.flexible("Câble de moteur principal", [(-300, W(960, -1150)[0], W(960, -1150)[1]), (-700, 2300, 1300), (-900, 2300, 500), (-930, 2260, 60)], 16)
+    for x in (-1250, 1250):
+        with m.menu():
+            m.boite("Rive de goulotte", x - 14, x + 14, Y_COLLECTE - 330, yl + 330, zl - 70, zl - 50, "inox")
+    m.rang_vis((-1200, Y_COLLECTE - 338, zl - 75), (1200, Y_COLLECTE - 338, zl - 75), "-y", 240, 10)
     m.atex(22, -R, R, -2300, 1700, 1200, 5200)
     m.ports.update(entree=(0, 0, Z_ENTREE + 60), sortie=(0, Y_COLLECTE, 800), asp=(0, yh, zh + 300), eau=(-1500, 2650, 4700), liant=(-1320, 2650, 4700))
     return m

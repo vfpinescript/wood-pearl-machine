@@ -2,6 +2,7 @@
 import math
 from common.bilan import prix
 from common.forme import Machine
+from machines.m12_convoyeurs import suspente
 
 
 def filtre(cfg, d):
@@ -41,9 +42,26 @@ def filtre(cfg, d):
     # ventilateur et cheminée
     xv = L + 1000
     m.boite("Socle de ventilateur", xv - 500, xv + 1700, -700, 700, 0, 350, "beton")
-    m.cyl("Volute de ventilateur", (xv, -230, 1150), "y", 720, 460, "etape")
+    m.ventilateur((xv, 230, 1150), "-y", 720, 460, "etape", pieds=350)
     m.moteur((xv, 230, 1150), "y", d["kw_aspiration"])
     m.conduit("Conduit d'air propre", [(L, 0, 6650), (xv, 0, 6650), (xv, 0, 1800)], 330)
+    # passerelle de décolmatage, électrovannes, raidisseurs et visserie du caisson
+    for i in range(12):
+        x = 200 + i * (L - 400) / 11
+        with m.menu():
+            m.cyl("Électrovanne de décolmatage", (x, -l / 2 - 170, 6760), "z", 38, 70, "sombre")
+            m.boite("Bobine d'électrovanne", x - 22, x + 22, -l / 2 - 192, -l / 2 - 148, 6830, 6890, "noir")
+            m.tube("Flexible de décolmatage", (x, -l / 2 - 60, 6650), (x, -l / 2, 6650), 22, "noir")
+    for face, y_ in (("-y", -l / 2), ("y", l / 2)):
+        m.panneautage(face, y_, 0, L, 2500, 6300, 4, 3, 60, 4, "etape2", 280)
+        m.panneautage(face, y_, 0, L, 6300, 7000, 4, 1, 50, 4, "sombre", 280)
+    for face, x_ in (("-x", 0), ("x", L)):
+        m.panneautage(face, x_, -l / 2, l / 2, 2500, 7000, 2, 4, 60, 4, "etape2", 280)
+    m.panneautage("z", 7000, 0, L, -l / 2, l / 2, 4, 2, 60, 4, "sombre", 300)
+    for i in range(4):                                            # trappes de toit pour changer les manches
+        m.trappe((L * (i + .5) / 4, 0, 7004), "z", 640, 1500, "Trappe de manches", "etape2")
+    m.garde_corps([(0, -l / 2 + 40), (L - 40, -l / 2 + 40), (L - 40, l / 2 - 40), (0, l / 2 - 40)], 7000)
+    m.chemin_cables([(L + 80, -l / 2 - 60, 200), (L + 80, -l / 2 - 60, 6400)], 120)
     m.boite("Silencieux", xv + 700, xv + 1500, -400, 400, 1300, 2700, "acier")
     m.boite("Refoulement", xv + 400, xv + 1100, -200, 200, 1350, 1750, "etape2")
     m.cyl("Cheminée", (xv + 1100, 0, 2700), "z", 320, 5800, "conduit")
@@ -90,7 +108,9 @@ def reseau(cfg, d, prises, x_filtre, p_filtre):
     xs = [t[0][0] for t in pr]
     x = min(xs) + 1500
     while x < max(xs):
-        m.boite("Suspente", x - 12, x + 12, y - 12, y + 12, z, cfg["hall"]["hauteur"] - 400, "acier")
+        suspente(m, x, y, z + R + 8)
+        with m.menu():
+            m.anneau("Collier de suspension", (x - 25, y, z), "x", R + 10, R - 2, 50, "galva2")
         x += 5000
     m.fiche["specs"] = {"Débit total": f"{total:.0f} m³/h", "Points captés": f"{len(pr)}", "Vitesse": f"{v} m/s", "Conduit principal": f"Ø {2 * R:.0f} mm à la sortie"}
     m.rayon, m.z_conduit = R, z

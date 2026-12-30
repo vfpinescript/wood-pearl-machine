@@ -104,6 +104,23 @@ def construire(cfg, d):
         m.boite("Garde de tambour", x0 + 60, xm - 160, -R - 190, -R - 175, 1000, z0 + 300, "poly")
         m.boite("Garde de tambour", xm + 240, xs - 60, -R - 400, -R - 385, 1100, z0 + 300, "poly")
     m.capteur("temperature", (xs + 420, 300, 900), "x")
+    m.panneautage("x", xs + 420, -R - 60, R + 60, 560, z0 + R - 60, 2, 2, 50, 5, "sombre", 240)
+    m.panneautage("-x", 50, -R + 60, R - 60, 700, z0 + R - 20, 2, 2, 50, 5, "sombre", 240)
+    for f_, y_ in (("-y", -R - 60), ("y", R + 60)):
+        m.panneautage(f_, y_, xs - 40, xs + 420, 560, z0 + R - 60, 1, 2, 44, 5, "sombre", 200)
+    for t in (L * .2, L * .77):                                   # butées, graissage et vis des paliers de galets
+        q = P(t)
+        for s in (-1, 1):
+            z_ = q[2] - dz - 60
+            with m.menu():
+                m.cyl("Axe de galet", (q[0] - 80, s * 470, q[2] - dz), ax, 34, 290, "acier")
+                m.boite("Chapeau de palier", q[0] - 78, q[0] - 18, s * 470 - 70, s * 470 + 70, z_, z_ + 130, "sombre")
+                m.boite("Chapeau de palier", q[0] + 140, q[0] + 200, s * 470 - 70, s * 470 + 70, z_, z_ + 130, "sombre")
+            for dx in (-48, 170):
+                for dy in (-52, 52):
+                    m.vis_hexa((q[0] + dx, s * 470 + dy, z_ + 130), "z", 14)
+    m.collerette(130, 480, -260, 260, z0 + R + 230, -1)
+    m.tuyau("Air comprimé de brumisation", [(250, 260, z0 + 420), (x0 + 1500, 260, z0 + 370)], 12, "air", False)
     m.armoire(xs - 900, -R - 850, larg=500, h=1600)
     m.aru(900, -R - 550)
     m.panneau_ex(380, -R + 55, 1300, c=280)

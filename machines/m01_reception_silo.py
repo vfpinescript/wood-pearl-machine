@@ -14,6 +14,20 @@ def _silo(m, x, y, r, z0, z1, toit):
     for i in range(n + 1):
         m.anneau("Cercle de renfort", (x, y, z0 + (z1 - z0 - 60) * i / n), "z", r + 35, r - 10, 60, "galva2")
     m.cyl("Toit conique", (x, y, z1), "z", r, toit, "acier", r2=r * 0.28)
+    with m.menu():                                                # viroles soudées, joints verticaux décalés, nervures de toit, trou d'homme
+        nv = max(2, round((z1 - z0) / 1500))
+        for i in range(nv):
+            za, zb = z0 + (z1 - z0) * i / nv, z0 + (z1 - z0) * (i + 1) / nv
+            for k in range(6):
+                a = 2 * math.pi * (k + (i % 2) * .5) / 6
+                m.boite("Joint de virole", x + (r + 1) * math.cos(a) - 9, x + (r + 1) * math.cos(a) + 9, y + (r + 1) * math.sin(a) - 9, y + (r + 1) * math.sin(a) + 9, za + 30, zb - 30, "galva2")
+        for k in range(16):
+            a = 2 * math.pi * k / 16
+            m.barre("Nervure de toit", (x + r * math.cos(a), y + r * math.sin(a), z1 + 12), (x + r * .28 * math.cos(a), y + r * .28 * math.sin(a), z1 + toit + 12), 40, 24, "galva2")
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        m.vis_hexa((x + (r + 22) * math.cos(a), y + (r + 22) * math.sin(a), z1 - 2), "z", 16)
+    m.piquage((x - r * .12, y - r * .12, z1 + toit + 60), "z", r * .07, "Trou d'homme", 140, "galva2")
     m.cyl("Platine de toit", (x, y, z1 + toit), "z", r * 0.28, 60, "acier")
 
 
@@ -48,6 +62,18 @@ def fosse(cfg, d):
         m.boite("Butée de camion", 180, 330, y - 350, y + 350, 60, 260, "noir")
     m.boite("Carter d'extracteur", 4300, 5000, -350, 350, 60, 760)
     m.moteur((4700, 350, 450), "y", 7.5)
+    m.panneautage("-y", -1960, 460, 4340, 2900, 3050, 4, 1, 40, 4, "etape2", 300)
+    m.rang_vis((560, -1850, 160), (4240, -1850, 160), "z", 400, 16)
+    m.rang_vis((560, 1850, 160), (4240, 1850, 160), "z", 400, 16)
+    for y in (-1900, 1900):
+        for x in (540, 2440, 4260):
+            m.platine(x, y, 60, 220, 14, 16)
+    with m.menu():
+        for y in (-1980, 1980):
+            m.boite("Bande réfléchissante", 500, 4300, y - 4, y + 4, 1380, 1470, "secu")
+        m.boite("Feu de quai", 340, 460, -2140, -2020, 2000, 2360, "sombre")
+        m.cyl("Feu vert", (340, -2080, 2100), "-x", 45, 12, "vert")
+        m.cyl("Feu rouge", (340, -2080, 2260), "-x", 45, 12, "arret")
     m.aru(5000, -2200)
     m.panneau_ex(2400, -1960, 2300)
     m.atex(21, 500, 4300, -1900, 1900, 160, 1500)
@@ -148,6 +174,9 @@ def silo_tampon(cfg, d):
         x, y = (r + 60) * math.cos(a), (r + 60) * math.sin(a)
         m.boite("Pied de silo", x - 90, x + 90, y - 90, y + 90, 0, z1 + 900, "chassis")
         m.boite("Platine", x - 200, x + 200, y - 200, y + 200, 0, 25, "chassis")
+        for a_ in (-150, 150):
+            for b_ in (-150, 150):
+                m.vis_hexa((x + a_, y + b_, 25), "z", 24, 30)
     c = (r + 60) * math.cos(math.pi / 4)
     for z in (900, z1 - 200):
         for t in (-c, c):

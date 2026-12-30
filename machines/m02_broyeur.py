@@ -33,9 +33,9 @@ def construire(cfg, d):
     for x in (110, 850):
         with m.enveloppe():
             m.cyl("Flasque", (x, 0, 850), "x", 600, 30, "etape2")
-        for k in range(12):
-            a = math.pi * k / 6
-            m.cyl("Boulon", (x - 14, 575 * math.cos(a), 850 + 575 * math.sin(a)), "x", 12, 58, "acier")
+        for k in range(24):
+            a = math.pi * (k + .5) / 12
+            m.vis_hexa((x - (0 if x < 500 else 0) + (30 if x > 500 else 0), 578 * math.cos(a), 850 + 578 * math.sin(a)), "x" if x > 500 else "-x", 16)
     m.trappe((490, -520, 560), "-y", 480, 420, "Porte de visite")
     m.cyl("Palier", (880, 0, 850), "x", 130, 120, "sombre")
     m.accouplement((1000, 0, 850), (1240, 0, 850), 120)
@@ -57,6 +57,33 @@ def construire(cfg, d):
     m.boite("Goulotte de sortie", 250, 730, -250, 250, 0, 260, "acier")
     m.conduit("Piquage d'aspiration", [(215, -250, 1150), (215, -560, 1150), (215, -560, 1500)], 75)
     m.panneau_ex(1650, -330, 380, c=240)
+    # détails : nervures, graissage, bornes de terre, conduites, vis de socle
+    with m.menu():
+        for x in (290, 490, 690):
+            m.tour("Virole de renfort", (x - 6, 0, 850), "x", [(0, 561), (0, 582), (12, 582), (12, 561), (0, 561)], "capot", n=48)
+        for x in (110, 870):
+            for s in (-1, 1):
+                m.boite("Oreille de levage", x - 8, x + 18, s * 330 - 40, s * 330 + 40, 1330, 1440, "sombre")
+        m.cyl("Couvercle de palier", (1000, 0, 850), "x", 105, 10, "acier")
+        m.cyl("Graisseur", (940, 0, 980), "z", 7, 26, "cuivre")
+        m.boite("Barrette de terre", 60, 120, -612, -600, 120, 160, "cuivre")
+        for y in (-600, 600):
+            m.boite("Aile de socle", 0, 2150, y - (0 if y > 0 else 14), y + (14 if y > 0 else 0), 246, 260, "chassis")
+    m.flexible("Tresse de terre", [(90, -606, 140), (60, -640, 90), (20, -640, 30), (-60, -640, 4)], 5, "cuivre")
+    for x in (1290, 1680, 2060):
+        for y in (-270, 270):
+            m.vis_hexa((x, y, 600), "z", 20, 14)
+    for x in (100, 1050, 1950):
+        for y in (-480, 480):
+            m.vis_hexa((x, y, 260), "z", 20, 20)
+    for a in range(8):
+        t = 2 * math.pi * (a + .5) / 8
+        m.vis_hexa((1000, 112 * math.cos(t), 850 + 112 * math.sin(t)), "x", 10)
+    m.collerette(330, 650, -160, 160, 1300, -1)
+    m.collerette(250, 730, -270, 270, 1640, 1)
+    m.tuyau("Graissage centralisé", [(1900, 420, 300), (1900, 420, 700), (940, 420, 700), (940, 130, 850)], 7, "cuivre", False)
+    m.boite("Pompe de graissage", 1840, 1980, 360, 480, 260, 420, "sombre")
+    m.cyl("Réservoir de graisse", (1910, 420, 420), "z", 45, 160, "poly")
     m.aru(2060, -540)
     m.atex(20, 200, 780, -400, 400, 450, 1250)
     m.atex(22, 0, 1000, -750, 750, 0, 2500)

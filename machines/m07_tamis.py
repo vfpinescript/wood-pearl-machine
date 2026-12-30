@@ -71,6 +71,21 @@ def construire(cfg, d):
     m.armoire(X - 900, -P - 350, larg=500, h=1600) if P < 1500 else m.aru(400, -P - 150)
     m.aru(X - 100, -P - 150)
     m.panneau_ex(1450, -P - 5, Z + 480, c=300)
+    for y in (-b - 40, b + 40):                                   # raidisseurs, grenouillères et vis de caisse
+        f_ = "-y" if y < 0 else "y"
+        for i in range(int(L / 420)):
+            x = 330 + i * 420
+            dz = (L / 2 - x) * math.tan(math.radians(4))
+            with m.menu():
+                m.boite("Raidisseur de caisse", x - 10, x + 10, min(y, y + (-34 if y < 0 else 34)), max(y, y + (-34 if y < 0 else 34)), Z + 400 + dz, Z + 830 + dz, "capot")
+                m.boite("Grenouillère", x + 180, x + 215, min(y, y + (-26 if y < 0 else 26)), max(y, y + (-26 if y < 0 else 26)), Z + 760 + dz, Z + 880 + dz, "inox")
+            m.vis_hexa((x + 90, y, Z + 545 + dz), f_, 12)
+            m.vis_hexa((x + 90, y, Z + 725 + dz), f_, 12)
+    m.collerette(480, 880, -300, 300, Z + 1250, -1)
+    m.collerette(700, L - 600, -400, 400, Z - 170, 1)
+    with m.menu():
+        for k in range(3):
+            m.boite("Pli de soufflet", 492, 868, -288, 288, Z + 898 + k * 21, Z + 906 + k * 21, "sombre")
     m.atex(21, 200, xb, -b, b, Z + 330, Z + 1000)
     m.atex(22, 0, X, -P, P, 600, Z + 1900)
     m.ports.update(entree=(680, 0, Z + 1250), sortie=(xb + 400, 0, Z + 260), fines=(1320, 0, 755), asp=(L * .7, 0, Z + 1160))
