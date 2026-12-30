@@ -10,7 +10,7 @@ def construire(cfg, d):
     nom = matiere(cfg, cfg["capacite"]["nominale_t_h"], "a")
     ch = sechage(cfg, nom)
     m = Machine("secheur", "Sécheur à bande", 5, role="Sèche les billes à l'air chaud de la cogénération", masse_kg=round(d["secheur_surface"] * 380, -2),
-                kw=2 * kwv + 1.5 * n + 2 * kwv, kw_absorbe=(4 * kwv) * .8 + n, origine="Chine ou Europe", prix_keur=(220, 550),
+                kw=2 * kwv + 1.5 * n + 2 * kwv, kw_absorbe=(4 * kwv) * .8 + n, origine="Chine ou Europe", prix_keur=(250, 620),
                 specs={"Bande": f"{n} étages de {L / 1000:g} × {lb / 1000:g} m, soit {d['secheur_surface']:.0f} m²",
                        "Eau évaporée": f"{nom['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['nominale_t_h']:g} t/h",
                        "Chaleur": f"{ch['kw'] / 1000:.2f} MW, soit {ch['taux_cogeneration'] * 100:.0f} % de la cogénération",

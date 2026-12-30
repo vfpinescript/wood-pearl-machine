@@ -53,7 +53,7 @@ def formeuse(cfg, d):
     b = cfg["emballage"]["boite"]
     L, l, e = boite_a_plat(cfg)
     m = Machine("formeuse", "Formeuse de boîtes", 9, role="Ouvre les boîtes livrées à plat, plie et colle le fond", masse_kg=950, kw=3.5, origine="Chine ou Europe", prix_keur=(25, 70),
-                specs={"Cadence": f"{d['a']['boites_min']:.0f} boîtes/min nécessaires, machine de 25 boîtes/min", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm",
+                specs={"Cadence": f"{d['a']['boites_min']:.0f} boîtes/min nécessaires, machine de {cfg['cadences']['formeuse_boites_min']:g} boîtes/min", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm",
                        "Magasin de bord": "environ 150 boîtes à plat, soit 9 min", "Fermeture du fond": "colle thermofusible"})
     X = 1700
     m.boite("Bâti", 0, X, -480, 480, 120, 700, "etape")

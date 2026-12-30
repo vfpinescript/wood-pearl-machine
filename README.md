@@ -64,7 +64,7 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 ## Points à régler avant d'aller plus loin
 
 1. **Tenue des billes.** Rien ne prouve qu'une farine à 18-20 % d'humidité, sans liant, donne des billes solides de 7-8 mm. Un essai chez un fabricant de presses est nécessaire avant tout achat.
-2. **Boîte trop petite.** 400 × 200 × 125 mm font 10 L à l'extérieur, donc moins à l'intérieur. Voir `calculs.md`.
+2. **Boîte sans marge.** À 131 mm de haut, la boîte contient tout juste 5 kg, avec un carton de 1,5 mm et des billes à 0,50 kg/L. Avec un carton plus épais ou des billes plus légères, il faut l'agrandir. Voir `calculs.md`.
 3. **Variante b.** Elle demande une réhumidification et beaucoup plus de chaleur. Le sécheur modélisé ne lui permet pas d'atteindre 5 t/h.
 4. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
 5. **Explosion.** Le classement des zones, la surface des évents, la taille de la zone interdite et la détection d'étincelles sont indicatifs. Un spécialiste ATEX doit les calculer.
@@ -83,6 +83,11 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 - Séchage : 1,25 kWh par kg d'eau évaporée, 20 kg/h d'eau par m² de bande.
 - Broyage : 18 kWh/t. Pressage : 30 kWh/t. Extrusion : 15 kWh/t.
 - Puissance absorbée : 70 % de la puissance installée si elle n'est pas calculée.
+
+**Capacité**
+- Le tableau « Ce qui limite la ligne » de `calculs.md` donne le débit maximal de chaque étape. Les cadences demandées aux fabricants sont dans `config.yaml`, sous `cadences`.
+- Tamis : 2,1 t/h de billes par m² de grille.
+- Deux emplacements vides sont marqués au sol, aux cotes des vraies machines : 3e presse (variante a) et broyeur de secours. Leurs convoyeurs ne sont pas modélisés.
 
 **Implantation**
 - Allées d'au moins 1 m entre machines, passerelles comprises. Les élévateurs et convoyeurs qui relient les machines occupent une partie de certains passages : il faut contourner.

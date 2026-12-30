@@ -48,6 +48,22 @@ def test_bilan_ferme(cfg, v, p):
     assert hum == pytest.approx(m["sortie_secheur"] * (1 - cfg["produit"]["humidite_sortie_secheur"]), rel=1e-9)
 
 
+def test_boite_pleine(cfg):
+    """La boîte contient bien sa masse nominale."""
+    assert bilan.boite(cfg)["masse_max_kg"] >= cfg["emballage"]["boite"]["masse_kg"]
+
+
+def test_limites(cfg):
+    """Aucune étape en marche normale ne descend sous la capacité mécanique, et les corrections demandées sont tenues."""
+    d = bilan.dimensionner(cfg)
+    lim = {n: v for n, v, _ in bilan.limites(cfg, d)}
+    assert min(v for n, v in lim.items() if "panne" not in n) >= cfg["capacite"]["mecanique_t_h"]
+    assert lim["Tamis"] > 6 and lim["Doseuse"] >= 7.4 and min(lim["Regroupeuse"], lim["Palettiseur"]) == pytest.approx(7.2)
+    assert d["secheur_surface"] >= 45
+    p = cfg["emballage"]["palette"]
+    assert 9 <= cfg["cadences"]["palettiseur_colis_h"] / (p["colis_par_couche"] * p["couches"]) <= 10
+
+
 def test_dimensionnement(cfg):
     d = bilan.dimensionner(cfg)
     assert d["nb_broyeurs"] * cfg["broyeur"]["capacite_t_h"] >= d["a"]["farine"]

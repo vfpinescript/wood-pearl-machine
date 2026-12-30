@@ -102,7 +102,8 @@ def dimensionner(cfg):
     s = cfg["secheur"]
     sa = sechage(cfg, a)
     larg = s["largeur_bande"] / 1000
-    long_etage = math.ceil(sa["surface_m2"] / s["nombre_etages"] / larg * 2) / 2   # au demi-mètre
+    besoin = max(sa["surface_m2"], s["surface_mini_m2"])
+    long_etage = math.ceil(besoin / s["nombre_etages"] / larg * 2 - 1e-9) / 2   # au demi-mètre
     d["secheur_long_bande"] = long_etage * 1000
     d["secheur_surface"] = long_etage * larg * s["nombre_etages"]
     d["secheur_air"] = sa["air_m3_h"]
@@ -136,6 +137,32 @@ def dimensionner(cfg):
     d["kw_aspiration"] = moteur(q / 3600 * 3500 / 0.70 / 1000)
     d["conduit_principal_mm"] = 1000 * math.sqrt(4 * q / 3600 / cfg["aspiration"]["vitesse_conduits_m_s"] / math.pi)
     return d
+
+
+def limites(cfg, d, variante="a"):
+    """Débit maximal de produit fini permis par chaque étape : [(étape, t/h, base du calcul)], du plus faible au plus fort."""
+    m, e, c, P = matiere(cfg, 1.0, variante), cfg["emballage"], cfg["cadences"], cfg["capacite"]["mecanique_t_h"]
+    kg = min(e["boite"]["masse_kg"], boite(cfg)["masse_max_kg"])       # masse réellement logeable
+    n = lambda v, k=0: f"{v:.{k}f}".replace(".", ",")
+    colis, br = kg * e["boites_par_colis"] / 1000, cfg["broyeur"]["capacite_t_h"]
+    q = debit_max(cfg, variante, d["secheur_surface"])
+    r = [("Mélangeur", P, "débit demandé au fabricant"), ("Refroidisseur", P, "débit demandé au fabricant"), ("Enrobeuse et doseurs", P, "débit demandé au fabricant"),
+         ("Formeuse de boîtes", c["formeuse_boites_min"] * 60 * kg / 1000, f"{c['formeuse_boites_min']:g} boîtes/min de {n(kg, 1)} kg"),
+         ("Doseuse", c["doseuse_boites_min"] * 60 * kg / 1000, f"{c['doseuse_boites_min']:g} boîtes/min de {n(kg, 1)} kg"),
+         ("Regroupeuse", c["regroupeuse_colis_h"] * colis, f"{c['regroupeuse_colis_h']} colis/h"),
+         ("Palettiseur", c["palettiseur_colis_h"] * colis, f"{c['palettiseur_colis_h']} colis/h, soit {n(c['palettiseur_colis_h'] / (e['palette']['colis_par_couche'] * e['palette']['couches']), 1)} palettes/h"),
+         ("Banderoleuse", c["banderoleuse_palettes_h"] * colis * e["palette"]["colis_par_couche"] * e["palette"]["couches"], f"{c['banderoleuse_palettes_h']} palettes/h"),
+         ("Tamis", cfg["tamis"]["capacite_t_h"] / m["sortie_secheur"], f"{n(cfg['tamis']['capacite_t_h'], 1)} t/h entrants"),
+         ("Sécheur, surface de bande", q["bande"], f"{n(d['secheur_surface'], 1)} m²"),
+         ("Sécheur, chaleur de la cogénération", q["chaleur"], f"{n(cfg['cogeneration']['puissance_mw'], 1)} MW, valeur à confirmer"),
+         ("Broyeurs", d["nb_broyeurs"] * br / m["farine"], f"{d['nb_broyeurs']} × {br:g} t/h, tous en marche"),
+         ("Broyeurs, un en panne", (d["nb_broyeurs"] - 1) * br / m["farine"], f"{d['nb_broyeurs'] - 1} × {br:g} t/h, sans broyeur de secours"),
+         ("Broyeurs, un en panne, avec le secours", d["nb_broyeurs"] * br / m["farine"], "si le 5e broyeur est installé")]
+    if variante == "a":
+        p = cfg["formation"]["a_presse"]
+        r.append(("Presses, puissance", p["nombre"] * d["kw_presse"] / p["energie_kwh_t"] / m["formation"], f"{p['nombre']} × {d['kw_presse']:g} kW, non prouvé sans essai"))
+        r.append(("Presses, puissance, avec la 3e", (p["nombre"] + 1) * d["kw_presse"] / p["energie_kwh_t"] / m["formation"], "si la 3e presse est installée, non prouvé sans essai"))
+    return sorted(r, key=lambda t: t[1])
 
 
 def boite(cfg):

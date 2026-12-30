@@ -20,7 +20,7 @@ def construire(cfg, d):
     p = cfg["emballage"]["palette"]
     m = Machine("palettiseur", "Palettiseur à portique", 11, role="Empile les colis sur palette Europe", masse_kg=4800, kw=12.0, origine="Europe (Chine possible)",
                 prix_keur=(90, 220), specs={"Palette": f"{p['longueur']} × {p['largeur']} mm, {p['colis_par_couche']} colis × {p['couches']} couches, {p['masse_kg']} kg",
-                                           "Cadence": f"{d['a']['palettes_h']:.1f} palettes/h maximum", "Accès": "enceinte grillagée, porte verrouillée, barrières immatérielles"})
+                                           "Cadence": f"{cfg['cadences']['palettiseur_colis_h']} colis/h, soit {cfg['cadences']['palettiseur_colis_h'] / p['colis_par_couche'] / p['couches']:.1f} palettes/h ; {d['a']['palettes_h']:.1f} nécessaires", "Accès": "enceinte grillagée, porte verrouillée, barrières immatérielles"})
     xp, L = 2650, 4000
     zmax = ZP + p["hauteur"] + p["couches"] * cfg["emballage"]["colis"]["hauteur"]
     H = zmax + 1250
@@ -79,7 +79,7 @@ def construire(cfg, d):
 def banderoleuse(cfg, d):
     p = cfg["emballage"]["palette"]
     m = Machine("banderoleuse", "Banderoleuse", 11, role="Filme la palette terminée", masse_kg=1100, kw=3.0, origine="Chine ou Europe", prix_keur=(10, 35),
-                specs={"Cadence": "20 palettes/h", "Hauteur filmée": f"{(p['hauteur'] + p['couches'] * cfg['emballage']['colis']['hauteur']) / 1000:.2f} m"})
+                specs={"Cadence": f"{cfg['cadences']['banderoleuse_palettes_h']} palettes/h", "Hauteur filmée": f"{(p['hauteur'] + p['couches'] * cfg['emballage']['colis']['hauteur']) / 1000:.2f} m"})
     _convoyeur_palettes(m, 0, 2100)
     x = 1050
     m.cyl("Couronne tournante", (x, 0, ZP - 230), "z", 760, 50, "sombre")

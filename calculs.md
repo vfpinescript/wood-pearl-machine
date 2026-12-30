@@ -42,7 +42,7 @@ Réserves, au débit nominal :
 - Boîtes à plat : 10 palettes de 2 000 boîtes, soit 20 h.
 - Gomme guar : un big bag de 500 kg dure 5,0 h. Zéolite : un big bag de 1 000 kg dure 6,7 h.
 
-**Volume de la boîte : à corriger.** 400 × 200 × 125 mm font 10,0 L à l'extérieur, mais environ 9,5 L à l'intérieur avec un carton de 1,5 mm. Il faut 10,0 L pour 5 kg à 0,50 kg/L. La boîte contiendrait donc au plus 4,8 kg. Solutions : hauteur d'au moins 131 mm, ou billes tassées à 0,52 kg/L.
+**Volume de la boîte : suffisant, mais sans marge.** 400 × 200 × 131 mm font 10,5 L à l'extérieur et 10,01 L à l'intérieur avec un carton de 1,5 mm, soit 5,01 kg à 0,50 kg/L. Avec un carton de 3 mm, il faudrait 137 mm de haut. Fixer la hauteur finale après avoir choisi le carton et mesuré la densité des billes.
 
 ## Séchage
 
@@ -53,12 +53,38 @@ Réserves, au débit nominal :
 | Air chaud (m³/h) | 38 991 | 46 790 | 129 635 | 155 562 |
 | Surface de bande nécessaire (m²) | 32 | 38 | 106 | 127 |
 
-Sécheur modélisé : 39,6 m², dimensionné pour la variante a. Hypothèse : 1,25 kWh par kg d'eau et air à 90 °C.
+Sécheur modélisé : 45,0 m², pour 38 m² nécessaires en variante a. Hypothèse : 1,25 kWh par kg d'eau et air à 90 °C.
 
-- Variante a : la chaleur permet 7,5 t/h de produit, la bande 6,2 t/h. Limite réelle : **6,2 t/h**.
-- Variante b : la chaleur permet 2,3 t/h de produit, la bande 1,9 t/h. Limite réelle : **1,9 t/h**.
+- Variante a : la chaleur permet 7,5 t/h de produit, la bande 7,1 t/h. Limite réelle : **7,1 t/h**.
+- Variante b : la chaleur permet 2,3 t/h de produit, la bande 2,1 t/h. Limite réelle : **2,1 t/h**.
 
 > **La variante b n'atteint pas 5 t/h avec cette installation.** Il faudrait environ 2,7 MW de chaleur et 106 m² de bande.
+
+## Ce qui limite la ligne (variante a)
+
+Débit maximal de produit fini permis par chaque étape.
+
+| Étape | Maximum (t/h) | Base du calcul |
+|---|---:|---|
+| Broyeurs, un en panne | 5,6 | 3 × 2 t/h, sans broyeur de secours |
+| Mélangeur | **6,0** | débit demandé au fabricant |
+| Refroidisseur | **6,0** | débit demandé au fabricant |
+| Enrobeuse et doseurs | **6,0** | débit demandé au fabricant |
+| Presses, puissance | 6,9 | 2 × 132 kW, non prouvé sans essai |
+| Sécheur, surface de bande | 7,1 | 45,0 m² |
+| Regroupeuse | 7,2 | 480 colis/h |
+| Palettiseur | 7,2 | 480 colis/h, soit 9,2 palettes/h |
+| Broyeurs | 7,5 | 4 × 2 t/h, tous en marche |
+| Broyeurs, un en panne, avec le secours | 7,5 | si le 5e broyeur est installé |
+| Formeuse de boîtes | 7,5 | 25 boîtes/min de 5,0 kg |
+| Doseuse | 7,5 | 25 boîtes/min de 5,0 kg |
+| Sécheur, chaleur de la cogénération | 7,5 | 1,2 MW, valeur à confirmer |
+| Tamis | 7,8 | 8,0 t/h entrants |
+| Presses, puissance, avec la 3e | 10,3 | si la 3e presse est installée, non prouvé sans essai |
+| Banderoleuse | 15,6 | 20 palettes/h |
+
+**Maximum de la ligne : 6,0 t/h**, limité par : mélangeur, refroidisseur, enrobeuse et doseurs. Limite suivante : presses, puissance, 6,9 t/h.
+Les vis, élévateurs et bandes ne sont pas dans ce tableau : leur débit doit être vérifié par le fabricant.
 
 ## Dimensionnement
 
@@ -66,7 +92,7 @@ Sécheur modélisé : 39,6 m², dimensionné pour la variante a. Hypothèse : 1,
 - Presses : 2 unités, 9 559 billes par seconde au total, rouleaux à 21 tr/min (0,71 m/s).
 - Densité visée d'une bille : 0,81, contre 0,17 pour la farine en vrac.
 - Sphéroniseurs (variante b) : 5 disques de 1200 mm.
-- Séjour dans le sécheur : environ 26 min, à confirmer par essai.
+- Séjour dans le sécheur : environ 29 min, à confirmer par essai.
 - Stockage amont : 129 t, soit 780 m³ pour 24 h. Livraisons : environ 9 camions de 90 m³ par jour.
 - Silo tampon : 50 m³, soit 1,5 h d'autonomie.
 - Aspiration : 32 000 m³/h, 320 m² de filtre, ventilateur de 45 kW.

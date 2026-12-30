@@ -7,7 +7,7 @@ from machines.m09_remplissage import Z, convoyeur_rouleaux
 def construire(cfg, d):
     c, n = cfg["emballage"]["colis"], cfg["emballage"]["boites_par_colis"]
     m = Machine("regroupeuse", "Regroupeuse", 10, role=f"Réunit {n} boîtes côte à côte en un colis", masse_kg=1400, kw=5.5, origine="Chine ou Europe",
-                prix_keur=(35, 90), specs={"Cadence": f"{d['a']['colis_h']:.0f} colis/h maximum",
+                prix_keur=(35, 90), specs={"Cadence": f"{cfg['cadences']['regroupeuse_colis_h']} colis/h maximum, {d['a']['colis_h']:.0f} nécessaires",
                                           "Colis": f"{c['longueur']} × {c['largeur']} × {c['hauteur']} mm, {c['masse_kg']:g} kg", "Maintien": "banderole papier ou film"})
     larg = c["largeur"] + 60
     convoyeur_rouleaux(m, 0, 2500, larg, Z)

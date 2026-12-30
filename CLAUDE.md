@@ -13,7 +13,9 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - Hall de 40 × 20 × 8 m, deux rangées, tout paramétrique. Silos et filtre à l'extérieur, évents vers une zone interdite.
 - Stockage amont de 24 h, avec une option de liaison directe à la ligne de pellets.
 - Cogénération : 1,2 MW et 90 °C par défaut. L'utilisateur doit donner les vrais chiffres.
-- Boîte de 400 × 200 × 125 mm (5 kg), 3 boîtes par colis, 52 colis par palette Europe, 780 kg.
+- Boîte de 400 × 200 × 131 mm (5 kg), 3 boîtes par colis de 600 × 400 × 131 mm, 52 colis par palette Europe, 780 kg.
+- Cadences à garantir : doseuse à 25 boîtes/min (2 têtes ou 2 machines), regroupeuse et palettiseur à 480 colis/h (9,2 palettes/h), tamis à 8 t/h, sécheur de 45 m².
+- Emplacements réservés, sans machine : 3e presse et broyeur de secours.
 - Allées d'au moins 1 m, vérifiées par les tests.
 - Style « bureau d'études » : gris industriels, acier galvanisé, bleu acier en seul accent, jaune réservé à la sécurité. Pas de couleurs vives, ni de pastilles, ni d'emoji. Couleurs par étape en option seulement.
 - Parcours de la matière en tirets bleus, de l'arrivée de la farine au camion, visible par défaut.
@@ -21,12 +23,13 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 ## Travail fait
 - V1 : ligne complète, exports, visualiseur, bilans, tests.
 - V2 : nouveau rendu, plan coté, nomenclature numérotée, magasin de boîtes à plat et formeuse, big bags de guar et de zéolite, détection d'étincelles, laboratoire.
+- V3 : cadences d'emballage, boîte de 131 mm, sécheur, tamis, emplacements réservés, tableau « Ce qui limite la ligne » dans `calculs.md` (`bilan.limites`).
 - Ensuite : parcours de la matière (`Ligne.parcours` dans `assembly.py`, fonction `parcours` dans `viewer/gabarit.html`).
 
 ## Où modifier
 - Réglages : `config.yaml`. Implantation et flux : `assembly.py`. Machines : `machines/`. Couleurs et matériaux : `common/forme.py`.
 - Visualiseur : modifier `viewer/gabarit.html`, jamais `viewer/index.html`, qui est généré.
-- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (39 tests).
+- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (42 tests).
 - Contrôler le rendu par des captures, sur grand écran et sur téléphone.
 
 ## Dépôt GitHub
@@ -39,9 +42,10 @@ Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 
 ## Points ouverts
 1. Rien n'a été testé sur Mac : commencer par `bash verif_mac.sh`.
-2. Boîte trop petite : 4,8 kg au maximum au lieu de 5 kg.
-3. Tenue des billes sans liant à 18-20 % d'humidité : essai nécessaire chez un fabricant.
-4. Variante b limitée à environ 1,9 t/h avec le sécheur modélisé.
-5. Étincelles à l'entrée du filtre : 6,4 m disponibles pour 6,0 m nécessaires, avec une réaction supposée de 0,3 s.
-6. Prix (2,0 à 4,7 M€ de machines), masses et puissances (863 kW installés) : ordres de grandeur, sans devis.
-7. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.
+2. Boîte sans marge : 5,0 kg tout juste avec un carton de 1,5 mm. Avec 3 mm, il faut environ 137 mm de haut.
+3. Goulot restant à 6,0 t/h : mélangeur, refroidisseur et enrobeuse, demandés à ce débit. Leur demander 7 t/h rendrait les presses limitantes (6,9 t/h, non prouvé).
+4. Tenue des billes sans liant à 18-20 % d'humidité : essai nécessaire chez un fabricant.
+5. Variante b limitée à environ 2,1 t/h avec le sécheur modélisé.
+6. Étincelles à l'entrée du filtre : 6,4 m disponibles pour 6,0 m nécessaires, avec une réaction supposée de 0,3 s.
+7. Prix (2,0 à 4,8 M€ de machines), masses et puissances (863 kW installés) : ordres de grandeur, sans devis.
+8. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.

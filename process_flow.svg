@@ -56,5 +56,5 @@
 <text x="614.0" y="708" font-size="13.5" fill="#33536f" text-anchor="start">boîtes vides</text>
 <path d="M724 612.0V792.0H757" fill="none" stroke="#33536f" stroke-width="1.6" stroke-dasharray='7 4' marker-end="url(#g)"/>
 <rect x="40" y="876" width="1420" height="62" fill="#f1f2f3" stroke="#c9ccce"/><text font-size="15" fill="#17181a"><tspan x="58" y="901" font-weight="600">13. Aspiration centrale</tspan> sur toutes les machines poussiéreuses : 32 000 m³/h vers un filtre à manches extérieur de 320 m², avec évents d'explosion.<tspan x="58" y="925" font-weight="600">13. Détection d'étincelles</tspan> et extinction automatique à l'eau sur les convoyeurs et à l'entrée du filtre.</text>
-<text x="40" y="962" font-size="15" fill="#17181a"><tspan font-weight="600">Variante b :</tspan> elle demande une réhumidification à 35 % et beaucoup plus de chaleur. Avec ce sécheur, elle plafonne à environ 1,9 t/h.</text>
+<text x="40" y="962" font-size="15" fill="#17181a"><tspan font-weight="600">Variante b :</tspan> elle demande une réhumidification à 35 % et beaucoup plus de chaleur. Avec ce sécheur, elle plafonne à environ 2,1 t/h.</text>
 <text x="40" y="986" font-size="14" fill="#5d6064">Étude de concept, non certifiée pour la fabrication.</text></svg>

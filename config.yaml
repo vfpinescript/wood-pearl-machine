@@ -62,7 +62,8 @@ broyeur:
 
 secheur:
   nombre_etages: 3              # nombre impair : entrée à gauche, sortie à droite
-  largeur_bande: 2400
+  largeur_bande: 2500
+  surface_mini_m2: 45           # surface de bande demandée, même si le calcul donne moins
   evaporation_kg_h_m2: 20       # par m² de bande, à 90 °C
   consommation_kwh_kg_eau: 1.25 # chaleur par kg d'eau évaporée
   temperature_ambiante: 15
@@ -76,10 +77,26 @@ aspiration:
   charge_filtre_m3_h_m2: 100
 
 emballage:
-  boite: {longueur: 400, largeur: 200, hauteur: 125, masse_kg: 5.0, epaisseur_carton: 1.5}
+  boite: {longueur: 400, largeur: 200, hauteur: 131, masse_kg: 5.0, epaisseur_carton: 1.5}
   boites_par_colis: 3
-  colis: {longueur: 600, largeur: 400, hauteur: 125, masse_kg: 15.0}
+  colis: {longueur: 600, largeur: 400, hauteur: 131, masse_kg: 15.0}
   palette: {longueur: 1200, largeur: 800, hauteur: 144, colis_par_couche: 4, couches: 13, masse_kg: 780}
+
+cadences:                       # à garantir par les fabricants
+  formeuse_boites_min: 25
+  doseuse_boites_min: 25        # total des têtes, ou de deux doseuses
+  doseuse_tetes: 2
+  regroupeuse_colis_h: 480
+  palettiseur_colis_h: 480      # soit 9,2 palettes/h
+  banderoleuse_palettes_h: 20
+
+tamis:
+  capacite_t_h: 8.0             # billes entrantes ; règle la largeur des grilles
+  charge_t_h_m2: 2.1            # par m² de grille (hypothèse)
+
+reserves:                       # emplacements vides, marqués au sol
+  presse_3: {x: 17900, y: 12430}      # variante a seulement ; même origine que les machines
+  broyeur_5: {x: 1500, y: 18380}
 
 magasin_cartons:                # boîtes livrées à plat, sur palettes Europe
   palettes_par_niveau: 5
@@ -119,7 +136,7 @@ implantation:
   formation: 13800
   spheroniseurs: 17980           # variante b seulement
   secheur: 23400
-  refroidisseur: 32700
+  refroidisseur: 33000
   tamis: 1500
   enrobeuse: 5900
   formeuse: 11900

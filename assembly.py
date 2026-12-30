@@ -8,7 +8,7 @@ from common.config import avec, charger
 from machines import (m01_reception_silo as m01, m02_broyeur as m02, m03_melangeur as m03, m04a_presse_rouleaux as m04a,
                       m04b_extrusion_spheronisation as m04b, m05_secheur as m05, m06_refroidisseur as m06, m07_tamis as m07, m08_enrobeuse as m08, m08b_big_bags as m08b,
                       m09_remplissage as m09, m09a_formeuse_cartons as m09a, m10_regroupeuse as m10, m11_palettiseur as m11, m12_convoyeurs as t, m13_aspiration as m13,
-                      m13b_etincelles as m13b, m14_hall as m14, m15_laboratoire as m15)
+                      m13b_etincelles as m13b, m14_hall as m14, m15_laboratoire as m15, m16_reserves as m16)
 
 
 class Pose:
@@ -87,6 +87,11 @@ class Ligne:
         self.ajoute(m15.construire(cfg, d), I["laboratoire"], 0, "Laboratoire")
         self.ajoute(m14.utilites(cfg, d), I["utilites"], 0, "Électricité et air")
         gre = self.ajoute(m13b.groupe(cfg, d), I["groupe_extinction"], h["largeur"], "Extinction")
+        R = cfg["reserves"]
+        self.ajoute(m16.reserve("reserve_broyeur", "Emplacement réservé, broyeur de secours", 2, bro, "Place pour un broyeur de plus, utilisable si un autre est à l'arrêt",
+                                {"À ajouter": "une vis d'alimentation depuis la vis de répartition, et une vis de sortie"}), R["broyeur_5"]["x"], R["broyeur_5"]["y"], "Réservé : broyeur de secours")
+        self.ajoute(m16.reserve("reserve_presse", "Emplacement réservé, 3e presse à rouleaux", 4, pre, "Place pour une presse de plus, à décider après l'essai de pressage",
+                                {"À ajouter": "une prolongation de la vis d'amenée et une bande de sortie", "Condition": "variante a seulement"}), R["presse_3"]["x"], R["presse_3"]["y"], "Réservé : 3e presse", **A)
         fil = self.ajoute(m13.filtre(cfg, d), I["filtre"], h["largeur"] + 3600, "Filtre à manches")
 
         # ---------- farine : réception → silo tampon ----------

@@ -67,6 +67,27 @@ def test_ajouts_v2(ligne):
     assert max(lab[0], rem[0]) < min(lab[1], rem[1]) and rem[2] - lab[3] < 3000, "le laboratoire doit être près du remplissage"
 
 
+def test_emplacements_reserves(cfg, ligne):
+    """La vraie presse et le vrai broyeur tiennent dans les emplacements réservés, sans collision et avec 1 m d'allée."""
+    import copy
+    from assembly import Pose
+    l = copy.copy(ligne)
+    l.poses, essais = [], set()
+    for p in ligne.poses:
+        if p.m.ident.startswith("reserve_"):
+            m = copy.copy(p.m.modele)
+            m.ident, m.emprise_calculee = "essai_" + p.m.ident, None
+            essais.add(m.ident)
+            p = Pose(m, p.x, p.y, variante=p.variante, amont=p.amont)
+        l.poses.append(p)
+    assert essais == {"essai_reserve_presse", "essai_reserve_broyeur"}
+    for v in "ab":
+        trop = [x for x in controle.allees(l, v, "silos") if x[0] < cfg["hall"]["allee_mini"] - 0.5]
+        assert not trop, trop
+        choc = [x for x in controle.collisions(l, v, "silos") if essais & set(x[1:3])]
+        assert not choc, choc
+
+
 def test_etincelles(cfg, ligne):
     m = next(q.m for q in ligne.poses if q.m.ident == "detection_etincelles")
     n = len(ligne.points_etincelles) + 1

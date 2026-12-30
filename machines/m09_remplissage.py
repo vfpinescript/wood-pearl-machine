@@ -1,4 +1,5 @@
 """9. Remplissage : doseuse pondérale à deux têtes et fermeuse. Origine : bord gauche, axe y."""
+from common.bilan import boite
 from common.colisage import dessin_boite
 from common.forme import Machine
 
@@ -23,11 +24,13 @@ def convoyeur_rouleaux(m, x0, x1, larg, z, coul="etape2", pas=200):
 
 def construire(cfg, d):
     b = cfg["emballage"]["boite"]
-    bpm = d["a"]["boites_min"]
+    c, plein = cfg["cadences"], boite(cfg)["masse_max_kg"] >= b["masse_kg"]
+    nt = c["doseuse_tetes"]
     m = Machine("remplissage", "Remplissage des boîtes", 9, role="Remplit, pèse et ferme les boîtes", masse_kg=3200, kw=10.5, origine="Chine ou Europe",
-                prix_keur=(85, 190), specs={"Cadence": f"{bpm:.0f} boîtes/min maximum", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm, {b['masse_kg']:g} kg",
-                                            "Pesage": "2 têtes, 10 boîtes/min chacune", "Postes": "doseuse pondérale, fermeuse à colle",
-                                            "Attention": "volume intérieur un peu inférieur à 10 L, voir calculs.md"})
+                prix_keur=(85, 190), specs={"Cadence": f"{c['doseuse_boites_min']:g} boîtes/min maximum, {d['a']['boites_min']:.0f} nécessaires", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm, {b['masse_kg']:g} kg",
+                                            "Pesage": f"{nt} têtes, {c['doseuse_boites_min'] / nt:g} boîtes/min chacune, ou {nt} doseuses", "Postes": "doseuse pondérale, fermeuse à colle",
+                                            "Attention": "remplissage au ras de la boîte, voir calculs.md" if plein else "boîte trop petite, voir calculs.md",
+                                            "À vérifier": "les doseuses courantes plafonnent vers 12 pesées/min par tête"})
     larg = b["longueur"] + 60
     convoyeur_rouleaux(m, 0, LONG, larg, Z)
     # doseuse
@@ -59,7 +62,7 @@ def construire(cfg, d):
     m.boite("Réservoir de colle", 2950, 3400, -150, 150, 1850, 2100, "gris")
     m.moteur((4000, 420, 500), "x", 1.1)
     for x in (180, 450, 2150, 2500, 3150, 3700, 4250):
-        dessin_boite(m, cfg, x, 0, Z, ouverte=3700 < x < 2900)
+        dessin_boite(m, cfg, x, 0, Z, ouverte=2000 < x < 2900)
     m.armoire(2150, -900)
     m.aru(250, -850)
     m.aru(4200, 700, face="y")

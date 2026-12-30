@@ -38,9 +38,10 @@ def nomenclature(ligne):
             if p.m.ident in ("hall", "exterieur"):
                 continue
             e, fi = p.m.emprise(), p.m.fiche
+            dims = getattr(p.m, "dims", None) or [e[1] - e[0], e[3] - e[2], e[5] - e[4]]
             conf = {"a": "variante a", "b": "variante b"}.get(p.variante) or {"silos": "stockage amont", "liaison_directe": "liaison directe"}.get(p.amont) or "toutes"
             v = lambda x, k=1: fr(x, k).replace(" ", "")
-            w.writerow([ligne.reperes[p.m.ident], p.m.etape, p.m.nom, conf, n, v((e[1] - e[0]) / 1000, 2), v((e[3] - e[2]) / 1000, 2), v((e[5] - e[4]) / 1000, 2), round(fi["masse_kg"]), v(fi["kw"]),
+            w.writerow([ligne.reperes[p.m.ident], p.m.etape, p.m.nom, conf, n, *(v(t / 1000, 2) for t in dims), round(fi["masse_kg"]), v(fi["kw"]),
                         fi["origine"], *fi["prix_keur"], *(n * x for x in fi["prix_keur"])])
 
 
@@ -57,7 +58,7 @@ def donnees_page(ligne, tailles):
     for ident, m in modeles(ligne).items():
         e = m.emprise(("corps", "mur"))
         with open(os.path.join(EXP, "glb", ident + ".glb"), "rb") as f:
-            D["machines"][ident] = page.fiche(m, ligne.reperes.get(ident, ""), [round(e[1] - e[0]), round(e[3] - e[2]), round(e[5] - e[4])], f.read())
+            D["machines"][ident] = page.fiche(m, ligne.reperes.get(ident, ""), [round(t) for t in getattr(m, "dims", None) or (e[1] - e[0], e[3] - e[2], e[5] - e[4])], f.read())
     for p in ligne.poses:
         i = dict(m=p.m.ident, x=p.x, y=p.y, z=0)
         for k in ("etiquette", "variante", "amont"):
