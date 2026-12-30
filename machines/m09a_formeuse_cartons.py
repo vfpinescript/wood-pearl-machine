@@ -1,0 +1,94 @@
+"""9a. Magasin de boîtes livrées à plat et formeuse de boîtes, avant le remplissage."""
+from common.colisage import dessin_boite, dessin_palette_vide
+from common.forme import Machine
+from machines.m09_remplissage import Z, convoyeur_rouleaux
+
+
+def boite_a_plat(cfg):
+    """Dimensions d'une boîte américaine (FEFCO 0201) collée et pliée à plat, en mm."""
+    b = cfg["emballage"]["boite"]
+    return b["longueur"] + b["largeur"], b["hauteur"] + b["largeur"], 2 * b["epaisseur_carton"]
+
+
+def magasin(cfg, d):
+    """Palettier de palettes de boîtes à plat, contre le mur avant. Origine : bord gauche, mur."""
+    c, p, s = cfg["magasin_cartons"], cfg["emballage"]["palette"], d["cartons"]
+    n, niv = c["palettes_par_niveau"], c["niveaux"]
+    L, l, e = boite_a_plat(cfg)
+    m = Machine("magasin_cartons", "Magasin de boîtes à plat", 9, role="Réserve de boîtes livrées à plat, sur palettes", masse_kg=620, origine="Europe", prix_keur=(3, 8),
+                specs={"Emplacements": f"{s['palettes']} palettes Europe, {niv} niveaux", "Boîte à plat": f"{L} × {l} × {e:g} mm, type FEFCO 0201",
+                       "Contenu": f"{s['par_palette']} boîtes par palette", "Autonomie": f"{s['autonomie_h']:.0f} h à {cfg['capacite']['nominale_t_h']:g} t/h",
+                       "Manutention": "gerbeur ou transpalette"})
+    pas, prof, h = p["largeur"] + 110, 1100, c["hauteur_pile"] + p["hauteur"] + 250
+    Lt = n * pas + 80
+    k = max(1, round(n / 3))
+    y0 = 200
+    for i in range(k + 1):
+        x = (Lt - 80) * i / k
+        for y in (y0, y0 + prof - 80):
+            m.boite("Montant de palettier", x, x + 80, y, y + 80, 0, h * (niv - 1) + 1000, "galva2")
+        for z in range(250, int(h * (niv - 1) + 900), 700):
+            m.boite("Entretoise", x + 25, x + 55, y0 + 80, y0 + prof - 80, z, z + 40, "galva2")
+    for j in range(niv):
+        z = j * h
+        if j:
+            for y in (y0 + 10, y0 + prof - 60):
+                m.boite("Lisse de palettier", 80, Lt - 80, y, y + 50, z - 110, z, "acier")
+        for i in range(n):
+            x, y = 40 + (i + .5) * pas, y0 + p["longueur"] / 2 - 50
+            dessin_palette_vide(m, cfg, x, y, z, tourne=True)
+            pleine = not (j == niv - 1 and i == n - 1)
+            hp = c["hauteur_pile"] if pleine else c["hauteur_pile"] * .45
+            for a in (-1, 1):
+                for b in (-1, 1):
+                    zz = z + p["hauteur"]
+                    for q in range(5):      # paquets cerclés
+                        m.boite("Paquet de boîtes à plat", x + a * (l / 2 + 4) - l / 2, x + a * (l / 2 + 4) + l / 2, y + b * (L / 2 - 2) - L / 2 + 4, y + b * (L / 2 - 2) + L / 2 - 4,
+                                zz + hp * q / 5 + 2, zz + hp * (q + 1) / 5 - 2, "carton" if (q + i) % 2 else "carton2")
+    return m
+
+
+def formeuse(cfg, d):
+    """Formeuse automatique : prend une boîte à plat, l'ouvre, plie et colle le fond. Origine : bord gauche, axe y."""
+    b = cfg["emballage"]["boite"]
+    L, l, e = boite_a_plat(cfg)
+    m = Machine("formeuse", "Formeuse de boîtes", 9, role="Ouvre les boîtes livrées à plat, plie et colle le fond", masse_kg=950, kw=3.5, origine="Chine ou Europe", prix_keur=(25, 70),
+                specs={"Cadence": f"{d['a']['boites_min']:.0f} boîtes/min nécessaires, machine de 25 boîtes/min", "Boîte": f"{b['longueur']} × {b['largeur']} × {b['hauteur']} mm",
+                       "Magasin de bord": "environ 150 boîtes à plat, soit 9 min", "Fermeture du fond": "colle thermofusible"})
+    X = 1700
+    m.boite("Bâti", 0, X, -480, 480, 120, 700, "etape")
+    for x in (60, X - 140):
+        for y in (-440, 360):
+            m.boite("Pied réglable", x, x + 80, y, y + 80, 0, 120, "sombre")
+    for x in (620, 1140):
+        m.boite("Porte de bâti", x - 480, x + 20, -486, -480, 180, 640, "etape2")
+    for x in (0, X - 70):
+        for y in (-480, 410):
+            m.boite("Montant", x, x + 70, y, y + 70, 700, 2000, "etape")
+    m.boite("Capot supérieur", -20, X + 20, -500, 500, 2000, 2180, "capot")
+    for y in (-476, 466):
+        m.boite("Porte transparente", 70, X - 70, y, y + 10, 720, 1990, "poly")
+    m.boite("Traverse de porte", 70, X - 70, -480, -440, 1330, 1370, "etape2")
+    m.boite("Table de formage", 60, X, -330, 330, 740, Z - 5, "inox")
+    m.boite("Guide de sortie", 900, X, -b["longueur"] / 2 - 30, -b["longueur"] / 2 - 10, Z, Z + 90, "acier")
+    m.boite("Guide de sortie", 900, X, b["longueur"] / 2 + 10, b["longueur"] / 2 + 30, Z, Z + 90, "acier")
+    m.boite("Poutre des ventouses", 200, 1200, -60, 60, 1720, 1800, "acier")
+    m.boite("Bras de ventouses", 420, 500, -40, 40, 1150, 1720, "acier")
+    for y in (-110, 110):
+        m.cyl("Ventouse", (460, y, 1120), "z", 32, 50, "noir")
+    m.boite("Porte-ventouses", 430, 490, -140, 140, 1165, 1195, "sombre")
+    dessin_boite(m, cfg, 460, 0, Z, ouverte=False)
+    dessin_boite(m, cfg, 1000, 0, Z)
+    dessin_boite(m, cfg, 1420, 0, Z)
+    m.boite("Fondoir de colle", 1250, 1560, 180, 420, 1000, 1350, "gris")
+    # magasin incliné de boîtes à plat, chargé côté mur
+    m.boite("Table du magasin", 120, 820, -1250, -480, 620, 660, "acier")
+    for x in (140, 740):
+        m.boite("Pied du magasin", x, x + 60, -1230, -1170, 0, 620, "chassis")
+        m.boite("Guide du magasin", x - 10, x + 10, -1250, -480, 660, 1000, "acier")
+    for i in range(12):
+        m.boite("Boîte à plat", 460 - L / 2 + 10, 460 + L / 2 - 10, -1230 + i * 60, -1230 + i * 60 + 52, 662, 662 + l, "carton" if i % 2 else "carton2")
+    m.armoire(950, -760, larg=450, h=1700)
+    m.aru(X - 90, 640, face="y")
+    m.ports.update(entree=(460, -900, 660), sortie=(X, 0, Z))
+    return m

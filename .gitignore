@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+venv/
+.venv/
+.DS_Store
+# Plus de 100 Mo : refusé par GitHub, versionné en .zip
+exports/step/ligne_complete.step

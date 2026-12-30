@@ -1,0 +1,136 @@
+# Wood Pearl : tous les paramètres de la ligne. Longueurs en mm sauf mention contraire.
+# Après une modification : python build.py
+
+projet:
+  nom: Wood Pearl
+  client: Delhez Bois
+  statut: Étude de concept – non certifiée
+
+capacite:
+  nominale_t_h: 5.0
+  mecanique_t_h: 6.0            # sert à dimensionner les machines
+  production_annuelle_t: 25000
+
+produit:
+  diametre_bille_mm: 7.5        # 7 à 8 mm
+  densite_vrac_kg_l: 0.50
+  compacite_vrac: 0.62          # part du volume occupée par les billes en vrac
+  humidite_sortie_secheur: 0.08
+  guar: 0.02                    # part du produit fini
+  zeolite: 0.03
+  brumisation_eau: 0.01         # brouillard d'eau pour faire adhérer la poudre (hypothèse)
+
+farine:
+  humidite: 0.19                # livrée à 18-20 %
+  densite_kg_m3: 165            # 150-180
+
+procede:
+  pertes: 0.005                 # matière perdue (poussières, démarrages)
+  fines_tamis: 0.08             # part renvoyée au mélangeur par le tamis
+  bavures_presse: 0.10          # variante a : part renvoyée au mélangeur sous les presses
+
+formation:
+  variante: a                   # a = presses à rouleaux ; b = extrusion + sphéronisation
+  a_presse:
+    nombre: 2
+    largeur_rouleau: 600
+    diametre_rouleau: 650
+    pas_alveoles: 8.5
+    remplissage: 0.85           # part des alvéoles donnant une bille correcte
+    energie_kwh_t: 30
+  b_extrusion:
+    humidite_pate: 0.35         # réhumidification nécessaire (35-40 % en général)
+    nombre_extrudeuses: 2
+    energie_kwh_t: 15
+    diametre_disque: 1200
+    charge_kg: 150              # par cycle et par sphéroniseur
+    cycle_min: 5
+
+stockage_amont:
+  mode: silos                   # silos = réception + stockage 24 h ; liaison_directe = depuis une ligne de pellets existante
+  autonomie_h: 24
+  nombre_silos: 2               # le modèle 3D est prévu pour 2 silos
+  diametre: 7500
+
+silo_tampon:
+  volume_m3: 50
+  diametre: 3400
+
+broyeur:
+  capacite_t_h: 2.0
+  energie_kwh_t: 18
+
+secheur:
+  nombre_etages: 3              # nombre impair : entrée à gauche, sortie à droite
+  largeur_bande: 2400
+  evaporation_kg_h_m2: 20       # par m² de bande, à 90 °C
+  consommation_kwh_kg_eau: 1.25 # chaleur par kg d'eau évaporée
+  temperature_ambiante: 15
+
+cogeneration:                   # À REMPLACER par les vrais chiffres
+  puissance_mw: 1.2
+  temperature_air: 90
+
+aspiration:
+  vitesse_conduits_m_s: 20
+  charge_filtre_m3_h_m2: 100
+
+emballage:
+  boite: {longueur: 400, largeur: 200, hauteur: 125, masse_kg: 5.0, epaisseur_carton: 1.5}
+  boites_par_colis: 3
+  colis: {longueur: 600, largeur: 400, hauteur: 125, masse_kg: 15.0}
+  palette: {longueur: 1200, largeur: 800, hauteur: 144, colis_par_couche: 4, couches: 13, masse_kg: 780}
+
+magasin_cartons:                # boîtes livrées à plat, sur palettes Europe
+  palettes_par_niveau: 5
+  niveaux: 2
+  hauteur_pile: 1500
+
+big_bags:                       # gomme guar et zéolite
+  guar_kg: 500
+  zeolite_kg: 1000
+  reserve: 4                    # sacs en réserve, en plus des 2 en cours (4 au maximum dans le modèle)
+
+etincelles:
+  temps_reaction_s: 0.3         # entre détection et eau dans le conduit (hypothèse, à confirmer par le fournisseur)
+  reserve_eau_l: 800
+
+laboratoire:
+  longueur: 3400
+  profondeur: 2050
+  prelevement_min: 60
+
+hall:
+  longueur: 40000
+  largeur: 20000
+  hauteur: 8000
+  allee_mini: 1000
+  y_rangee_1: 14500             # axe de la rangée du fond : broyage → refroidissement
+  y_rangee_2: 4500              # axe de la rangée avant : tamisage → palettisation
+  niveaux_rayonnage: 3
+
+# Implantation : abscisse de début de chaque machine, x = 0 au mur gauche du hall.
+implantation:
+  fosse_reception: -25500
+  stockage_amont: -13500        # axe des silos
+  silo_tampon: -5200            # axe du silo
+  broyeurs: [1500, 4900]        # deux colonnes de broyeurs
+  melangeur: 8960
+  formation: 13800
+  spheroniseurs: 17980           # variante b seulement
+  secheur: 23400
+  refroidisseur: 32700
+  tamis: 1500
+  enrobeuse: 5900
+  formeuse: 11900
+  remplissage: 14700
+  regroupeuse: 20300
+  palettiseur: 23900
+  banderoleuse: 29000
+  rayonnage: 33700
+  filtre: 11000
+  big_bags: 1200                # contre le mur avant, comme les trois suivants
+  magasin_cartons: 7650
+  laboratoire: 13700
+  utilites: 18250
+  groupe_extinction: 17700      # contre le mur arrière
