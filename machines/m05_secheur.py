@@ -21,7 +21,7 @@ def construire(cfg, d):
                 specs={"Bandes": f"{n} étages de {L / 1000:g} × {lb / 1000:g} m, soit {d['secheur_surface']:.0f} m²", "Étage 1, croûtage": f"couche de {s['couche_croutage_mm']} mm, air à {s['temperature_croutage']} °C, vitesse d'air réduite",
                        "Étages suivants": f"couche de {s['couche_mm']} mm, air à {cfg['cogeneration']['temperature_air']} °C", "Eau évaporée": f"{nom['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['nominale_t_h']:g} t/h, {d['a']['eau_evaporee'] * 1000:.0f} kg/h à {cfg['capacite']['mecanique_t_h']:g} t/h",
                        "Humidité": f"de {e['humidite_billes_mouillees'] * 100:g} % à {cfg['produit']['humidite_sortie_secheur'] * 100:g} %", "Chaleur": f"{ch['kw'] / 1000:.2f} MW à {cfg['capacite']['nominale_t_h']:g} t/h, avec récupération",
-                       "Air à travers les bandes": f"{ch['air_m3_h']:.0f} m³/h, dont {s['part_recirculee'] * 100:.0f} % recirculés" if s["recuperation"] else f"{ch['air_m3_h']:.0f} m³/h", "Séjour": f"environ {d['sejour_secheur_min']:.0f} min"})
+                       "Air à travers les bandes": f"{ch['air_m3_h']:.0f} m³/h, dont {s['part_recirculee'] * 100:.0f} % recirculés" if s["recuperation"] else f"{ch['air_m3_h']:.0f} m³/h", "Extraction": f"2 ventilateurs Ø {2 * d['gaines']['extraction'] / 1000:.2f} m", "Séjour": f"environ {d['sejour_secheur_min']:.0f} min"})
     X = L + 1700
     e_ = lb / 2 + 200
     H = hauteur(cfg)
@@ -108,30 +108,29 @@ def construire(cfg, d):
     # soufflage : collecteur et quatre ventilateurs à l'arrière
     xc = X / 2
     with m.enveloppe():
-        m.boite("Collecteur d'air chaud", 900, X - 900, e_ + 480, e_ + 1100, Z0 + 250, H - 700, "calorifuge")
+        m.boite("Collecteur d'air chaud", 900, X, e_ + 480, e_ + 1100, Z0 + 250, H - 700, "calorifuge")
     for i in range(4):
         x = 1500 + i * (X - 3000) / 3
         m.boite("Manche de soufflage", x - 350, x + 350, e_, e_ + 480, Z0 + 500, H - 900, "calorifuge")
         m.boite("Registre de réglage", x - 370, x + 370, e_ + 210, e_ + 300, Z0 + 480, H - 880, "gris")
-    m.cyl("Raccord d'air chaud", (xc, e_ + 1100, H - 1500), "y", 620, 200, "calorifuge")
-    m.bride((xc, e_ + 1300, H - 1500), "y", 620, 40, 16, "sombre")
     m.capteur("temperature", (xc + 760, e_ + 1100, H - 1500), "y")
     m.capteur("pression", (xc - 760, e_ + 1100, H - 1500), "y")
     # extraction de l'air humide en toiture
     m.extractions = []
+    rv = d["gaines"]["extraction"]
     for x in (X * .42, X * .80):
-        m.boite("Caisson d'extraction", x - 650, x + 650, -700, 700, H + 120, H + 620, "acier")
+        m.boite("Caisson d'extraction", x - rv - 100, x + rv + 100, -rv - 100, rv + 100, H + 120, H + 620, "acier")
         with m.enveloppe():
-            m.cyl("Virole de ventilateur", (x, 0, H + 620), "z", 560, 420, "acier")
+            m.cyl("Virole de ventilateur", (x, 0, H + 620), "z", rv, 420, "acier")
         with m.mobile(f"helice{x:.0f}", (x, 0, H + 820), "z", 60):
             m.cyl("Moyeu d'hélice", (x, 0, H + 740), "z", 130, 180, "sombre")
             for a in range(7):
                 t = 2 * math.pi * a / 7
-                m.barre("Pale d'hélice", (x + 120 * math.cos(t), 120 * math.sin(t), H + 830), (x + 530 * math.cos(t), 530 * math.sin(t), H + 830), 16, 170, "sombre")
-        m.boite("Support de moteur", x + 540, x + 700, -160, 160, H + 620, H + 760, "chassis")
-        m.moteur((x + 560, 0, H + 920), "x", kwv, "Moteur d'extraction")
+                m.barre("Pale d'hélice", (x + 120 * math.cos(t), 120 * math.sin(t), H + 830), (x + (rv - 25) * math.cos(t), (rv - 25) * math.sin(t), H + 830), 16, 170, "sombre")
+        m.boite("Support de moteur", x + rv - 20, x + rv + 160, -160, 160, H + 620, H + 760, "chassis")
+        m.moteur((x + rv + 5, 0, H + 920), "x", kwv, "Moteur d'extraction")
         m.extractions.append((x, 0, H + 1040))
-        m.capteur("humidite", (x - 650, 300, H + 400), "-x")
+        m.capteur("humidite", (x - rv - 100, 300, H + 400), "-x")
     m.boite("Sortie des billes", X - 420, X + 150, -350, 350, 400, Z0 + 30, "acier")
     m.vanne_rotative((X - 60, -260, 560), "y", 130, 520, 0.75)
     # accès : passerelles sur deux niveaux, toit et échelle
@@ -176,8 +175,8 @@ def construire(cfg, d):
         for y in (-e_ + 75, e_ - 75):
             m.gousset((x + 75, y, Z0 - 150), (1, 0, 0), (0, 0, -1), 240, 12)
             m.gousset((x - 75, y, Z0 - 150), (-1, 0, 0), (0, 0, -1), 240, 12)
-    m.panneautage("y", e_ + 1100, 900, X - 900, Z0 + 250, H - 700, 6, 2, 50, 4, "galva2", 300)
-    m.chemin_cables([(500, e_ + 1180, H - 420), (X - 500, e_ + 1180, H - 420)], 200)
+    m.panneautage("y", e_ + 1100, 900, X - 2700, Z0 + 250, H - 700, 6, 2, 50, 4, "galva2", 300)
+    m.chemin_cables([(500, e_ + 1180, H - 420), (X - 3200, e_ + 1180, H - 420)], 200)
     for i in range(n):
         z = Z0 + 560 + (n - 1 - i) * PAS
         for x_ in ((X - 450) if i % 2 == 0 else 450,):
@@ -186,6 +185,6 @@ def construire(cfg, d):
                 m.cyl("Voyant", (x_ - 340, e_ + 90, z - 90), "y", 11, 10, "vert")
                 m.boite("Vis de réglage de bande", x_ + 200, x_ + 420, e_ + 6, e_ + 40, z - 135, z - 95, "acier")
     m.atex(22, 100, X - 100, -e_, e_, Z0 + 60, H)
-    m.ports.update(entree=(550, 0, H + 620), sortie=(X + 20, 0, 400), air_chaud=(xc, e_ + 1340, H - 1500))
+    m.ports.update(entree=(550, 0, H + 620), sortie=(X + 20, 0, 400), air_chaud=(xc, e_ + 1100, H - 1500))
     m.fiche["specs"]["Hauteur"] = f"{H / 1000:.1f} m sans les ventilateurs"
     return m

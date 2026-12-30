@@ -11,7 +11,7 @@ import time
 import numpy as np
 from assembly import Ligne, assemblage
 from calculs import fr, rediger, sommaire
-from common import bilan, export, fiche_achat, page, schema
+from common import bilan, export, fiche_achat, page, schema, verif
 from common.config import RACINE, charger
 from common.suivi import chapitres
 
@@ -79,6 +79,8 @@ def glb_ligne(ligne, grp):
     tout = {}
     for p in ligne.presents():
         for k, (P, N, T) in grp[p.m.ident].items():
+            if k[0] == "menu":                                     # visserie : seulement dans le fichier de chaque machine
+                continue
             e = tout.setdefault(k, [[], [], [], 0])
             e[0].append(P + np.array([p.x, p.y, 0.0])), e[1].append(N), e[2].append(T + e[3])
             e[3] += len(P)
@@ -117,9 +119,11 @@ def main(rapide=False):
         f.write(sommaire(cfg, ligne))
     with open(os.path.join(RACINE, "fiche_achat.md"), "w", encoding="utf-8") as f:
         f.write(fiche_achat.rediger(cfg, ligne))
+    with open(os.path.join(RACINE, "verifications.md"), "w", encoding="utf-8") as f:
+        f.write(verif.rediger(ligne))
     with open(os.path.join(RACINE, "process_flow.svg"), "w", encoding="utf-8") as f:
         f.write(schema.svg(cfg))
-    dire("bom.csv, calculs.md, SOMMAIRE.md, fiche_achat.md et process_flow.svg écrits")
+    dire("bom.csv, calculs.md, SOMMAIRE.md, fiche_achat.md, verifications.md et process_flow.svg écrits")
     if rapide:
         return
     for i, m in ms.items():

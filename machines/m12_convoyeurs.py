@@ -36,6 +36,7 @@ def suspente(m, x, y, z):
 def vis(ident, nom, p0, p1, r, kw, role, sol=None, supports=(), prix=(6, 15), moteur="debut"):
     """Vis sans fin sous carter fermé, de p0 vers p1."""
     m = Machine(ident, nom, 12)
+    m.spire = r
     with m.enveloppe():
         m.tube("Vis sous carter", p0, p1, r, "etape")
     L = math.dist(p0, p1)
@@ -103,61 +104,63 @@ def goulotte(m, p0, p1, r=130, coul="acier"):
     m.effet("chute", p=list(p0), p1=list(p1), l=r, m="farine", dans=1)
 
 
-def elevateur(ident, nom, x, y, z_in, z_out, role, kw=4, dehors=False, z_pied=0, sens=1):
-    """Élévateur à godets sous gaine. Entrée du côté -sens, sortie du côté +sens."""
+def elevateur(ident, nom, x, y, z_in, z_out, role, kw=4, dehors=False, z_pied=0, sens=1, ly=160, godet=(180, 280, 180), pas=220):
+    """Élévateur à godets sous gaine. Entrée du côté -sens, sortie du côté +sens. ly : demi-largeur de la gaine ; godet : saillie, largeur, hauteur."""
+    e = ly - 160                                                  # surlargeur par rapport à la gaine de base
     m = Machine(ident, nom, 12)
     zt = z_out + 350
-    m.boite("Pied d'élévateur", x - 320, x + 320, y - 200, y + 200, z_pied, max(z_in + 250, z_pied + 700))
+    m.boite("Pied d'élévateur", x - 320, x + 320, y - 200 - e, y + 200 + e, z_pied, max(z_in + 250, z_pied + 700))
     z0 = max(z_in + 250, z_pied + 700)
     m.pieces[-1].env = True
     for s in (-1, 1):
         with m.enveloppe():
-            m.boite("Gaine", x + s * 200 - 110, x + s * 200 + 110, y - 160, y + 160, z0, zt - 100)
-        m.trappe((x + s * 200, y - 160, (z0 + zt) / 2), "-y", 150, 300)
+            m.boite("Gaine", x + s * 200 - 110, x + s * 200 + 110, y - ly, y + ly, z0, zt - 100)
+        m.trappe((x + s * 200, y - ly, (z0 + zt) / 2), "-y", 150, 300)
     zg, zh = z_pied + 330, zt + 150
-    m.effet("godets", pts=[[x - 200, y, zg], [x - 200, y, zh], [x + 200, y, zh], [x + 200, y, zg]], v=.9, c=[150, 240, 150], pas=420)
+    m.effet("godets", pts=[[x - 200, y, zg], [x - 200, y, zh], [x + 200, y, zh], [x + 200, y, zg]], v=.95, c=list(godet), pas=pas)
     for zz in (zg, zh):
         with m.mobile(f"poulie{zz:.0f}", (x, y, zz), "y", 30):
-            m.cyl("Poulie d'élévateur", (x, y - 130, zz), "y", 175, 260, "acier")
+            m.cyl("Poulie d'élévateur", (x, y - ly + 30, zz), "y", 175, 2 * ly - 60, "acier")
             for i in range(6):
                 a = math.pi * i / 3
-                m.boite("Bras de poulie", x + 90 * math.cos(a) - 25, x + 90 * math.cos(a) + 25, y - 134, y + 134, zz + 90 * math.sin(a) - 25, zz + 90 * math.sin(a) + 25, "sombre")
+                m.boite("Bras de poulie", x + 90 * math.cos(a) - 25, x + 90 * math.cos(a) + 25, y - ly + 26, y + ly - 26, zz + 90 * math.sin(a) - 25, zz + 90 * math.sin(a) + 25, "sombre")
     m.capteur("rotation", (x + 320, y + 90, z_pied + 350), "x")
     m.capteur("temperature", (x - 340, y + 120, zt + 150), "-x")
     n = max(1, int((zt - z0) / 1900))
     for i in range(1, n + 1):
         z = z0 + (zt - 100 - z0) * i / (n + 1)
-        m.boite("Bride de gaine", x - 340, x + 340, y - 190, y + 190, z, z + 50, "etape2")
-        for yy in (y - 176, y + 176):
+        m.boite("Bride de gaine", x - 340, x + 340, y - 190 - e, y + 190 + e, z, z + 50, "etape2")
+        for yy in (y - 176 - e, y + 176 + e):
             m.rang_vis((x - 320, yy, z + 50), (x + 320, yy, z + 50), "z", 105, 10)
-    m.boite("Tête d'élévateur", x - 340, x + 340, y - 210, y + 210, zt - 100, zt + 480)
+    m.boite("Tête d'élévateur", x - 340, x + 340, y - 210 - e, y + 210 + e, zt - 100, zt + 480)
     m.pieces[-1].env = True
-    m.cyl("Poulie de tête", (x, y - 240, zt + 150), "y", 60, 480, "sombre")
-    m.boite("Carter de transmission", x - 150, x + 150, y + 210, y + 300, zt, zt + 320, "capot")
-    m.moteur((x, y + 300, zt + 150), "y", kw)
+    m.cyl("Poulie de tête", (x, y - 240 - e, zt + 150), "y", 60, 480 + 2 * e, "sombre")
+    m.boite("Carter de transmission", x - 150, x + 150, y + 210 + e, y + 300 + e, zt, zt + 320, "capot")
+    m.moteur((x, y + 300 + e, zt + 150), "y", kw)
     for s in (-1, 1):                                             # tendeurs de sangle et paliers du pied
         with m.menu():
             for dx in (-60, 60):
-                m.cyl("Vis de tension", (x + dx, y + s * 235, z_pied + 230), "z", 11, 420, "acier")
-            m.boite("Palier tendeur", x - 95, x + 95, y + s * 235 - 28, y + s * 235 + 28, zg - 55, zg + 55, "sombre")
-            m.cyl("Couvercle de palier", (x, y + s * 263, zg), "y" if s > 0 else "-y", 40, 14, "acier")
+                m.cyl("Vis de tension", (x + dx, y + s * (235 + e), z_pied + 230), "z", 11, 420, "acier")
+            m.boite("Palier tendeur", x - 95, x + 95, y + s * (235 + e) - 28, y + s * (235 + e) + 28, zg - 55, zg + 55, "sombre")
+            m.cyl("Couvercle de palier", (x, y + s * (263 + e), zg), "y" if s > 0 else "-y", 40, 14, "acier")
             for dx in (-320, 320):                                # cornières d'angle de la gaine
-                m.boite("Cornière de gaine", x + dx - 12, x + dx + 12, y + s * 168 - 12, y + s * 168 + 12, z0, zt - 100, "etape2")
-        m.rang_vis((x - 300, y + s * 212, zt - 60), (x + 300, y + s * 212, zt - 60), "y" if s > 0 else "-y", 120, 10)
-        m.rang_vis((x - 280, y + s * 202, z0 - 40), (x + 280, y + s * 202, z0 - 40), "y" if s > 0 else "-y", 110, 10)
+                m.boite("Cornière de gaine", x + dx - 12, x + dx + 12, y + s * (168 + e) - 12, y + s * (168 + e) + 12, z0, zt - 100, "etape2")
+        m.rang_vis((x - 300, y + s * (212 + e), zt - 60), (x + 300, y + s * (212 + e), zt - 60), "y" if s > 0 else "-y", 120, 10)
+        m.rang_vis((x - 280, y + s * (202 + e), z0 - 40), (x + 280, y + s * (202 + e), z0 - 40), "y" if s > 0 else "-y", 110, 10)
     if z_pied < 30:
         for a in (-1, 1):
             for b in (-1, 1):
                 m.platine(x + a * 330, y + b * 215, z_pied, 130, 14, 14, 2)
     if dehors:
         m.event(x, y, zt + 480, "z", 560, 340)
-        m.event(x - sens * 0, y - 160, (z0 + zt) / 2, "-y", 560, 500)
+        m.event(x - sens * 0, y - ly, (z0 + zt) / 2, "-y", 560, 500)
     else:
         m.event_sans_flamme(x, y, zt + 480, 150)
     m.boite("Bec de sortie", x + sens * 340, x + sens * 480, y - 150, y + 150, z_out - 150, z_out + 200, "acier")
-    m.boite("Trappe de visite", x - 200, x + 200, y - 212, y - 200, z_pied + 120, z_pied + 450, "inox")
+    m.boite("Trappe de visite", x - 200, x + 200, y - 212 - e, y - 200 - e, z_pied + 120, z_pied + 450, "inox")
     m.atex(20, x - 300, x + 300, y - 150, y + 150, z_pied + 60, zt + 400)
     H = zt + 480 - z_pied
+    m.elev = dict(godet=godet, pas=pas, v=.95)
     m.ports.update(entree=(x - sens * 320, y, z_in), sortie=(x + sens * 480, y, z_out))
     return _fiche(m, role, H, kw, (10, 30), Type="à godets, vitesse lente", Sécurité="évent" + ("" if dehors else " sans flamme") + ", capteurs de déport et de température")
 
@@ -177,7 +180,8 @@ def elevateur_z(ident, nom, p_in, x_v, z_haut, p_out, role, kw=2.2, charge=0):
         m.boite("Gaine verticale", x_v - 260, x_v + 260, y - l, y + l, z - 40, z_haut)
         m.boite("Section haute", x_v - s * 260, p_out[0] + s * 220, y - l, y + l, z_haut, z_haut + 420)
     m.effet("godets", pts=[[x0 + 150, y, z - 110], [x_v - 150, y, z - 110], [x_v - 150, y, z_haut + 320], [p_out[0] + s * 60, y, z_haut + 320], [p_out[0] + s * 60, y, z_haut + 130], [x_v + 150, y, z_haut + 130], [x_v + 150, y, z - 250], [x0 + 150, y, z - 250]],
-            v=.45, c=[190, 330, 120], pas=330, plein=[0, 3], m="billes")
+            v=.5, c=[210, 380, 150], pas=250, plein=[0, 3], m="billes")
+    m.elev = dict(godet=(210, 380, 150), pas=250, v=.5)
     m.trappe((x_v, y - l, z + 900), "-y", 300, 420)
     m.trappe((x_v, y - l, z_haut + 210), "-y", 300, 260)
     m.capteur("rotation", (x_v + 260, y - 100, z_haut + 210), "x") if s < 0 else m.capteur("rotation", (x_v - 260, y - 100, z_haut + 210), "-x")
@@ -209,6 +213,7 @@ def elevateur_z(ident, nom, p_in, x_v, z_haut, p_out, role, kw=2.2, charge=0):
 def bande(ident, nom, p0, p1, larg, role, kw=1.5, sol=False, matiere=True, capot=True, n_sup=None, moteur_fin=True, prix=(4, 14), mat="billes"):
     """Convoyeur à bande droit selon x ou y, horizontal ou incliné, z = dessus de bande."""
     m = Machine(ident, nom, 12)
+    m.tapis = larg
     L = math.dist(p0, p1)
     u = tuple((b - a) / L for a, b in zip(p0, p1))
     axe = "x" if abs(u[0]) > abs(u[1]) else "y"

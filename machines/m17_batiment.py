@@ -77,7 +77,7 @@ def reseaux(cfg, d, l):
     # chemins de câbles : trois lignes et descentes vers les machines
     zc = 5250
     y1, ya, yb = h["y_procede"], h["y_ligne_1"], h["y_ligne_2"]
-    lignes = [((1000, W - 450, zc), (L - 6500, W - 450, zc)), ((1000, 2350, 4850), (L - 19500, 2350, 4850)), ((11500, (ya + yb) / 2, 5650), (L - 19500, (ya + yb) / 2, 5650))]
+    lignes = [((1000, W - 450, zc), (L - 20200, W - 450, zc)), ((1000, 2350, 4850), (L - 19500, 2350, 4850)), ((11500, (ya + yb) / 2, 5650), (L - 19500, (ya + yb) / 2, 5650))]
     for a, b in lignes:
         m.chemin_cables([a, b], 400, "haut")
         n = int((b[0] - a[0]) / 3500)

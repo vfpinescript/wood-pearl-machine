@@ -164,6 +164,12 @@ def dimensionner(cfg):
     d["secheur_long_bande"] = long_etage * 1000
     d["secheur_surface"] = long_etage * larg * s["nombre_etages"]
     d["secheur_air"], d["secheur_air_neuf"] = sa["air_m3_h"], sa["air_neuf_m3_h"]
+    v, t = s["vitesse_gaines_m_s"], lambda T: (273 + T) / (273 + cfg["cogeneration"]["temperature_air"])
+    rayon = lambda q: math.ceil(math.sqrt(q / 3600 / v / math.pi) * 1000 / 25 - 1e-9) * 25            # mm, au pas de 25
+    humide = sa["air_m3_h"] * t(s["temperature_sortie"])
+    rec = s["part_recirculee"] if s["recuperation"] else 0.0
+    d["gaines"] = dict(haut=1500, larg=math.ceil(sa["air_m3_h"] / 3600 / v / 1.5 * 20 - 1e-9) * 50, extraction=rayon(humide / 2), echangeur=rayon(humide * (1 - rec)), recircule=rayon(humide * max(rec, .1)),
+                       cheminee=rayon(humide * (1 - rec) * t(30) / t(s["temperature_sortie"])), humide_m3_h=humide)
     d["kw_ventil_secheur"] = moteur(sa["air_m3_h"] / 3600 * 1500 / 0.68 / 1000 / 4)               # quatre ventilateurs
     etage = long_etage * larg
     charge = etage * (s["couche_croutage_mm"] + (s["nombre_etages"] - 1) * s["couche_mm"]) / 1000 * d["dens_mouillee_kg_m3"] * 0.8

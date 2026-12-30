@@ -54,9 +54,10 @@ def construire(cfg, d):
     m.boite("Soufflet d'entrée", 500, 860, -280, 280, Z + 890, Z + 960, "noir")
     m.boite("Bec des billes", xb - 10, xb + 450, -250, 250, Z + 230, Z + 340, "acier")
     # fines : trémie sous la caisse, vanne rotative, éjecteur
-    m.tremie("Trémie des fines", (500, L - 400, -b + 140, b - 140), Z - 170, (1050, 1350, -150, 150), 1150, "etape2")
+    xf = max(1400, L - 1500)                                  # fente longue : les parois restent à plus de 55°
+    m.tremie("Trémie des fines", (500, L - 400, -b + 140, b - 140), Z - 170, (1000, xf, -150, 150), 1150, "etape2")
     m.boite("Manchette des fines", 700, L - 600, -400, 400, Z - 170, Z + 320, "etape2")
-    m.vanne_rotative((1000, 0, 1000), "x", 150, 400, 0.75)
+    m.vanne_rotative((1000, 0, 1000), "x", 150, xf - 1000, 0.75)
     m.boite("Éjecteur pneumatique", 1080, 1320, -160, 160, 650, 860, "acier")
     m.boite("Surpresseur de retour des fines", 150, 750, -500, 100, 0, 700, "gris")
     m.trappe((450, -500, 360), "-y", 380, 380, "Capot de surpresseur", "gris")

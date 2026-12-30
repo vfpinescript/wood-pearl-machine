@@ -232,7 +232,7 @@ const VS1='#include <begin_vertex>\nlireMat();vB=-1.;vG.xyz=position;if(ai.y>.5)
 const lier=s=>{Object.assign(s.uniforms,U,{fBg:fondu.bg,fA:fondu.a,fB:fondu.b})};
 /* Surfaces : motifs calculés selon la matière, sans image. t = type, q = position sur la face (m), fw = taille d'un pixel (m). */
 const FS_COUL=`
-diffuseColor*=vC;int ty=int(vM.z+.5);float rgh=0.,emi=0.;vec3 na=abs(normalize(cross(dFdx(vG.xyz),dFdy(vG.xyz))));vec2 q=na.y>na.x&&na.y>na.z?vG.xz:na.x>na.z?vG.zy:vG.xy;float fw=max(length(dFdx(q)),length(dFdy(q)));
+diffuseColor*=vC;int ty=int(vM.z+.5);float rgh=0.,emi=0.;vec3 na=cross(dFdx(vG.xyz),dFdy(vG.xyz));float ln=length(na);na=ln>1e-24?abs(na/ln):vec3(0.,1.,0.);vec2 q=na.y>na.x&&na.y>na.z?vG.xz:na.x>na.z?vG.zy:vG.xy;float fw=max(length(dFdx(q)),length(dFdy(q)));
 #define VU(t) clamp(1.5-fw/(t)*1.5,0.,1.)
 if(vG.w>0.){vec2 g2=q/vG.w;float w=fw/vG.w,d=1.;vec2 c=floor(g2),f=g2-c;float g=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(i,j),h=c+o;float r=length(o+.5+.32*(vec2(hs(h),hs(h+7.3))-.5)*2.-f)/(.52+.12*hs(h+3.1));if(r<d){d=r;g=hs(h+5.7);}}float k=sqrt(max(0.,1.-d*d));diffuseColor.rgb*=mix(1.,(.42+.70*k)*(.86+.28*g),clamp(1.4-w*1.6,0.,1.));}
 else if(vB>-.5||vB<-1.5){float b=fract(vB/.5);diffuseColor.rgb*=1.-.3*smoothstep(.86,.9,b)*smoothstep(1.,.96,b);}
@@ -246,7 +246,7 @@ else if(ty==5){diffuseColor.rgb*=.93+.07*ns(vW.xz*.55)+.05*ns(vW.xz*2.7)+.03*ns(
 else if(ty==6){if(na.y>.6){vec2 T=vec2(.034,.1),a=(.5-abs(fract(vG.xz/T)-.5))*T;float v=VU(.013),pl=max(1.-smoothstep(.0018-fw*.6,.0018+fw*.6,a.x),1.-smoothstep(.003-fw*.6,.003+fw*.6,a.y));diffuseColor.a=mix(1.,pl,v);diffuseColor.rgb*=mix(.62,1.,v);if(diffuseColor.a<.05)discard;}}
 else if(ty==7){float v=VU(.012);vec2 g2=q/vec2(.05,.025);g2.x+=.5*mod(floor(g2.y),2.);vec2 a=abs(fract(g2)-.5);float t=max(a.x-.24,0.)*2.+a.y;diffuseColor.a=mix(1.,smoothstep(.17-fw*40.,.17+fw*40.,t),v);if(diffuseColor.a<.05)discard;diffuseColor.rgb*=mix(.8,1.,v);}
 else if(ty==8){vec2 a=abs(fract(q/.05)-.5)*.05;float f2=max(max(a.x,a.y)-.0228,0.),v=VU(.02);diffuseColor.a=mix(.26,step(.0002,f2),v);if(diffuseColor.a<.02)discard;}
-else if(ty==9){vec3 nf=cross(dFdx(vG.xyz),dFdy(vG.xyz));if(na.y<.5){vec2 h=na.x>na.z?vE.xy:vE.zw,z=na.x>na.z?vE.zw:vE.xy;float Uh=(h.x+h.y)*.0005,Uz=(z.x+z.y)*.0005;if(Uz>.11&&Uz<.15&&Uh>.17){float n=max(1.,floor(Uh/.39+.35)),t=Uh/n,a=h.x*.0005/t;a=(na.x>na.z?nf.x>0.:nf.z<0.)?a:float(n)-a;float jo=abs(fract(a+.5)-.5)*t;vec2 c=vec2(fract(a),z.x*.0005/Uz);if(t<.3)c.x=.02+c.x*.70;float e=1.-textureGrad(tCar,vec2(c.x,.04+c.y*.92),vec2(dFdx(a),dFdx(c.y)),vec2(dFdy(a),dFdy(c.y))).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.135,.235),e*.80);if(n>1.)diffuseColor.rgb*=1.-.45*(1.-smoothstep(.0008,.0022+fw,jo))*clamp(.004/fw,0.,1.);}}
+else if(ty==9){vec3 nf=cross(dFdx(vG.xyz),dFdy(vG.xyz));if(na.y<.5){vec2 h=na.x>na.z?vE.xy:vE.zw,z=na.x>na.z?vE.zw:vE.xy;float Uh=(h.x+h.y)*.0005,Uz=(z.x+z.y)*.0005;if(Uz>.11&&Uz<.15&&Uh>.17){float n=max(1.,floor(Uh/.39+.35)),t=Uh/n,a=h.x*.0005/t;a=(na.x>na.z?nf.x>0.:nf.z>0.)?a:float(n)-a;float jo=abs(fract(a+.5)-.5)*t;vec2 c=vec2(fract(a),z.x*.0005/Uz);if(t<.3)c.x=.02+c.x*.70;float e=1.-textureGrad(tCar,vec2(c.x,.04+c.y*.92),vec2(dFdx(a),dFdx(c.y)),vec2(dFdy(a),dFdy(c.y))).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.135,.235),e*.80);if(n>1.)diffuseColor.rgb*=1.-.45*(1.-smoothstep(.0008,.0022+fw,jo))*clamp(.004/fw,0.,1.);}}
  else{vec2 h=vE.x+vE.y<vE.z+vE.w?vE.xy:vE.zw;float b=abs(h.x-h.y)*.0005;if((h.x+h.y)<500.&&vE.x+vE.y+vE.z+vE.w<1400.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.40,.27),.55*(1.-smoothstep(.024,.0245+fw,b)));}diffuseColor.rgb*=1.+.10*VU(.004)*(ns(q*vec2(40.,420.))-.5)+.07*(ns(q*5.)-.5);}
 else if(ty==10){float g2=ns(vec2(q.x*2.4,q.y*46.))*.6+ns(vec2(q.x*9.,q.y*190.))*.4;diffuseColor.rgb*=.86+.28*g2;}
 else if(ty==11){diffuseColor.rgb*=1.+.5*VU(.003)*(step(.5,fract(q.x*260.))*step(.5,fract(q.y*260.))-.25);rgh=.1*(ns(q*6.)-.5);}
@@ -254,11 +254,11 @@ else if(ty==14)emi=.85;else if(ty==15)emi=.55;
 else if(ty==16){diffuseColor.rgb*=1.+.22*VU(.004)*(step(.5,fract(q.x*210.+.5*step(.5,fract(q.y*105.))))-.5)+.10*(ns(q*8.)-.5);}
 `,FS_NORM=`#include <normal_fragment_maps>
 {vec2 dH=vec2(0.);vec4 e=vE*.0005;for(int i=0;i<4;i++){float u=e[i],U=u+e[i^1];if(u<.2){vec2 g=vec2(dFdx(u),dFdy(u));float w=length(g)+1e-7,R=min(max(.0035,1.25*w),.30*U),k=clamp(1.-u/R,0.,1.);dH+=k*(.95*smoothstep(3.,11.,U/w))*g*step(1e-6,w-1e-6);}}
-vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dH.x*r1+dH.y*r2);normal=normalize(abs(dt)*normal-gr);}`;
+vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dH.x*r1+dH.y*r2),nb=abs(dt)*normal-gr;float lb=length(nb);if(lb>1e-24&&lb<1e20)normal=nb/lb;}`;
 function std(o){const m=new THREE.MeshStandardMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,...o});
  m.onBeforeCompile=s=>{lier(s);s.vertexShader=VS0+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nif(ai.y>.5)objectNormal=vec3(dot(aR(0).xyz,objectNormal),dot(aR(1).xyz,objectNormal),dot(aR(2).xyz,objectNormal));').replace('#include <begin_vertex>',VS1);
   s.fragmentShader='varying vec4 vC;varying vec3 vM;varying vec3 vW;varying float vB;varying vec4 vG;varying vec4 vE;uniform sampler2D tCar;uniform vec3 fBg;uniform vec2 fA,fB;'+bruit+'\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vM.y+rgh,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM.x;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vC.rgb*emi;')
-   .replace('#include <normal_fragment_maps>',FS_NORM).replace('#include <color_fragment>','#include <color_fragment>'+FS_COUL)};return m}
+   .replace('#include <normal_fragment_maps>',FS_NORM).replace('#include <opaque_fragment>','if(!(dot(outgoingLight,vec3(1.))<60.))outgoingLight=min(diffuseColor.rgb,vec3(1.));\n#include <opaque_fragment>').replace('#include <color_fragment>','#include <color_fragment>'+FS_COUL)};return m}
 const basic=new THREE.MeshBasicMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 basic.onBeforeCompile=s=>{lier(s);s.vertexShader=VS0+s.vertexShader.replace('#include <begin_vertex>',VS1);s.fragmentShader='varying vec4 vC;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(vec3(dot(vC.rgb,vec3(.33))),vec3(1.),.72);')};
 /* Les arêtes pâlissent avec la distance, pour rester fines de loin. */
@@ -463,7 +463,7 @@ function ecarter(d,b){const p=vol?vol.p:persp.position,E=new Set,r=new THREE.Ray
   for(const h of r.intersectObjects(t,false)){const o=h.object;if(!E.has(o.userData.d)&&h.point.z>b.max.z-.05||h.point.y>b.max.y-.05)E.add(o.userData.d)}}
  if(E.size){etat.ecartes=E;appliquer()}}
 let vol=null;
-function proche(){const k=persp.position.distanceTo(ctl.target),n=Math.max(.01,Math.min(k,persp.position.y+2)*.08);if(Math.abs(n-persp.near)>n*.15||persp.far<k+190){persp.near=n;persp.far=k+(k<3&&!suivi.on?30:260);persp.updateProjectionMatrix()}}
+function proche(){const k=persp.position.distanceTo(ctl.target),n=Math.max(.01,Math.min(k,persp.position.y+2)*.08);if(Math.abs(n-persp.near)>n*.15||persp.far<k+190){persp.near=n;persp.far=k+(k<3&&etat.isole?30:260);persp.updateProjectionMatrix()}}
 /* Sur grand écran, la fiche couvre la droite : on décale l'image. Sur téléphone, elle réduit la zone de dessin. */
 function decaler(){const w=cadre.clientWidth,h=cadre.clientHeight,f=$('fiche'),o=!f.hidden;let kx=0,ky=0;if(o&&!etroit())kx=Math.min(.45,f.offsetWidth/w);
  if(suivi.on){etroit()?persp.setViewOffset(w,h,0,-h*.03,w,h):persp.setViewOffset(w,h,-w*.10,h*.05,w,h)}else if(kx||ky)persp.setViewOffset(w,h,w*kx/2,h*ky/2,w,h);else persp.clearViewOffset();persp.updateProjectionMatrix();sale=true;return[kx,ky]}
@@ -541,7 +541,7 @@ const gBoite=blocs([[[-bl/2,0,-bL/2,bl/2,bh,bL/2],'carton']]),gColis=blocs([-1,0
 const lp=[];for(const z of[-.38,-.07,.24])lp.push([[-PA[0]/2,0,z,PA[0]/2,.022,z+.14],'bois'],[[-PA[0]/2,.122,z,PA[0]/2,.144,z+.14],'bois']);for(const x of[-.6,-.07,.455])for(const z of[-.38,-.07,.28])lp.push([[x,.022,z,x+.145,.122,z+.1],'bois']);
 for(let k=0;k<NC;k++)for(const x of[-.3,.3])for(const z of[-.2,.2])lp.push([[x-.297,.144+k*bh,z-.197,x+.297,.144+(k+1)*bh-.002,z+.197],(k+(x>0)+(z>0))%2?'carton':'carton2']);
 const gPal=blocs(lp),sBoite=serie(gBoite,400),sColis=serie(gColis,700),sPal=serie(gPal,D.emb.camion+2),gGod=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mats.plein,1);
-const sGodet=serie(blocs([[[-.5,-.5,-.5,.5,.35,.5],'inox'],[[-.42,.35,-.42,.42,.5,.42],'billes']]),900);
+const sGodet=serie(blocs([[[-.5,-.5,-.5,.5,.35,.5],'inox'],[[-.42,.35,-.42,.42,.5,.42],'billes']]),2200);
 const m4=new THREE.Matrix4;
 const mettre=(s,x,y,z,a=0,ex=1,ey=1,ez=1)=>{if(s.count>=s.instanceMatrix.count)return;const c=Math.cos(a),n=Math.sin(a);m4.set(c*ex,0,n*ez,x,0,ey,0,y,-n*ex,0,c*ez,z,0,0,0,1);s.setMatrixAt(s.count++,m4)};
 for(const M of Object.values(D.machines))for(const e of M.eff||[]){for(const k of['p','p1'])if(e[k])e[k+'v']=vx(e[k]);for(const k of['d','n','v'])if(Array.isArray(e[k]))e[k+'v']=V3(e[k][0],e[k][2],-e[k][1]).normalize();if(e.pts)e.c_=chemin([...e.pts,e.pts[0]])}

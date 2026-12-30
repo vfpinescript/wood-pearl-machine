@@ -59,7 +59,7 @@ def construire(cfg, d):
     m.cyl("Tambour d'ébavurage", (420, 0, 700), "x", 290, 1750, "inox")
     for x in (420, 1000, 1580, 2130):
         m.cyl("Bandage", (x, 0, 700), "x", 310, 40, "sombre")
-    m.tremie("Trémie des bavures", (460, 2100, -330, 330), 390, (600, 1000, -120, 120), 0, "acier")
+    m.tremie("Couloir vibrant des bavures", (460, 2100, -330, 330), 390, (600, 1000, -120, 120), 0, "acier")
     m.boite("Carter de tambour", 380, 2200, -345, -335, 380, 1010, "poly")
     m.boite("Carter de tambour", 380, 2200, 335, 345, 380, 1010, "poly")
     m.barre("Goulotte des billes", (2170, 0, 560), (3040, 0, 520), 420, 150, "etape")

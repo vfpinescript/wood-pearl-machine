@@ -65,7 +65,7 @@ def construire(cfg, d):
         m.capteur("pesage", (x0 + 45, ym - c / 2, 2700), "-y")
         m.capteur("niveau", (xm + 300, ym - 330, 900), "-y")
         m.trappe((xm, ym + c / 2 + 2, 700), "y", 380, 300)
-        m.tremie("Trémie de vidange", (xm - 420, xm + 420, ym - 420, ym + 420), 1000, (xm - 120, xm + 120, ym - 120, ym + 120), 520, "inox")
+        m.tremie("Trémie de vidange", (xm - 320, xm + 320, ym - 320, ym + 320), 1000, (xm - 120, xm + 120, ym - 120, ym + 120), 520, "inox")
         m.boite("Boîte d'aspiration", xm - 130, xm + 130, ym - 130, ym + 130, 330, 520, "etape2")
         m.boite("Pompe à vide", x0 + 120, x0 + 420, ym - 520, ym - 180, 0, 520, "gris")
         with m.menu():

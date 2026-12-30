@@ -11,7 +11,7 @@ from machines import m18_equipements as m18
 
 def quais(cfg):
     """Axes y des deux quais, dans l'axe des allées du rayonnage."""
-    return [3050, 8700]
+    return [3300, 9050]
 
 
 def portes_secours(cfg):
@@ -93,8 +93,8 @@ def hall(cfg, d, caniveaux):
             for zz in (H + 130, H + 670):
                 m.boite("Gousset de ferme", x - 6, x + 6, y - 170, y + 170, zz - 110, zz + 110, "chassis", "toit")
         if 0 < i < n:                           # jarrets et butons
-            for y0, y1 in ((60, 900), (W - 60, W - 900)):
-                m.barre("Jarret de portique", (x, y0, H - 700), (x, y1, H + 90), 90, 90, "chassis", "toit")
+            for y0, y1 in ((60, 620), (W - 60, W - 620)):
+                m.barre("Jarret de portique", (x, y0, H - 430), (x, y1, H + 90), 90, 90, "chassis", "toit")
     for j in range(k + 1):                      # pannes en Z et liernes
         y = W * j / k
         m.boite("Panne", 0, L, y - 6, y + 6, H + 740, H + 880, "galva2", "toit")
@@ -243,7 +243,7 @@ def stockage(cfg, d):
     lt = par_travee * pas + 100
     m = Machine("stockage_palettes", "Stockage des palettes", 14, role="Attente avant chargement", origine="Local", prix_keur=(8, 18), masse_kg=3200)
     prof = p["longueur"]
-    rangs = [300, 4600, 4600 + prof + 150]
+    rangs = [300, 5100, 5100 + prof + 150]            # allée de gerbage de 3,60 m
     nb = plein = 0
     for r, y0 in enumerate(rangs):
         for t in range(trav + 1):
@@ -282,15 +282,15 @@ def stockage(cfg, d):
                     m.boite("Texte de plaque", x - 130, x + 60, y0 + 82, y0 + 84, k * pas_z - 60, k * pas_z - 46, "noir")
                     m.boite("Texte de plaque", x - 130, x + 110, y0 + 82, y0 + 84, k * pas_z - 90, k * pas_z - 80, "noir")
         m.boite("Protection de rayonnage", x0 - 160, x0 - 60, y0 + 50, y0 + prof - 50, 0, 400, "sombre")
-    m.fiche["specs"] = {"Emplacements": f"{nb} palettes", "Autonomie": f"{nb / d['n']['palettes_h']:.0f} h de production", "Niveaux": f"{n_niv}", "Chargement": f"{palettes_par_camion(cfg)} palettes par camion, soit {palettes_par_camion(cfg) * (p['masse_kg'] + p['tare_kg']) / 1000:.1f} t", "Camions": f"environ {d['n']['camions_jour']:.0f} par jour en marche continue"}
+    m.fiche["specs"] = {"Emplacements": f"{nb} palettes", "Allée de gerbage": "3,60 m, pour un chariot à trois roues de 1,6 t", "Autonomie": f"{nb / d['n']['palettes_h']:.0f} h de production", "Niveaux": f"{n_niv}", "Chargement": f"{palettes_par_camion(cfg)} palettes par camion, soit {palettes_par_camion(cfg) * (p['masse_kg'] + p['tare_kg']) / 1000:.1f} t", "Camions": f"environ {d['n']['camions_jour']:.0f} par jour en marche continue"}
     m.emplacements = nb
     return m
 
 
 def chariot(cfg, d):
-    """Chariot électrique à contrepoids de 2,5 t. Face avant du tablier en x = 0, fourches vers -x."""
-    m = Machine("chariot", "Chariot élévateur", 14, role="Transfert des palettes", masse_kg=4300, origine="Europe", prix_keur=(25, 45),
-                specs={"Capacité": "2,5 t à 500 mm", "Type": "électrique à contrepoids", "Fourches": "1 150 mm"})
+    """Chariot électrique à trois roues de 1,6 t. Face avant du tablier en x = 0, fourches vers -x."""
+    m = Machine("chariot", "Chariot élévateur", 14, role="Transfert des palettes", masse_kg=3100, origine="Europe", prix_keur=(25, 45),
+                specs={"Capacité": "1,6 t à 500 mm", "Type": "électrique, trois roues, allée de gerbage d'environ 3,45 m", "Fourches": "1 150 mm"})
 
     def profil(nom, pts, demi, coul, conge=0, y=0):
         f = cq.Workplane("XZ").polyline(pts).close().extrude(demi, both=True)
@@ -304,7 +304,7 @@ def chariot(cfg, d):
     plan = cq.Workplane().box(900, 1150, 1200, centered=False).translate((1510, -575, 200)).edges("|Z and >X").fillet(170)
     m.ajoute("Contrepoids", cp.edges("|Y").fillet(45).intersect(plan).val(), "sombre")
     for s in (-1, 1):
-        for x, r, w, dy in ((480, 330, 225, 465), (2010, 265, 185, 455)):
+        for x, r, w, dy in ((480, 330, 225, 465), (2010, 265, 185, 115)):
             y = s * dy - w / 2
             m.cyl("Bandage", (x, y, r), "y", r, w, "noir")
             m.cyl("Jante", (x, y + (w - 8 if s > 0 else 0) - (0 if s > 0 else 6), r), "y", r * .56, 14, "etape2")

@@ -65,6 +65,8 @@ silo_tampon:
 
 broyeur:
   capacite_t_h: 2.0
+  vitesse_tr_min: 2000          # rotor entraîné par variateur
+  diametre_rotor: 1000          # en bout de marteaux, mm
   secours: 1                    # installés en plus du nombre nécessaire
 
 secheur:
@@ -78,6 +80,7 @@ secheur:
   absorption_kg_kg: 0.018       # eau prise par kg d'air
   recuperation: true
   part_recirculee: 0.40         # part de l'air du sécheur renvoyée à l'entrée
+  vitesse_gaines_m_s: 15        # au plus, dans les gaines d'air du sécheur
   efficacite_echangeur: 0.50    # échangeur entre l'air humide rejeté et l'air neuf
 
 cogeneration:                   # À REMPLACER par les vrais chiffres

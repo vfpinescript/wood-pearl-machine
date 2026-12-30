@@ -15,6 +15,8 @@ def centrale_air(cfg, d):
     s, a = cfg["secheur"], sechage(cfg, d["a"])
     kwv = d["kw_ventil_secheur"]
     L, P, H = 10500, 2900, 3300
+    g = d["gaines"]
+    XD, XH, XR, XC, YC = 8900, 3450, 5050, 1900, 2050          # départ, air humide, air recirculé, cheminée
     m = Machine("centrale_air", "Centrale d'air et récupération de chaleur", 5, role="Préchauffe l'air neuf avec l'air humide du sécheur, puis le chauffe avec la cogénération et la chaudière", masse_kg=14500, kw=4 * kwv, kw_absorbe=4 * kwv * .8,
                 origine="Europe", prix_keur=prix(220, 480, a["air_m3_h"] / 209000),
                 specs={"Air soufflé": f"{a['air_m3_h']:.0f} m³/h à {cfg['cogeneration']['temperature_air']} °C", "Air neuf": f"{a['air_neuf_m3_h']:.0f} m³/h", "Air recirculé": f"{s['part_recirculee'] * 100:.0f} %",
@@ -79,17 +81,18 @@ def centrale_air(cfg, d):
             m.moteur((8560, y, z), "x", kwv, "Moteur de soufflage")
     m.capteur("temperature", (9600, P + 50, 2400), "y")
     m.capteur("debit", (9900, P + 50, 1500), "y")
-    m.cyl("Départ d'air chaud", (9550, 1450, H + 60), "z", 620, 200, "calorifuge")
-    m.cyl("Arrivée d'air humide", (2900, 1000, H + 60), "z", 480, 200, "calorifuge")
-    m.cyl("Retour d'air recirculé", (4850, 1000, H + 60), "z", 400, 200, "calorifuge")
+    m.boite("Départ d'air chaud", XD - g["larg"] / 2, XD + g["larg"] / 2, 1450 - g["haut"] / 2, 1450 + g["haut"] / 2, H + 60, H + 260, "calorifuge")
+    m.cyl("Arrivée d'air humide", (XH, 900, H + 60), "z", g["echangeur"], 200, "calorifuge")
+    m.cyl("Retour d'air recirculé", (XR, 900, H + 60), "z", g["recircule"], 200, "calorifuge")
     # rejet de l'air humide refroidi
     zc = cfg["hall"]["hauteur"] + 2800
-    m.cyl("Cheminée d'air humide", (2300, 2300, H + 60), "z", 420, zc - H, "conduit")
-    m.cyl("Chapeau de cheminée", (2300, 2300, zc + 320), "z", 620, 220, "conduit", r2=60)
+    rc = g["cheminee"]
+    m.cyl("Cheminée d'air humide", (XC, YC, H + 60), "z", rc, zc - H, "conduit")
+    m.cyl("Chapeau de cheminée", (XC, YC, zc + 420), "z", rc * 1.35, 300, "conduit", r2=90)
     for a in range(4):
         t = math.pi / 4 + a * math.pi / 2
-        m.boite("Patte", 2300 + 400 * math.cos(t) - 12, 2300 + 400 * math.cos(t) + 12, 2300 + 400 * math.sin(t) - 12, 2300 + 400 * math.sin(t) + 12, zc, zc + 330, "acier")
-    m.boite("Silencieux de rejet", 1800, 2800, 1800, 2800, 5200, 6900, "acier")
+        m.boite("Patte", XC + (rc - 20) * math.cos(t) - 12, XC + (rc - 20) * math.cos(t) + 12, YC + (rc - 20) * math.sin(t) - 12, YC + (rc - 20) * math.sin(t) + 12, zc, zc + 430, "acier")
+    m.boite("Silencieux de rejet", XC - rc - 150, XC + rc + 150, YC - rc - 150, YC + rc + 150, 9400, 11200, "acier")
     m.armoire(L - 1000, P + 700, face="y", larg=700)
     for _, x0, x1 in sections:                                    # assemblage vissé des panneaux, pieds et étiquettes de flux
         for f_, y_ in (("-y", -50), ("y", P + 50)):
@@ -101,17 +104,17 @@ def centrale_air(cfg, d):
             for y in (80, P - 80):
                 m.platine(x, y - (170 if y < P / 2 else -170), 60, 160, 14, 16, 2)
     m.panneautage("x", L + 50, -50, P + 50, 260, H, 2, 1, 46, 4, "etape2", 300)
-    for x, y, r_ in ((9550, 1450, 620), (2900, 1000, 480), (4850, 1000, 400)):
+    for x, y, r_ in ((XH, 900, g["echangeur"]), (XR, 900, g["recircule"])):
         m.bride((x, y, H + 235), "z", r_, 24, 16, "galva2")
-    m.panneautage("-y", 1800, 1800, 2800, 5200, 6900, 1, 2, 60, 4, "galva2", 260)
-    m.panneautage("-x", 1800, 1800, 2800, 5200, 6900, 1, 2, 60, 4, "galva2", 260)
+    for f_, p_, a_ in (("-y", YC, XC), ("y", YC, XC), ("-x", XC, YC), ("x", XC, YC)):
+        m.panneautage(f_, p_ + (rc + 150) * (1 if len(f_) == 1 else -1), a_ - rc - 150, a_ + rc + 150, 9400, 11200, 2, 2, 60, 4, "galva2", 260)
     for z in range(3600, int(zc), 1500):                          # viroles et haubans de la cheminée d'air
-        if not 5100 < z < 7000:
-            m.bride((2300, 2300, z), "z", 420, 20, 12, "galva2")
+        if not 9200 < z < 11400:
+            m.bride((XC, YC, z), "z", rc, 20, 12, "galva2")
     m.chemin_cables([(200, P + 260, 2550), (L - 1100, P + 260, 2550)], 200)
     m.tuyau("Évacuation des condensats", [(2900, P + 320, 200), (2900, P + 420, 200), (4600, P + 420, 120)], 32, "eau")
     m.aru(400, P + 500, face="y")
-    m.ports.update(depart=(9550, 1450, H + 260), humide=(2900, 1000, H + 260), recircule=(4850, 1000, H + 260))
+    m.ports.update(depart=(XD, 1450, H + 260), humide=(XH, 900, H + 260), recircule=(XR, 900, H + 260))
     return m
 
 

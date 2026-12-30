@@ -64,9 +64,9 @@ def atelier(m, x0, W):
             m.cyl("Tête de clé", (x0 + 129 + k * 80, y1 - 32, 1850 - l), "y", 22 - k, 8, "inox")
         for k in range(4):
             b("Tournevis, lame", 960 + k * 60, 968 + k * 60, 24, 32, 1560, 1720, "acier")
-            m.cyl("Tournevis, manche", (x0 + 964 + k * 60, y1 - 34, 1720), "z", 15, 110, "arret" if k % 2 else "noir")
+            m.cyl("Tournevis, manche", (x0 + 964 + k * 60, y1 - 34, 1720), "z", 15, 110, "capot" if k % 2 else "noir")
         for k in range(3):
-            b("Bac à bec", 1300 + k * 280, 1560 + k * 280, 24, 230, 1090, 1230, "arret" if k == 1 else "capot")
+            b("Bac à bec", 1300 + k * 280, 1560 + k * 280, 24, 230, 1090, 1230, "gris" if k == 1 else "capot")
             b("Marteau, manche", 1360 + k * 120, 1382 + k * 120, 24, 44, 1480, 1800, "bois")
             b("Marteau, tête", 1320 + k * 120, 1422 + k * 120, 20, 50, 1790, 1836, "sombre")
         b("Étau, corps", 260, 420, 640, 860, 890, 1010, "sombre")
@@ -74,7 +74,7 @@ def atelier(m, x0, W):
         b("Étau, mors", 230, 450, 790, 820, 1010, 1070, "acier")
         m.cyl("Étau, vis", (x0 + 340, y1 - 860, 950), "-y", 16, 130, "acier")
         m.tube("Étau, levier", (x0 + 240, y1 - 985, 950), (x0 + 440, y1 - 985, 950), 7, "acier")
-        m.boite("Caisse à outils", x0 + 780, x0 + 1220, y1 - 560, y1 - 330, 890, 1080, "arret")
+        m.boite("Caisse à outils", x0 + 780, x0 + 1220, y1 - 560, y1 - 330, 890, 1080, "capot")
         b("Réglette d'établi", 200, 2000, 60, 130, 2020, 2060, "lampe")
     a = 2500                                                      # perceuse à colonne
     m.boite("Socle de perceuse", x0 + a, x0 + a + 420, y1 - 640, y1 - 60, 0, 90, "sombre")
@@ -98,7 +98,7 @@ def atelier(m, x0, W):
         with m.menu():
             if k in (1, 2):
                 for i in range(6):
-                    b("Bac à pièces", a + 60 + i * 185, a + 225 + i * 185, 120, 510, z + 24, z + 184, ("capot", "arret", "secu", "vert")[(i + k) % 4])
+                    b("Bac à pièces", a + 60 + i * 185, a + 225 + i * 185, 120, 510, z + 24, z + 184, ("capot", "gris")[(i + k) % 2])
             elif k == 0:
                 m.moteur((x0 + a + 120, y1 - 280, z + 24 + 92), "x", 1.5, "Moteur de rechange")
                 b("Caisse de rechange", a + 640, a + 1120, 90, 480, z + 24, z + 320, "bois")
@@ -135,8 +135,8 @@ def recharge(m, L, y):
     # transpalette manuel
     x, q = L - 2700, y - 250
     for s in (-1, 1):
-        m.boite("Fourche de transpalette", x - 1150, x, q + s * 190 - 75, q + s * 190 + 75, 70, 130, "arret")
-    m.boite("Bloc hydraulique", x, x + 260, q - 265, q + 265, 70, 480, "arret")
+        m.boite("Fourche de transpalette", x - 1150, x, q + s * 190 - 75, q + s * 190 + 75, 70, 130, "capot")
+    m.boite("Bloc hydraulique", x, x + 260, q - 265, q + 265, 70, 480, "capot")
     with m.menu():
         m.cyl("Pompe de transpalette", (x + 200, q, 200), "z", 55, 380, "sombre")
         for s in (-1, 1):
@@ -204,7 +204,7 @@ def securite(m, cfg, secours_g, secours_f, q):
         _panneau(m, 27230, W - 222, 1600, "-y", 240, 240, "vert", "croix")
         m.boite("Défibrillateur", 27620, 27960, W - 200, W - 4, 1400, 1800, "blanc")
         _panneau(m, 27790, W - 202, 1600, "-y", 200, 200, "vert", "croix")
-    for x, y, face in ((2, 9100, "x"), (31800, W - 2, "-y"), (L - 2, 10600, "-x")):
+    for x, y, face in ((2, 9100, "x"), (31800, W - 2, "-y"), (L - 2, 13900, "-x")):
         with m.sur(PAROI[face]):
             _panneau(m, x, y, 2100, face, 420, 420, "blanc", "epi")
     # protections de poteaux et bornes des quais
@@ -225,8 +225,8 @@ def plafond(m, cfg):
     L, W, H = h["longueur"], h["largeur"], h["hauteur"]
     zs = H - 260
     m.tube("Collecteur de sprinklers", (600, W - 900, zs), (L - 600, W - 900, zs), 57, "arret", "haut")
-    m.tube("Colonne de sprinklers", (700, W - 240, 0), (700, W - 240, zs), 57, "arret", "haut")
-    m.coude("Coude de sprinklers", (700, W - 240, zs - 140), (0, 0, 1), (0, -1, 0), 140, 57, "arret", "haut")
+    m.tube("Colonne de sprinklers", (700, W - 360, 0), (700, W - 360, zs), 57, "arret", "haut")
+    m.coude("Coude de sprinklers", (700, W - 360, zs - 140), (0, 0, 1), (0, -1, 0), 140, 57, "arret", "haut")
     n = 14
     for i in range(n):
         x = L * (i + .5) / n
@@ -239,12 +239,12 @@ def plafond(m, cfg):
         for y in (3500, 11000, 18500):
             m.tube("Suspente de sprinklers", (x, y, zs + 20), (x, y, H + 60), 6, "acier", "haut", n=6)
     # poste de contrôle au pied de la colonne
-    m.cyl("Clapet d'alarme de sprinklers", (700, W - 240, 900), "z", 105, 260, "arret")
+    m.cyl("Clapet d'alarme de sprinklers", (700, W - 360, 900), "z", 105, 260, "arret")
     with m.menu():
-        m.tour("Volant de vanne d'arrêt", (700, W - 400, 1500), "-y", [(0, 130), (0, 152), (20, 152), (20, 130), (0, 130)], "arret")
-        m.cyl("Tige de vanne d'arrêt", (700, W - 240, 1500), "-y", 14, 170, "acier")
-        m.cyl("Manomètre", (700, W - 345, 1250), "-y", 48, 22, "blanc")
-        m.cyl("Gong hydraulique", (560, W - 240, 2200), "-y", 110, 45, "arret")
+        m.tour("Volant de vanne d'arrêt", (700, W - 520, 1500), "-y", [(0, 130), (0, 152), (20, 152), (20, 130), (0, 130)], "arret")
+        m.cyl("Tige de vanne d'arrêt", (700, W - 360, 1500), "-y", 14, 170, "acier")
+        m.cyl("Manomètre", (700, W - 465, 1250), "-y", 48, 22, "blanc")
+        m.cyl("Gong hydraulique", (560, W - 360, 2200), "-y", 110, 45, "arret")
     # aérothermes sur les murs longs
     for x, y, s in ((9000, W - 40, -1), (34600, W - 40, -1), (52500, W - 40, -1), (13000, 40, 1), (37000, 40, 1)):
         z = 6700 if s < 0 else 5900

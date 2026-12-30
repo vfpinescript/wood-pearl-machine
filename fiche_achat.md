@@ -28,23 +28,23 @@ Dimensions du modèle 3D en mètres, longueur × largeur × hauteur, accès et a
 |---|---|---:|---|---|---|---:|---|
 | 02.01 | Broyeur-calibreur | 5 | 2 t/h chacun | 4 en service, 1 de secours ; 150 µm en moyenne, tout sous 500 µm | 2,26 × 1,35 × 2,35 | 133 kW | oui |
 | 03.01 | Mélangeur-humidificateur | 1 | 11,0 t/h | continu, double arbre ; 1 151 L/h d'eau et de liant ; humidité mesurée en ligne | 4,75 × 3,03 × 3,20 | 34 kW | oui |
-| 03.02 | Préparation du liant et de l'eau | 1 | 2 607 L/h | solution d'amidon à 5 %, à 60 °C | 5,66 × 2,10 × 2,55 | 16 kW | non |
-| 04.01 | Assiette granulatrice | 3 | 5,5 t/h chacune, tout-venant | Ø 4,5 m, rebord 700 mm, 45 à 55°, vitesse variable, alimentation pesée, racleurs, rampes d'eau et de liant | 4,59 × 6,27 × 6,21 | 61 kW | à étudier |
-| 04.02 | Crible des billes mouillées et broyeur de recyclage | 1 | 16,1 t/h, soit 37 m³/h | deux grilles autonettoyantes ; broyeur de recyclage à rouleaux dentés | 2,84 × 3,31 × 4,56 | 18 kW | à étudier |
-| 05.01 | Sécheur à bande à plusieurs étages | 1 | 10,5 t/h entrants, 3 656 kg/h d'eau | 184 m² sur 5 étages ; croûtage à 60 °C en couche de 40 mm, puis 90 °C | 13,95 × 5,97 × 7,53 | 159 kW | oui |
-| 05.04 | Centrale d'air et récupération de chaleur | 1 | 208 840 m³/h | recirculation de 40 %, échangeur à 50 % ; **moins de 1 kWh par kg d'eau** | 11,30 × 4,01 × 13,40 | 148 kW | à étudier |
+| 03.02 | Préparation du liant et de l'eau | 1 | 2 607 L/h | solution d'amidon à 5 %, à 60 °C | 5,66 × 2,11 × 2,55 | 16 kW | non |
+| 04.01 | Assiette granulatrice | 3 | 5,5 t/h chacune, tout-venant | Ø 4,5 m, rebord 700 mm, 45 à 55°, vitesse variable, alimentation pesée, racleurs, rampes d'eau et de liant | 4,59 × 6,28 × 6,21 | 61 kW | à étudier |
+| 04.02 | Crible des billes mouillées et broyeur de recyclage | 1 | 16,1 t/h, soit 37 m³/h | deux grilles autonettoyantes ; broyeur de recyclage à rouleaux dentés | 2,84 × 3,30 × 4,56 | 18 kW | à étudier |
+| 05.01 | Sécheur à bande à plusieurs étages | 1 | 10,5 t/h entrants, 3 656 kg/h d'eau | 184 m² sur 5 étages ; croûtage à 60 °C en couche de 40 mm, puis 90 °C | 13,95 × 5,90 × 7,53 | 159 kW | oui |
+| 05.04 | Centrale d'air et récupération de chaleur | 1 | 208 840 m³/h | recirculation de 40 %, échangeur à 50 % ; **moins de 1 kWh par kg d'eau** | 11,30 × 4,02 × 13,58 | 148 kW | à étudier |
 | 05.03 | Chaudière biomasse d'appoint | 1 | 2,50 MW utiles | eau à 105 °C ; chutes de bois à 30 % d'humidité, 0,40 t/h ; prévoir un modèle jusqu'à 6 MW | 10,60 × 4,90 × 14,14 | 38 kW | non |
-| 05.02 | Silo de chutes de bois | 1 | 80 m³ | fond racleur, sprinkler, coupe-feu | 7,60 × 4,96 × 6,25 | 6 kW | à étudier |
-| 06.01 | Refroidisseur à contre-courant | 1 | 7,3 t/h, soit 27 m³/h | cuve de 4,5 m³, 9 400 m³/h d'air | 2,43 × 4,17 × 4,00 | 18 kW | oui |
-| 07.01 | Tamis vibrant final | 1 | 8 t/h, soit 29 m³/h | deux grilles, 9 et 6 mm | 3,99 × 4,27 × 4,20 | 11 kW | oui |
-| 08.01 | Enrobeuse à tambour | 1 | 7,5 t/h, soit 27 m³/h | tambour de 9,9 m³ ; guar 150 kg/h, zéolite 225 kg/h, 75 L/h d'eau | 5,24 × 4,91 × 3,22 | 15 kW | oui |
-| 08.02 | Stockage et vidange des big bags | 1 | deux stations | sacs de 500 et 1 000 kg, transfert par aspiration | 5,40 × 1,76 × 3,65 | 7 kW | oui |
-| 09.02 | Formeuse de boîtes | 2 | 25 boîtes/min chacune | boîte américaine, fond collé | 1,74 × 2,00 × 2,20 | 4 kW | non |
+| 05.02 | Silo de chutes de bois | 1 | 80 m³ | fond racleur, sprinkler, coupe-feu | 7,60 × 4,97 × 6,25 | 6 kW | à étudier |
+| 06.01 | Refroidisseur à contre-courant | 1 | 7,3 t/h, soit 27 m³/h | cuve de 4,5 m³, 9 400 m³/h d'air | 2,43 × 4,18 × 4,00 | 18 kW | oui |
+| 07.01 | Tamis vibrant final | 1 | 8 t/h, soit 29 m³/h | deux grilles, 9 et 6 mm | 3,99 × 4,28 × 4,20 | 11 kW | oui |
+| 08.01 | Enrobeuse à tambour | 1 | 7,5 t/h, soit 27 m³/h | tambour de 9,9 m³ ; guar 150 kg/h, zéolite 225 kg/h, 75 L/h d'eau | 5,23 × 4,91 × 3,12 | 15 kW | oui |
+| 08.02 | Stockage et vidange des big bags | 1 | deux stations | sacs de 500 et 1 000 kg, transfert par aspiration | 5,40 × 1,75 × 3,65 | 7 kW | oui |
+| 09.02 | Formeuse de boîtes | 2 | 25 boîtes/min chacune | boîte américaine, fond collé | 1,74 × 2,01 × 2,20 | 4 kW | non |
 | 09.03 | Doseuse et fermeuse de boîtes | 2 | **25 boîtes/min chacune** | dose de 10 L au volume, pesée de contrôle, tassement, fermeuse | 4,50 × 1,93 × 4,56 | 10 kW | selon zonage |
 | 10.01 | Regroupeuse | 2 | 500 colis/h chacune | colis de 600 × 400 × 131 mm, 8,4 kg | 2,50 × 1,76 × 2,20 | 6 kW | non |
 | 11.01 | Palettiseur à portique | 2 | 480 colis/h chacun | 4 colis × 14 couches, 1,98 m de haut | 4,04 × 4,04 × 5,19 | 12 kW | non |
 | 11.02 | Banderoleuse | 2 | 20 palettes/h chacune | palette légère, 495 kg | 2,10 × 2,42 × 2,73 | 3 kW | non |
-| 13.02 | Filtre à manches et ventilateur | 1 | 37 900 m³/h | 379 m² de manches, évents | 7,22 × 3,21 × 8,50 | 57 kW | oui |
+| 13.02 | Filtre à manches et ventilateur | 1 | 37 900 m³/h | 379 m² de manches, évents | 7,22 × 3,20 × 8,50 | 57 kW | oui |
 | 13.05 | Détection d'étincelles et extinction | 1 | 6 points | réaction en 0,3 s au plus, conduit à 20 m/s | – | 0 kW | oui |
 
 Silos de farine : 2 × 382 m³, Ø 7,5 m, plus un silo tampon de 50 m³. Vis, élévateurs et bandes : longueurs dans `bom.csv`.

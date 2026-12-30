@@ -474,6 +474,33 @@ class Machine:
             if i + 1 < len(pts):
                 deb = suite
 
+    def gaine_rect(self, nom, pts, larg, haut, coul="calorifuge"):
+        """Gaine rectangulaire de largeur larg selon x, tracée dans un plan (y, z) : tronçons, coudes à aubes, cadres vissés, raidisseurs."""
+        x = pts[0][0]
+        X0, X1, e = x - larg / 2, x + larg / 2, haut / 2
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            k = 1 if abs(b[1] - a[1]) > abs(b[2] - a[2]) else 2
+            lo, hi = min(a[k], b[k]), max(a[k], b[k])
+            coin0 = i > 0 if a[k] < b[k] else i < len(pts) - 2       # un coude au bout bas ? au bout haut ?
+            coin1 = i < len(pts) - 2 if a[k] < b[k] else i > 0
+            lo, hi = lo - (e if coin0 and i == 0 else -e if coin0 else 0), hi + (e if coin1 and i == 0 else -e if coin1 else 0)
+            c = a[3 - k]
+            B = (lambda m0, m1, d: (X0 - d, X1 + d, m0, m1, c - e - d, c + e + d)) if k == 1 else (lambda m0, m1, d: (X0 - d, X1 + d, c - e - d, c + e + d, m0, m1))
+            self.boite(nom, *B(lo, hi, 0), coul)
+            n = max(1, round((hi - lo) / 1400))
+            with self.menu():
+                for q in range(n + 1):
+                    m0 = lo + (hi - lo - 36) * q / n
+                    self.boite("Cadre de gaine", *B(m0, m0 + 36, 42), "galva2")
+                for q in range(n):
+                    m0 = lo + (hi - lo) * (q + .5) / n
+                    self.boite("Raidisseur de gaine", *B(m0 - 12, m0 + 12, 14), "galva2")
+            for q in range(n + 1):
+                m0 = lo + (hi - lo - 36) * q / n
+                for j in range(int(larg / 260)):
+                    xx = X0 + (j + .5) * larg / int(larg / 260)
+                    self.vis_hexa((xx, m0 + 36, c + e + 22) if k == 1 else (xx, c - e - 22, m0 + 36), "y" if k == 1 else "z", 12)
+
     def flexible(self, nom, pts, r=9, coul="noir", n=7):
         """Câble ou flexible souple passant par des points (courbe lissée)."""
         P = [np.array(p, float) for p in pts]
@@ -516,6 +543,9 @@ class Machine:
             A = np.array(P).reshape(-1, 4, 3)
             q.bords = np.concatenate([np.stack([A[:2], np.roll(A[:2], -1, 1)], 2).reshape(-1, 2, 3), np.stack([np.array(B), np.array(H_)], 1)])
         t = min(z_haut, z_bas), max(z_haut, z_bas)
+        dx, dy = (max(abs(haut[k] - bas[k]), abs(haut[k + 1] - bas[k + 1])) for k in (0, 2))
+        if nom.startswith(("Trémie", "Descente")):                # pentes, pour le contrôle d'écoulement
+            self.pentes = getattr(self, "pentes", []) + [(nom, math.degrees(math.atan2(t[1] - t[0], max(dx, dy))), t[1] - t[0])]
         if calque == "corps" and coul not in ("billes", "humide", "plaquettes") and min(haut[1] - haut[0], haut[3] - haut[2]) > 150 and t[1] - t[0] > 150:
             for r_, z, s_ in ((haut, z_haut, -1 if z_haut > z_bas else 1), (bas, z_bas, 1 if z_haut > z_bas else -1)):
                 if min(r_[1] - r_[0], r_[3] - r_[2]) > 100:

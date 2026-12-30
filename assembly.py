@@ -67,7 +67,7 @@ class Ligne:
         broyeurs = [self.ajoute(bro, I["broyeurs"][k % len(I["broyeurs"])], ybs[k // len(I["broyeurs"])], "Broyeurs") for k in range(n)]
         bs = [self.ajoute(bro, I["broyeur_secours"]["x"] + k * 2600, I["broyeur_secours"]["y"], "Broyeurs") for k in range(cfg["broyeur"]["secours"])]
         mel = self.ajoute(m03.construire(cfg, d), I["melangeur"], y1, "Mélangeur-humidificateur")
-        lia = self.ajoute(m03b.construire(cfg, d), I["station_liant"], W, "Préparation du liant")
+        lia = self.ajoute(m03b.construire(cfg, d), I["station_liant"], W - 70, "Préparation du liant")
         ast = cfg["formation"]["assiettes"]
         if len(I["assiettes"]) < ast["nombre"]:
             raise ValueError("implantation.assiettes : il manque des positions d'assiettes")
@@ -95,8 +95,8 @@ class Ligne:
         self.ajoute(m14.stockage(cfg, d), 0, 0, "Stockage et quais")
         cha = self.ajoute(m14.chariot(cfg, d), I["banderoleuse"] + 4250, 12900, "Chariot")
         self.ajoute(m15.construire(cfg, d), I["laboratoire"], 0, "Laboratoire")
-        self.ajoute(m17.salle_controle(cfg, d), I["salle_controle"], 0, "Salle de contrôle")
-        uti = self.ajoute(m14.utilites(cfg, d), I["utilites"], 0, "Électricité et air")
+        self.ajoute(m17.salle_controle(cfg, d), I["salle_controle"], 30, "Salle de contrôle")
+        uti = self.ajoute(m14.utilites(cfg, d), I["utilites"], 130, "Électricité et air")
         gre = self.ajoute(m13b.groupe(cfg, d), I["groupe_extinction"], W, "Extinction")
         fil = self.ajoute(m13.filtre(cfg, d), I["filtre"], W + 3600, "Filtre à manches")
         sbo = self.ajoute(m05b.silo_bois(cfg, d), I["silo_bois"], W + 4300, "Silo de chutes de bois")
@@ -108,15 +108,15 @@ class Ligne:
         zs = amo.m.hauteur_entree
         ps, e1, e2 = sil.port("entree"), amo.port("entree1"), amo.port("entree2")
         xr = amo.emprise()[0] - 650
-        el0 = self.lien(t.elevateur("elev_reception", "Élévateur de réception", xr, y1, 550, zs + 1000, "Monte la farine vers les silos amont", 11, dehors=True), **S)
+        el0 = self.lien(t.elevateur("elev_reception", "Élévateur de réception", xr, y1, 550, zs + 1000, "Monte la farine vers les silos amont", 15, dehors=True, ly=260, godet=(200, 460, 200), pas=240), **S)
         f = fos.port("sortie")
-        self.lien(t.vis("vis_reception", "Transporteur de la fosse", (f[0] + 20, y1, 420), (xr - 330, y1, 420), 160, 0, "Relie la fosse à l'élévateur", sol=True, moteur=None), **S)
+        self.lien(t.vis("vis_reception", "Transporteur de la fosse", (f[0] + 20, y1, 420), (xr - 330, y1, 420), 210, 0, "Relie la fosse à l'élévateur", sol=True, moteur=None), **S)
         so = el0.port("sortie")
         x_am = I["stockage_amont"]
-        self.lien(t.vis("vis_repartition", "Transporteur de répartition", (so[0] + 20, y1, so[2] - 60), (x_am + 100, y1, so[2] - 60), 170, 5.5, "Amène la farine au-dessus des silos", moteur="fin"), **S)
-        self.lien(t.vis("vis_silos", "Transporteur de remplissage des silos", (x_am, e1[1] - 150, so[2] - 420), (x_am, e2[1] + 150, so[2] - 420), 170, 5.5, "Remplit les deux silos"), **S)
-        self.lien(t.goulottes("goul_silos", "Goulottes des silos amont", [((x_am, y1, so[2] - 225), (x_am, y1, so[2] - 255)),
-                              ((x_am, e1[1], so[2] - 585), e1), ((x_am, e2[1], so[2] - 585), e2)], 150, "Chute vers les silos"), **S)
+        self.lien(t.vis("vis_repartition", "Transporteur de répartition", (so[0] + 20, y1, so[2] - 60), (x_am + 100, y1, so[2] - 60), 210, 7.5, "Amène la farine au-dessus des silos", moteur="fin"), **S)
+        self.lien(t.vis("vis_silos", "Transporteur de remplissage des silos", (x_am, e1[1] - 150, so[2] - 500), (x_am, e2[1] + 150, so[2] - 500), 210, 7.5, "Remplit les deux silos"), **S)
+        self.lien(t.goulottes("goul_silos", "Goulottes des silos amont", [((x_am, y1, so[2] - 262), (x_am, y1, so[2] - 282)),
+                              ((x_am, e1[1], so[2] - 700), e1), ((x_am, e2[1], so[2] - 700), e2)], 150, "Chute vers les silos"), **S)
         xe1 = sil.emprise()[0] - 900
         el1 = self.lien(t.elevateur("elev_tampon", "Élévateur du silo tampon", xe1, y1, 500, ps[2] + 1800, "Remplit le silo tampon", 7.5, dehors=True))
         self.lien(t.vis("convoyeur_amont", "Convoyeur du stockage amont", (x_am - 300, y1, 520), (xe1 - 330, y1, 520), 210, 7.5, "Amène la farine des silos amont au silo tampon", sol=True), **S)
@@ -291,7 +291,7 @@ class Ligne:
                         desc.append((x, y, b.zmax))
         l_ = dict(eau=lia.port("eau"), liant=lia.port("liant"), conso_eau=[p.port("eau") for p in assiettes] + [mel.port("eau")], conso_liant=[p.port("liant") for p in assiettes] + [mel.port("liant")], descentes=desc,
                   air=(I["utilites"] + 7300, sorted({I[k] + dx for k, dx in (("formeuse", 1400), ("remplissage", 2500), ("regroupeuse", 1900))})), air_y=2350,
-                  extincteurs=[(0, g_[0] - 500, "x"), (0, 3000, "x"), (f_[1] + 500, W, "-y"), (12600, W, "-y"), (35500, W, "-y"), (50500, W, "-y"), (15600, 0, "y"), (36800, 0, "y"), (L, 11700, "-x"), (L, 15000, "-x")])
+                  extincteurs=[(0, g_[0] - 800, "x"), (0, 3000, "x"), (f_[1] + 500, W, "-y"), (13150, W, "-y"), (35050, W, "-y"), (50500, W, "-y"), (15600, 0, "y"), (36800, 0, "y"), (L, 11700, "-x"), (L, 15000, "-x")])
         self.lien(m17.reseaux(cfg, d, l_))
 
         # ---------- trajets de la matière, pour l'animation et le suivi ----------

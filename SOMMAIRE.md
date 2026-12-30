@@ -16,7 +16,7 @@ Fichier généré par `python build.py`. Étude de concept, non certifiée.
 | Chaudière biomasse | 2,50 MW, 0,40 t/h de bois, environ 1 990 t par an |
 | Sans la chaudière | 2,6 t/h au maximum |
 | Bâtiment | hall de 56 × 24 × 10 m, chaufferie dehors |
-| Électricité | 1 655 kW installés, 1 170 kW absorbés à 7 t/h |
+| Électricité | 1 663 kW installés, 1 175 kW absorbés à 7 t/h |
 | Prix des machines | 4,5 à 10,4 M€, estimation sans devis |
 
 ## Parcours de la matière

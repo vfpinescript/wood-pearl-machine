@@ -15,6 +15,8 @@ La page est autonome : ni serveur, ni connexion Internet. Il faut un navigateur 
 
 Une machine touchée, ou choisie dans la nomenclature, affiche sa fiche technique. Les autres boutons :
 
+- **Vue éclatée** : après « Isoler la machine », un curseur écarte les pièces ; les capots montent pour montrer l'intérieur.
+- **Nom des pièces** : toucher une pièce affiche son nom, sa matière et ses dimensions.
 - **Vue en coupe** : les carters deviennent transparents.
 - **Animations** : assiettes, tambours, vis, bandes, pulvérisation, palettiseurs, chariot et camion. Elles sont coupées au départ si l'appareil demande moins de mouvement.
 - **Parcours matière** : trace en tirets bleus le chemin de la farine jusqu'au camion.
@@ -66,10 +68,21 @@ Ce modèle a été construit et testé sous Linux, **pas encore sur un Mac**. To
 | `bom.csv` | Nomenclature (séparateur : point-virgule) |
 | `SOMMAIRE.md` | La ligne en une page |
 | `calculs.md` | Bilans matière, eau et chaleur, vente au volume, limites de la ligne, budget |
+| `verifications.md` | Calculs d'ingénierie : chaque machine comparée à une limite usuelle |
+| `rendus/` | Images photoréalistes, et les scripts Blender qui les font |
 | `fiche_achat.md` | Besoins par machine, pour la recherche de fournisseurs |
 | `process_flow.svg` | Schéma du procédé |
 
-STEP et STL sont en millimètres, GLB en mètres.
+STEP et STL sont en millimètres, GLB en mètres. Le petit matériel (vis, goussets, câbles, étiquettes) n'est que dans le visualiseur et dans le GLB de chaque machine : il alourdirait les fichiers STEP et STL.
+
+## Refaire les images
+
+```
+python rendus/scene.py                 # avec l'environnement du projet
+pip install bpy pillow                 # Blender sans interface, dans un autre environnement Python 3.13
+python rendus/rendu.py                 # toutes les vues, environ 10 minutes chacune sur 4 cœurs
+python rendus/rendu.py 2_allee --essai # une petite image de contrôle
+```
 
 Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé par `ligne_complete.step.zip`. Le décompresser au même endroit, ou lancer `python build.py`, avant `pytest tests`.
 
@@ -82,6 +95,9 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 5. **Boîte sans marge.** À 131 mm de haut, elle contient tout juste 10 L avec un carton de 1,5 mm.
 6. **Explosion.** Le broyage fin rend la poussière plus explosive. Zones, évents, zone interdite et détection d'étincelles sont indicatifs : un spécialiste ATEX doit les calculer.
 7. **Couleurs de sécurité.** Dans la maquette, les panneaux Ex sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes.
+
+8. **Transformateur.** Il faut environ 1 600 kVA. Il n'est ni dessiné, ni chiffré.
+9. **Équipements du bâtiment.** Sprinklers, robinets d'incendie, atelier, chauffage et poste de recharge sont dessinés mais pas chiffrés.
 
 ## Hypothèses
 
@@ -118,7 +134,7 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 
 ## Limites du modèle
 
-- Formes et encombrements réalistes, mais ni visserie complète, ni intérieur des moteurs, ni plans d'atelier.
+- Formes et encombrements réalistes, mais ni intérieur des moteurs, ni plans d'atelier. La visserie dessinée est représentative : elle n'est pas dimensionnée.
 - Dans la visite, les durées de séjour viennent des calculs ; les températures sont des estimations.
 - La fluidité n'a pas été mesurée sur un Mac.
 - Les alvéoles ne sont pas dessinées sur les rouleaux (environ 16 000 par rouleau). `detail_moule` en montre un segment réel.

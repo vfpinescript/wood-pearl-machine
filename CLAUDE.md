@@ -29,13 +29,17 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - V3 : cadences d'emballage, boîte de 131 mm, sécheur, tamis, emplacements réservés, tableau « Ce qui limite la ligne » dans `calculs.md` (`bilan.limites`).
 - V4 : auxiliaires à 7 t/h, 5e broyeur, variante c (supprimée en V5), `SOMMAIRE.md` et `fiche_achat.md`.
 - V5 : assiettes granulatrices, chaufferie et récupération de chaleur, vente au volume, modèle détaillé, vues en coupe, animations, mode « Suivre la farine ».
+- V6 : environ 73 000 pièces (visserie, câbles, tôlerie, charpente, sécurité, atelier), matières et reflets calculés, vue éclatée, nom des pièces, images Blender (`rendus/`), vérifications d'ingénierie (`common/verif.py`). Corrigé grâce à elles : gaines du sécheur, élévateurs, vitesse des broyeurs, trémies trop plates, allée de gerbage.
 - Ensuite : parcours de la matière (`Ligne.parcours` dans `assembly.py`, fonction `parcours` dans `viewer/gabarit.html`).
 
 ## Où modifier
 - Réglages : `essai.yaml` et `config.yaml`. Bilans : `common/bilan.py`. Visite guidée : `common/suivi.py` (temps, états, caméra) et `Ligne.troncons` (trajets). Implantation et flux : `assembly.py`. Machines : `machines/`. Couleurs et matériaux : `common/forme.py`.
 - Dans `Machine` : `with m.enveloppe()` pour ce qui devient transparent en coupe, `with m.mobile(...)` pour ce qui bouge, `m.effet(...)` pour la matière dessinée par le visualiseur, `m.capteur`, `m.trappe`, `m.reducteur`… pour les détails.
+- Détails : `with m.menu()` pour le petit matériel (absent des STEP, STL et contrôles d'allée), `with m.sur("murar")` pour ce qui est fixé à une paroi, `m.vis_hexa`, `m.rang_vis`, `m.panneautage`, `m.collerette`, `m.platine`, `m.gousset`, `m.flexible`, `m.ventilateur`.
+- Formes : boîtes, cylindres, barres et coudes sont transmis comme des formules (`Piece.prim`) et redessinés dans `viewer/gabarit.html` (`decoder`). Garder les deux côtés identiques. La forme CAO n'est calculée qu'à la demande.
+- Vérifications : `common/verif.py`. Si une échoue, changer la machine, jamais la limite.
 - Visualiseur : modifier `viewer/gabarit.html`, jamais `viewer/index.html`, qui est généré.
-- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (60 tests).
+- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (64 tests).
 - Contrôler le rendu par des captures, sur grand écran et sur téléphone.
 
 ## Dépôt GitHub
@@ -43,7 +47,7 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - `exports/step/ligne_complete.step` dépasse la limite de 100 Mo de GitHub : il est ignoré par git et remplacé par `ligne_complete.step.zip`. Refaire ce zip après `python build.py`.
 
 ## Visualiseur en ligne
-Artefact privé de l'utilisateur : https://claude.ai/artifact/NqvtvHPsrvN7j8KZyVkBHY
+Artefact de l'utilisateur (partagé publiquement depuis décembre 2026) : https://claude.ai/artifact/NqvtvHPsrvN7j8KZyVkBHY
 Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 
 ## Points ouverts
@@ -54,4 +58,5 @@ Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 5. Encrassement de l'échangeur, permis et émissions de la chaudière.
 6. Étude ATEX à refaire pour une poussière de 150 µm.
 7. Prix, masses et puissances : ordres de grandeur, sans devis.
-8. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.
+8. Transformateur de 1 600 kVA à prévoir ; équipements du bâtiment dessinés mais non chiffrés.
+9. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.

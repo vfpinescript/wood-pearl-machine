@@ -28,7 +28,12 @@ def filtre(cfg, d):
     m.trappe((L * .75, -l / 2, 3400), "-y", 600, 900)
     for x in range(3):
         m.boite("Raidisseur", L * (x + 1) / 4 - 40, L * (x + 1) / 4 + 40, -l / 2 - 60, l / 2 + 60, 2500, 7000, "etape2")
-    m.tremie("Trémie à poussières", (0, L, -l / 2, l / 2), 2500, (L / 2 - 300, L / 2 + 300, -200, 200), 1150, "etape2")
+    m.tremie("Trémie à poussières", (0, L, -l / 2, l / 2), 2500, (200, L - 200, -450, 450), 1150, "etape2")
+    for y_ in (-225, 225):                                    # auge à deux vis : la poussière de bois ne coule pas sur une pente douce
+        m.cyl("Auge à vis de trémie", (200, y_, 1060), "x", 225, L - 400, "etape2")
+        with m.menu():
+            m.cyl("Palier d'extrémité", (L - 200, y_, 1060), "x", 90, 60, "sombre")
+    m.moteur((200, -225, 1060), "-x", 1.5, "Moteur de vis de trémie")
     m.vanne_rotative((L / 2 - 200, 0, 1000), "x", 190, 400, 1.1, "Écluse rotative")
     m.boite("Benne à poussières", L / 2 - 600, L / 2 + 600, -550, 550, 0, 780, "gris")
     for i in range(3):

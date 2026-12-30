@@ -9,6 +9,7 @@ def construire(cfg, d):
     m = Machine("broyeur", "Broyeur-calibreur", 2, role="Broie la farine très finement, pour que les billes tiennent", masse_kg=2600, kw=kw + 1.1,
                 kw_absorbe=cfg["essai"]["energie_broyage_kwh_t"] * d["a"]["farine"] / d["nb_broyeurs_installes"], origine="Chine ou Europe", prix_keur=prix(45, 120, kw / 132),
                 specs={"Finesse visée": f"{cfg['essai']['finesse_broyage_um']:g} µm en moyenne, tout sous 500 µm", "Capacité": f"{cfg['broyeur']['capacite_t_h']:g} t/h", "Moteur principal": f"{kw:g} kW",
+                       "Rotor": f"Ø {cfg['broyeur']['diametre_rotor']} mm à {cfg['broyeur']['vitesse_tr_min']} tr/min, soit {math.pi * cfg['broyeur']['diametre_rotor'] / 1000 * cfg['broyeur']['vitesse_tr_min'] / 60:.0f} m/s en bout de marteaux, variateur",
                        "Marche": f"{d['nb_broyeurs']} en service, {d['nb_broyeurs_installes'] - d['nb_broyeurs']} de secours",
                        "Protection": "séparateur magnétique, piège à pierres, évent sans flamme"})
     m.boite("Socle antivibratoire", 0, 2150, -600, 600, 60, 260, "chassis")

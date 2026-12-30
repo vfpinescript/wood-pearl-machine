@@ -5,32 +5,36 @@ from common.forme import Machine
 
 def gaines(cfg, d, sec, cen, W):
     """Air chaud soufflé, air humide extrait et part recirculée, entre le sécheur et la centrale d'air."""
-    s = cfg["secheur"]
+    s, g_ = cfg["secheur"], d["gaines"]
     m = Machine("gaines_secheur", "Gaines d'air du sécheur", 5, role="Amène l'air chaud et ramène l'air humide à la centrale, dont une partie est réutilisée", masse_kg=4200, origine="Europe", prix_keur=prix(70, 160, d["secheur_air"] / 209000),
-                specs={"Air soufflé": f"{d['secheur_air']:.0f} m³/h à la capacité mécanique", "Air recirculé": f"{s['part_recirculee'] * 100:.0f} %" if s["recuperation"] else "aucun", "Isolation": "laine de roche, tôle d'aluminium",
+                specs={"Air soufflé": f"{d['secheur_air']:.0f} m³/h à la capacité mécanique", "Air recirculé": f"{s['part_recirculee'] * 100:.0f} %" if s["recuperation"] else "aucun", "Section": f"air chaud {g_['larg']} × {g_['haut']} mm, air humide Ø {2 * g_['extraction']} mm, à {s['vitesse_gaines_m_s']:g} m/s au plus", "Isolation": "laine de roche, tôle d'aluminium",
                        "Chaleur par kg d'eau": f"{kwh_par_kg(cfg):.2f} kWh"})
     dep, hum, rec, ac = cen.port("depart"), cen.port("humide"), cen.port("recircule"), sec.port("air_chaud")
-    m.conduit("Gaine d'air chaud", [dep, (dep[0], dep[1], ac[2]), (dep[0], W + 850, ac[2]), (ac[0], W + 850, ac[2]), ac], 500, "calorifuge")
+    g = d["gaines"]
+    re_, rh, rr = g["extraction"], g["echangeur"], g["recircule"]
+    m.gaine_rect("Gaine d'air chaud", [dep, (dep[0], dep[1], ac[2]), (dep[0], ac[1], ac[2])], g["larg"], g["haut"])
+    m.collerette(dep[0] - g["larg"] / 2 - 20, dep[0] + g["larg"] / 2 + 20, dep[1] - g["haut"] / 2 - 20, dep[1] + g["haut"] / 2 + 20, dep[2] + 10, 1)
     ex = [(x + sec.x, sec.y, z) for x, _, z in sec.m.extractions]
-    zz, yc = ex[0][2] + 420, sec.y + 2350
+    zz, yc = ex[0][2] + re_ + 150, sec.y + 2350
     for x, y, z in ex:
-        m.conduit("Gaine d'air humide", [(x, y, z), (x, y, zz), (x, yc, zz)], 420, "calorifuge")
+        m.conduit("Gaine d'air humide", [(x, y, z), (x, y, zz), (x, yc, zz)], re_, "calorifuge")
     xs = [p[0] for p in ex] + [hum[0], rec[0]]
-    m.tube("Collecteur d'air humide", (min(xs), yc, zz), (max(xs), yc, zz), 440, "calorifuge")
-    m.conduit("Gaine d'air humide vers l'échangeur", [(hum[0], yc, zz), (hum[0], hum[1], zz), hum], 430, "calorifuge")
-    m.conduit("Gaine d'air recirculé", [(rec[0], yc, zz), (rec[0], rec[1], zz), rec], 360, "calorifuge")
-    for x, y, z, r, axe in ((hum[0], W - 1400, zz, 430, "y"), (rec[0], W - 1400, zz, 360, "y"), (ac[0], W - 900, ac[2], 500, "y")):
+    m.tube("Collecteur d'air humide", (min(xs), yc, zz), (max(xs), yc, zz), re_ + 15, "calorifuge")
+    m.conduit("Gaine d'air humide vers l'échangeur", [(hum[0], yc, zz), (hum[0], hum[1], zz), hum], rh, "calorifuge")
+    m.conduit("Gaine d'air recirculé", [(rec[0], yc, zz), (rec[0], rec[1], zz), rec], rr, "calorifuge")
+    for x, y, z, r, axe in ((hum[0], W - 1200, zz, rh, "y"), (rec[0], W - 1200, zz, rr, "y")):
         m.registre((x, y, z), axe, r, "Registre motorisé")
         m.boite("Servomoteur de registre", x - 90, x + 90, y - 60, y + 60, z + r + 25, z + r + 200, "capot")
-    m.capteur("humidite", (hum[0] - 430, W - 2200, zz), "-x")
-    m.capteur("temperature", (ac[0] - 500, W - 1500, ac[2]), "-x")
-    for x, y, z, r in ((hum[0], W + 600, zz, 430), (rec[0], W + 600, zz, 360), (ac[0], W + 500, ac[2], 500)):
-        m.boite("Solin de traversée de mur", x - r - 90, x + r + 90, W + 170, W + 200, z - r - 90, z + r + 90, "acier")
+    m.capteur("humidite", (hum[0] - rh, W - 1900, zz), "-x")
+    m.capteur("temperature", (dep[0] - g["larg"] / 2, W - 1500, ac[2]), "-x")
+    for x, y, z, r in ((hum[0], W + 600, zz, rh), (rec[0], W + 600, zz, rr), (dep[0], W + 500, ac[2], g["haut"] / 2)):
+        b = g["larg"] / 2 if x == dep[0] else r
+        m.boite("Solin de traversée de mur", x - b - 90, x + b + 90, W + 170, W + 200, z - r - 90, z + r + 90, "acier")
     for x in (min(xs) + 700, max(xs) - 700):
-        for y in (yc - 480, yc + 456):
-            m.boite("Suspente de gaine", x - 12, x + 12, y, y + 24, zz - 470, cfg["hall"]["hauteur"] - 400, "acier")
-        m.boite("Berceau de gaine", x - 40, x + 40, yc - 480, yc + 480, zz - 500, zz - 450, "chassis")
-    m.effet("air", pts=[list(dep), [dep[0], W + 850, ac[2]], [ac[0], W + 850, ac[2]], list(ac)])
+        for y in (yc - re_ - 60, yc + re_ + 36):
+            m.boite("Suspente de gaine", x - 12, x + 12, y, y + 24, zz - re_ - 30, cfg["hall"]["hauteur"] - 400, "acier")
+        m.boite("Berceau de gaine", x - 40, x + 40, yc - re_ - 60, yc + re_ + 60, zz - re_ - 70, zz - re_ - 20, "chassis")
+    m.effet("air", pts=[list(dep), [dep[0], dep[1], ac[2]], [dep[0], ac[1], ac[2]]])
     return m
 
 

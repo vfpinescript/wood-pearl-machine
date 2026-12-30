@@ -189,10 +189,10 @@ Prix des machines : **4,5 à 10,4 M€**. Estimation sans devis, avec le stockag
 | Réseau d'eau chaude | 1 | 11,0 | 7,7 |
 | Détection d'étincelles et extinction | 1 | 0,5 | 0,3 |
 | Réseaux et éclairage du hall | 1 | 9,6 | 9,6 |
-| Convoyeurs, vis et élévateurs | 43 | 116,0 | 81,2 |
-| **Total** | | **1 655** | **1 170** |
+| Convoyeurs, vis et élévateurs | 43 | 124,0 | 86,8 |
+| **Total** | | **1 663** | **1 175** |
 
-Consommation : environ 167 kWh par tonne à 7 t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).
+Consommation : environ 168 kWh par tonne à 7 t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).
 
 ## Presses à rouleaux, à l'essai
 
