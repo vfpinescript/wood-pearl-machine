@@ -19,7 +19,7 @@ def test_fichiers_presents(ligne):
         for e in ("step", "stl", "glb"):
             f = os.path.join(EXP, e, f"{i}.{e}")
             assert os.path.exists(f) and os.path.getsize(f) > 500, f
-    for f in ("bom.csv", "calculs.md", "process_flow.svg", "viewer/index.html"):
+    for f in ("bom.csv", "calculs.md", "SOMMAIRE.md", "fiche_achat.md", "process_flow.svg", "viewer/index.html"):
         assert os.path.exists(os.path.join(RACINE, f)), f
 
 
@@ -38,7 +38,7 @@ def test_glb_en_metres(ligne):
             assert max(x["max"][1] for x in a) * 1000 == pytest.approx(e[5], abs=1)
 
 
-@pytest.mark.parametrize("ident", ["presse", "extrudeuse", "secheur", "palettiseur"])
+@pytest.mark.parametrize("ident", ["presse", "extrudeuse", "granuleuse", "secheur", "palettiseur"])
 def test_step_relu(ligne, ident):
     import cadquery as cq
     m = next(p.m for p in ligne.poses if p.m.ident == ident)

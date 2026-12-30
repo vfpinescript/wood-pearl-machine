@@ -10,7 +10,7 @@ import sys
 import time
 import numpy as np
 from assembly import Ligne, assemblage
-from calculs import fr, rediger
+from calculs import fr, rediger, sommaire, tableau_limites
 from common import bilan, export, page, schema
 from common.config import RACINE, charger
 
@@ -39,22 +39,34 @@ def nomenclature(ligne):
                 continue
             e, fi = p.m.emprise(), p.m.fiche
             dims = getattr(p.m, "dims", None) or [e[1] - e[0], e[3] - e[2], e[5] - e[4]]
-            conf = {"a": "variante a", "b": "variante b"}.get(p.variante) or {"silos": "stockage amont", "liaison_directe": "liaison directe"}.get(p.amont) or "toutes"
+            conf = {"a": "variante a", "b": "variante b", "c": "variante c", "bc": "variantes b et c"}.get(p.variante) or {"silos": "stockage amont", "liaison_directe": "liaison directe"}.get(p.amont) or "toutes"
             v = lambda x, k=1: fr(x, k).replace(" ", "")
             w.writerow([ligne.reperes[p.m.ident], p.m.etape, p.m.nom, conf, n, *(v(t / 1000, 2) for t in dims), round(fi["masse_kg"]), v(fi["kw"]),
                         fi["origine"], *fi["prix_keur"], *(n * x for x in fi["prix_keur"])])
 
 
+def avis(cfg, d):
+    """Avertissement affiché dans le visualiseur pour les variantes qui n'atteignent pas le débit nominal."""
+    P, F = cfg["capacite"]["nominale_t_h"], cfg["formation"]
+    sb, c = bilan.sechage(cfg, bilan.matiere(cfg, P, "b")), F["c_granulation"]
+    sec = next(v for n, v, *_ in bilan.limites(cfg, d, "c") if n.endswith("séchée avant"))
+    texte = {"b": lambda x: f"Il faut mouiller la farine à {F['b_extrusion']['humidite_pate'] * 100:.0f} % et fournir {fr(sb['kw'] / 1000, 1)} MW de chaleur. Avec le sécheur modélisé, la ligne plafonne à {fr(x, 1)} t/h.",
+             "c": lambda x: f"Avec une farine à 18 % d'humidité, une presse à granuler perd environ {round((1 - c['facteur_humidite']) * 100)} % de son débit : la ligne plafonne à {fr(x, 1)} t/h. "
+                            f"Séchée avant, la farine permettrait environ {fr(sec, 1)} t/h, mais des granulés secs et durs s'arrondissent mal."}
+    r = {}
+    for v, t in texte.items():
+        x = bilan.maximum(cfg, d, v)[0]
+        r[v] = {"titre": f"Cette variante ne tient pas {P:g} t/h." if x < P else "À valider par un essai.", "texte": t(x)}
+    return r
+
+
 def donnees_page(ligne, tailles):
     cfg, d = ligne.cfg, ligne.d
     a = bilan.matiere(cfg, cfg["capacite"]["nominale_t_h"], "a")
-    sb = bilan.sechage(cfg, bilan.matiere(cfg, cfg["capacite"]["nominale_t_h"], "b"))
-    lim = min(bilan.debit_max(cfg, "b", d["secheur_surface"]).values())
-    D = dict(defaut=dict(variante=cfg["formation"]["variante"], amont=cfg["stockage_amont"]["mode"]), machines={}, instances=[], flux=ligne.flux, parcours={v + a + ("plan" if q else ""): ligne.parcours(v, a, q) for v in "ab" for a in ("silos", "liaison_directe") for q in (False, True)}, cotes=ligne.cotes, axes=ligne.axes,
+    D = dict(defaut=dict(variante=cfg["formation"]["variante"], amont=cfg["stockage_amont"]["mode"]), machines={}, instances=[], flux=ligne.flux, parcours={v + a + ("plan" if q else ""): ligne.parcours(v, a, q) for v in "abc" for a in ("silos", "liaison_directe") for q in (False, True)}, cotes=ligne.cotes, axes=ligne.axes,
              projet=dict(cfg["projet"], date=datetime.date.today().strftime("%d.%m.%Y")), hall=[cfg["hall"][k] / 1000 for k in ("longueur", "largeur", "hauteur")],
              resume=f"{cfg['capacite']['nominale_t_h']:g} t/h, {fr(a['boites_min'], 0)} boîtes par minute, {fr(a['palettes_h'], 1)} palettes par heure",
-             avis={"b": {"titre": "Cette variante ne tient pas 5 t/h.".replace("5", f"{cfg['capacite']['nominale_t_h']:g}") if lim < cfg["capacite"]["nominale_t_h"] else "Réhumidification nécessaire.",
-                         "texte": f"Il faut mouiller la farine à {cfg['formation']['b_extrusion']['humidite_pate'] * 100:.0f} % et fournir {fr(sb['kw'] / 1000, 1)} MW de chaleur. Avec le sécheur modélisé, la ligne plafonne à {fr(lim, 1)} t/h."}})
+             avis=avis(cfg, d))
     for ident, m in modeles(ligne).items():
         e = m.emprise(("corps", "mur"))
         with open(os.path.join(EXP, "glb", ident + ".glb"), "rb") as f:
@@ -103,9 +115,16 @@ def main(rapide=False):
     nomenclature(ligne)
     with open(os.path.join(RACINE, "calculs.md"), "w", encoding="utf-8") as f:
         f.write(rediger(cfg, ligne))
+    with open(os.path.join(RACINE, "SOMMAIRE.md"), "w", encoding="utf-8") as f:
+        f.write(sommaire(cfg, ligne))
+    fiche = os.path.join(RACINE, "fiche_achat.md")
+    with open(fiche, encoding="utf-8") as f:
+        avant, reste = f.read().split("<!-- limites -->")
+    with open(fiche, "w", encoding="utf-8") as f:
+        f.write(avant + "<!-- limites -->\n" + "\n".join(tableau_limites(cfg, ligne.d)) + "\n<!-- fin -->" + reste.split("<!-- fin -->")[1])
     with open(os.path.join(RACINE, "process_flow.svg"), "w", encoding="utf-8") as f:
         f.write(schema.svg(cfg))
-    dire("bom.csv, calculs.md et process_flow.svg écrits")
+    dire("bom.csv, calculs.md, SOMMAIRE.md, fiche_achat.md et process_flow.svg écrits")
     if rapide:
         return
     for i, m in ms.items():

@@ -52,9 +52,11 @@ Tous les réglages sont dans `config.yaml`. Relancer `python build.py` après un
 | `assembly.py` | Implantation et convoyeurs |
 | `common/` | Formes, bilans, exports, contrôles |
 | `exports/step`, `stl`, `glb` | Chaque machine, et `ligne_complete` (variante et mode choisis dans `config.yaml`) |
-| `viewer/index.html` | Visualiseur, avec les deux variantes |
+| `viewer/index.html` | Visualiseur, avec les trois variantes |
 | `bom.csv` | Nomenclature (séparateur : point-virgule) |
-| `calculs.md` | Bilan matière et énergie |
+| `SOMMAIRE.md` | La ligne en une page |
+| `calculs.md` | Bilan matière et énergie, limites de la ligne, budget |
+| `fiche_achat.md` | Besoins par machine, pour la recherche de fournisseurs |
 | `process_flow.svg` | Schéma du procédé |
 
 STEP et STL sont en millimètres, GLB en mètres.
@@ -65,7 +67,7 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 
 1. **Tenue des billes.** Rien ne prouve qu'une farine à 18-20 % d'humidité, sans liant, donne des billes solides de 7-8 mm. Un essai chez un fabricant de presses est nécessaire avant tout achat.
 2. **Boîte sans marge.** À 131 mm de haut, la boîte contient tout juste 5 kg, avec un carton de 1,5 mm et des billes à 0,50 kg/L. Avec un carton plus épais ou des billes plus légères, il faut l'agrandir. Voir `calculs.md`.
-3. **Variante b.** Elle demande une réhumidification et beaucoup plus de chaleur. Le sécheur modélisé ne lui permet pas d'atteindre 5 t/h.
+3. **Variantes b et c.** Aucune n'atteint 5 t/h avec cette installation. La b demande une réhumidification et beaucoup plus de chaleur. La c perd environ 39 % de son débit parce que la farine est trop humide pour une presse à granuler.
 4. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
 5. **Explosion.** Le classement des zones, la surface des évents, la taille de la zone interdite et la détection d'étincelles sont indicatifs. Un spécialiste ATEX doit les calculer.
 6. **Couleurs de sécurité.** La maquette est volontairement sobre : les panneaux Ex y sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes, comme l'exigent les règles de signalisation.
@@ -79,6 +81,9 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 - 1 % d'eau en brouillard pour faire adhérer la guar et la zéolite. Cette étape n'était pas demandée.
 - Pâte à 35 % d'humidité pour la variante b. Sphéroniseurs de 150 kg par cycle de 5 min.
 
+- Variante c : 4,0 t/h par presse avec du bois sec, réduits à 61 % avec la farine à 18 %, d'après deux fabricants (liens dans `calculs.md`). 12 % de fines au tamis. L'arrondi de granulés de bois n'a été trouvé chez aucun fabricant.
+- Sphéroniseurs : 1,8 t/h par disque de 1,2 m. C'est bien plus que les modèles pharmaceutiques (0,1 à 0,3 t/h) et moins que les polisseurs d'engrais (3 à 5 t/h).
+
 **Énergie**
 - Séchage : 1,25 kWh par kg d'eau évaporée, 20 kg/h d'eau par m² de bande.
 - Broyage : 18 kWh/t. Pressage : 30 kWh/t. Extrusion : 15 kWh/t.
@@ -87,7 +92,9 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 **Capacité**
 - Le tableau « Ce qui limite la ligne » de `calculs.md` donne le débit maximal de chaque étape. Les cadences demandées aux fabricants sont dans `config.yaml`, sous `cadences`.
 - Tamis : 2,1 t/h de billes par m² de grille.
-- Deux emplacements vides sont marqués au sol, aux cotes des vraies machines : 3e presse (variante a) et broyeur de secours. Leurs convoyeurs ne sont pas modélisés.
+- Mélangeur, refroidisseur, enrobeuse et doseurs : 7 t/h (`capacite.auxiliaires_t_h`). Le reste est dimensionné pour 6 t/h.
+- Un 5e broyeur de secours est installé. Le filtre est dimensionné pour quatre broyeurs en marche.
+- Un emplacement vide est marqué au sol pour une 3e presse (variante a). Ses convoyeurs ne sont pas modélisés.
 
 **Implantation**
 - Allées d'au moins 1 m entre machines, passerelles comprises. Les élévateurs et convoyeurs qui relient les machines occupent une partie de certains passages : il faut contourner.

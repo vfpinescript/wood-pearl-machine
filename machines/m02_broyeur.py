@@ -5,8 +5,9 @@ from common.forme import Machine
 def construire(cfg, d):
     kw = d["kw_broyeur"]
     m = Machine("broyeur", "Broyeur-calibreur", 2, role="Affine et calibre la farine", masse_kg=1900, kw=kw + 1.1,
-                kw_absorbe=cfg["broyeur"]["energie_kwh_t"], origine="Chine ou Europe", prix_keur=(20, 60),
+                kw_absorbe=cfg["broyeur"]["energie_kwh_t"] * d["a"]["farine"] / d["nb_broyeurs_installes"], origine="Chine ou Europe", prix_keur=(20, 60),
                 specs={"Capacité": f"{cfg['broyeur']['capacite_t_h']:g} t/h", "Moteur principal": f"{kw:g} kW",
+                       "Marche": f"{d['nb_broyeurs']} en service, {d['nb_broyeurs_installes'] - d['nb_broyeurs']} de secours",
                        "Protection": "séparateur magnétique, piège à pierres, évent sans flamme"})
     m.boite("Socle antivibratoire", 0, 2150, -600, 600, 60, 260, "chassis")
     for x in (100, 1050, 1950):

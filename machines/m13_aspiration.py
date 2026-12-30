@@ -64,7 +64,7 @@ def reseau(cfg, d, prises, x_filtre, p_filtre):
             x1 = g[i + 1][0][0] if i + 1 < len(g) else x_filtre
             if abs(x1 - p[0]) > 5:
                 m.tube("Conduit principal", (p[0], y, z), (x1, y, z), diam(q) / 2, "conduit")
-    total = sum(t[1] for t in pr)
+    total = min(sum(t[1] for t in pr), d["aspiration_m3_h"])      # le broyeur de secours remplace un autre broyeur
     R = diam(total) / 2
     for p, dq in pr:
         r = diam(dq) / 2

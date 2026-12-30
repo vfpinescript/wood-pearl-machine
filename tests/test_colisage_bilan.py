@@ -38,7 +38,7 @@ def test_palette(cfg):
     assert taille(m) == pytest.approx((p["longueur"], p["largeur"], haut), abs=4)
 
 
-@pytest.mark.parametrize("v", ["a", "b"])
+@pytest.mark.parametrize("v", ["a", "b", "c"])
 @pytest.mark.parametrize("p", [5, 6])
 def test_bilan_ferme(cfg, v, p):
     m = bilan.matiere(cfg, p, v)
@@ -56,8 +56,10 @@ def test_boite_pleine(cfg):
 def test_limites(cfg):
     """Aucune étape en marche normale ne descend sous la capacité mécanique, et les corrections demandées sont tenues."""
     d = bilan.dimensionner(cfg)
-    lim = {n: v for n, v, _ in bilan.limites(cfg, d)}
-    assert min(v for n, v in lim.items() if "panne" not in n) >= cfg["capacite"]["mecanique_t_h"]
+    lim = {n: v for n, v, *_ in bilan.limites(cfg, d)}
+    assert bilan.maximum(cfg, d, "a")[0] >= cfg["capacite"]["mecanique_t_h"]
+    assert lim["Mélangeur"] == lim["Refroidisseur"] == lim["Enrobeuse et doseurs"] == 7
+    assert lim["Broyeurs, un en panne"] >= 7
     assert lim["Tamis"] > 6 and lim["Doseuse"] >= 7.4 and min(lim["Regroupeuse"], lim["Palettiseur"]) == pytest.approx(7.2)
     assert d["secheur_surface"] >= 45
     p = cfg["emballage"]["palette"]
@@ -69,3 +71,13 @@ def test_dimensionnement(cfg):
     assert d["nb_broyeurs"] * cfg["broyeur"]["capacite_t_h"] >= d["a"]["farine"]
     assert d["secheur_surface"] >= bilan.sechage(cfg, d["a"])["surface_m2"]
     assert bilan.sechage(cfg, d["a"])["taux_cogeneration"] <= 1, "la cogénération ne suffit pas à la variante a"
+
+
+def test_variante_c_limitee_par_humidite(cfg):
+    """Le débit de la variante c tient compte de la farine humide, pas du débit catalogue."""
+    d, p = bilan.dimensionner(cfg), cfg["formation"]["c_granulation"]
+    v, noms, *_ = bilan.maximum(cfg, d, "c")
+    m = bilan.matiere(cfg, v, "c")
+    assert noms == ["Presses à granuler"]
+    assert m["formation"] == pytest.approx(p["nombre"] * p["debit_sec_t_h"] * p["facteur_humidite"])
+    assert v < cfg["capacite"]["nominale_t_h"]

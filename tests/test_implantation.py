@@ -1,8 +1,8 @@
-"""Aucune machine n'en chevauche une autre, et les allées sont respectées, dans les quatre configurations."""
+"""Aucune machine n'en chevauche une autre, et les allées sont respectées, dans les six configurations."""
 import pytest
 from common import controle
 
-CONFIGS = [(v, a) for v in "ab" for a in ("silos", "liaison_directe")]
+CONFIGS = [(v, a) for v in "abc" for a in ("silos", "liaison_directe")]
 RACCORD_L = 6.0     # volume commun toléré entre un convoyeur et la machine qu'il alimente (brides, goulottes)
 
 
@@ -68,7 +68,7 @@ def test_ajouts_v2(ligne):
 
 
 def test_emplacements_reserves(cfg, ligne):
-    """La vraie presse et le vrai broyeur tiennent dans les emplacements réservés, sans collision et avec 1 m d'allée."""
+    """Une vraie presse tient dans l'emplacement réservé, sans collision et avec 1 m d'allée."""
     import copy
     from assembly import Pose
     l = copy.copy(ligne)
@@ -80,12 +80,26 @@ def test_emplacements_reserves(cfg, ligne):
             essais.add(m.ident)
             p = Pose(m, p.x, p.y, variante=p.variante, amont=p.amont)
         l.poses.append(p)
-    assert essais == {"essai_reserve_presse", "essai_reserve_broyeur"}
-    for v in "ab":
+    assert essais == {"essai_reserve_presse"}
+    for v in "a":
         trop = [x for x in controle.allees(l, v, "silos") if x[0] < cfg["hall"]["allee_mini"] - 0.5]
         assert not trop, trop
         choc = [x for x in controle.collisions(l, v, "silos") if essais & set(x[1:3])]
         assert not choc, choc
+
+
+def test_broyeur_de_secours(cfg, ligne):
+    n = sum(p.m.ident == "broyeur" for p in ligne.poses)
+    assert n == ligne.d["nb_broyeurs"] + cfg["broyeur"]["secours"] == 5
+    assert {"vis_secours_1", "goul_secours_1"} <= set(ligne.reperes), "le broyeur de secours doit être alimenté"
+
+
+def test_variante_c(ligne):
+    """Presses à granuler et sphéroniseurs présents en c, sans les machines propres aux variantes a et b."""
+    ids = [p.m.ident for p in ligne.presents("c", "silos")]
+    assert ids.count("granuleuse") == 2 and "spheroniseurs" in ids
+    assert not {"presse", "extrudeuse", "reserve_presse", "caniveau_bavures"} & set(ids)
+    assert {"z_spheroniseurs", "z_secheur_b", "vis_amenee_b"} <= set(ids)
 
 
 def test_etincelles(cfg, ligne):
@@ -126,7 +140,7 @@ def test_cotes_du_plan(cfg, ligne):
 
 @pytest.mark.parametrize("changement", [
     {"produit": {"diametre_bille_mm": 8}}, {"capacite": {"mecanique_t_h": 5}}, {"hall": {"longueur": 44000, "hauteur": 9000}},
-    {"silo_tampon": {"volume_m3": 40}}, {"formation": {"variante": "b"}},
+    {"silo_tampon": {"volume_m3": 40}}, {"formation": {"variante": "b"}}, {"formation": {"variante": "c"}},
 ])
 def test_parametrique(cfg, changement):
     """Le modèle se reconstruit quand on change la configuration."""

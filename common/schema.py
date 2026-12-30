@@ -5,8 +5,8 @@ from common import bilan
 
 def svg(cfg):
     p = cfg["capacite"]["nominale_t_h"]
-    a, b = bilan.matiere(cfg, p, "a"), bilan.matiere(cfg, p, "b")
-    sa, sb = bilan.sechage(cfg, a), bilan.sechage(cfg, b)
+    a, b, g3 = (bilan.matiere(cfg, p, v) for v in "abc")
+    sa, sb, sc = (bilan.sechage(cfg, x) for x in (a, b, g3))
     d = bilan.dimensionner(cfg)
     n = lambda v, k=1: f"{v:.{k}f}".replace(".", ",")
     W, H = 1500, 1000
@@ -33,10 +33,10 @@ def svg(cfg):
     X = [40 + i * pas for i in range(6)]
     am = cfg["stockage_amont"]
     bloc(X[0], y1, 1, "Stockage", f"Amont {d['amont_m3']:.0f} m³, {am['autonomie_h']} h", f"Tampon {cfg['silo_tampon']['volume_m3']} m³")
-    bloc(X[1], y1, 2, "Broyage", f"{d['nb_broyeurs']} broyeurs", f"{cfg['broyeur']['capacite_t_h']:g} t/h chacun")
+    bloc(X[1], y1, 2, "Broyage", f"{d['nb_broyeurs']} broyeurs + {cfg['broyeur']['secours']} secours", f"{cfg['broyeur']['capacite_t_h']:g} t/h chacun")
     bloc(X[2], y1, 3, "Mélange", f"{n(a['melange'])} t/h", "eau : variante b")
-    bloc(X[3], y1, 4, "Formation", "a : presses à rouleaux", "b : extrusion + disque")
-    bloc(X[4], y1, 5, "Séchage", f"a : {n(sa['kw'] / 1000, 2)} MW", f"b : {n(sb['kw'] / 1000, 2)} MW")
+    bloc(X[3], y1, 4, "Formation", "rouleaux, extrusion", "ou granulation")
+    bloc(X[4], y1, 5, "Séchage", f"a : {n(sa['kw'] / 1000, 2)}, c : {n(sc['kw'] / 1000, 2)} MW", f"b : {n(sb['kw'] / 1000, 2)} MW")
     bloc(X[5], y1, 6, "Refroidissement", "à contre-courant", f"{n(a['sortie_secheur'])} t/h")
     bloc(X[0], y2, 7, "Tamisage", f"{n(a['sortie_secheur'])} t/h entrants", f"{n(a['billes'])} t/h conformes")
     bloc(X[1], y2, 8, "Enrobage", f"guar {a['guar'] * 1000:.0f} kg/h", f"zéolite {a['zeolite'] * 1000:.0f} kg/h")
@@ -71,7 +71,7 @@ def svg(cfg):
     air = f"{d['aspiration_m3_h']:,}".replace(",", " ")
     o.append(f'<rect x="40" y="876" width="{W - 80}" height="62" fill="#f1f2f3" stroke="#c9ccce"/><text font-size="15" fill="#17181a"><tspan x="58" y="901" font-weight="600">13. Aspiration centrale</tspan> sur toutes les machines poussiéreuses : {air} m³/h vers un filtre à manches extérieur de {d["filtre_m2"]:.0f} m², avec évents d\'explosion.'
              f'<tspan x="58" y="925" font-weight="600">13. Détection d\'étincelles</tspan> et extinction automatique à l\'eau sur les convoyeurs et à l\'entrée du filtre.</text>')
-    lim = min(bilan.debit_max(cfg, "b", d["secheur_surface"]).values())
-    o.append(f'<text x="40" y="962" font-size="15" fill="#17181a"><tspan font-weight="600">Variante b :</tspan> elle demande une réhumidification à {cfg["formation"]["b_extrusion"]["humidite_pate"] * 100:.0f} % et beaucoup plus de chaleur. Avec ce sécheur, elle plafonne à environ {n(lim)} t/h.</text>')
+    x = {v: n(bilan.maximum(cfg, d, v)[0]) for v in "abc"}
+    o.append(f'<text x="40" y="962" font-size="15" fill="#17181a"><tspan font-weight="600">Débit maximal calculé :</tspan> variante a {x["a"]} t/h (à prouver par un essai), variante b {x["b"]} t/h (chaleur et sécheur), variante c {x["c"]} t/h (farine trop humide pour granuler à plein débit).</text>')
     o.append('<text x="40" y="986" font-size="14" fill="#5d6064">Étude de concept, non certifiée pour la fabrication.</text></svg>')
     return "\n".join(o)

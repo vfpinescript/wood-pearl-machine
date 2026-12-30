@@ -9,6 +9,7 @@ projet:
 capacite:
   nominale_t_h: 5.0
   mecanique_t_h: 6.0            # sert à dimensionner les machines
+  auxiliaires_t_h: 7.0          # mélangeur, refroidisseur, enrobeuse et doseurs
   production_annuelle_t: 25000
 
 produit:
@@ -30,7 +31,7 @@ procede:
   bavures_presse: 0.10          # variante a : part renvoyée au mélangeur sous les presses
 
 formation:
-  variante: a                   # a = presses à rouleaux ; b = extrusion + sphéronisation
+  variante: a                   # a = presses à rouleaux ; b = extrusion + sphéronisation ; c = granulation + sphéronisation
   a_presse:
     nombre: 2
     largeur_rouleau: 600
@@ -46,6 +47,14 @@ formation:
     charge_kg: 150              # par cycle et par sphéroniseur
     cycle_min: 5
 
+  c_granulation:                # filière annulaire, puis les mêmes sphéroniseurs que la variante b
+    nombre: 2
+    puissance_kw: 280
+    debit_sec_t_h: 4.0          # par presse, bois à 10-12 % d'humidité (bas de la plage 4-4,5 d'un fabricant, modèle de 280 kW)
+    facteur_humidite: 0.61      # à 17 % d'humidité : 1,1 t/h au lieu de 1,8 selon un autre fabricant
+    humidite_sechee: 0.11       # humidité visée si la farine était séchée avant
+    fines_tamis: 0.12           # plus de fines, à cause de l'arrondi des granulés (hypothèse)
+
 stockage_amont:
   mode: silos                   # silos = réception + stockage 24 h ; liaison_directe = depuis une ligne de pellets existante
   autonomie_h: 24
@@ -58,6 +67,7 @@ silo_tampon:
 
 broyeur:
   capacite_t_h: 2.0
+  secours: 1                    # installés en plus du nombre nécessaire
   energie_kwh_t: 18
 
 secheur:
@@ -94,9 +104,8 @@ tamis:
   capacite_t_h: 8.0             # billes entrantes ; règle la largeur des grilles
   charge_t_h_m2: 2.1            # par m² de grille (hypothèse)
 
-reserves:                       # emplacements vides, marqués au sol
+reserves:                       # emplacement vide, marqué au sol
   presse_3: {x: 17900, y: 12430}      # variante a seulement ; même origine que les machines
-  broyeur_5: {x: 1500, y: 18380}
 
 magasin_cartons:                # boîtes livrées à plat, sur palettes Europe
   palettes_par_niveau: 5
@@ -132,6 +141,7 @@ implantation:
   stockage_amont: -13500        # axe des silos
   silo_tampon: -5200            # axe du silo
   broyeurs: [1500, 4900]        # deux colonnes de broyeurs
+  broyeur_secours: {x: 3785, y: 18380}
   melangeur: 8960
   formation: 13800
   spheroniseurs: 17980           # variante b seulement

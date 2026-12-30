@@ -6,7 +6,7 @@ import numpy as np
 from common import bilan
 from common.config import avec, charger
 from machines import (m01_reception_silo as m01, m02_broyeur as m02, m03_melangeur as m03, m04a_presse_rouleaux as m04a,
-                      m04b_extrusion_spheronisation as m04b, m05_secheur as m05, m06_refroidisseur as m06, m07_tamis as m07, m08_enrobeuse as m08, m08b_big_bags as m08b,
+                      m04b_extrusion_spheronisation as m04b, m04c_granulation as m04c, m05_secheur as m05, m06_refroidisseur as m06, m07_tamis as m07, m08_enrobeuse as m08, m08b_big_bags as m08b,
                       m09_remplissage as m09, m09a_formeuse_cartons as m09a, m10_regroupeuse as m10, m11_palettiseur as m11, m12_convoyeurs as t, m13_aspiration as m13,
                       m13b_etincelles as m13b, m14_hall as m14, m15_laboratoire as m15, m16_reserves as m16)
 
@@ -29,7 +29,7 @@ class Pose:
         return (e[0] + self.x, e[1] + self.x, e[2] + self.y, e[3] + self.y, e[4], e[5])
 
     def present(self, variante, amont):
-        return self.variante in (None, variante) and self.amont in (None, amont)
+        return (self.variante is None or variante in self.variante) and self.amont in (None, amont)
 
 
 class Ligne:
@@ -50,7 +50,7 @@ class Ligne:
         cfg, d, I, h = self.cfg, self.d, self.cfg["implantation"], self.cfg["hall"]
         y1, y2 = h["y_rangee_1"], h["y_rangee_2"]
         S, D = dict(amont="silos"), dict(amont="liaison_directe")
-        A, B = dict(variante="a"), dict(variante="b")
+        A, B, C, BC = (dict(variante=v) for v in ("a", "b", "c", "bc"))
 
         # ---------- machines, dans l'ordre du flux ----------
         fos = self.ajoute(m01.fosse(cfg, d), I["fosse_reception"], y1, "Réception", **S)
@@ -62,6 +62,7 @@ class Ligne:
         nl = -(-n // len(I["broyeurs"]))
         ybs = [y1 + (j - (nl - 1) / 2) * 3200 for j in range(nl)]
         broyeurs = [self.ajoute(bro, I["broyeurs"][k % len(I["broyeurs"])], ybs[k // len(I["broyeurs"])], "Broyeurs") for k in range(n)]
+        bs = [self.ajoute(bro, I["broyeur_secours"]["x"] + k * 2600, I["broyeur_secours"]["y"], "Broyeurs") for k in range(cfg["broyeur"]["secours"])]
         mel = self.ajoute(m03.construire(cfg, d), I["melangeur"], y1, "Mélangeur")
         pre = m04a.construire(cfg, d)
         pre.detail = "detail_moule"
@@ -70,7 +71,7 @@ class Ligne:
         presses = [self.ajoute(pre, I["formation"], y1 + (k - (np_ - 1) / 2) * 2 * ecart, "Presses à rouleaux", **A) for k in range(np_)]
         ext, ne = m04b.extrudeuse(cfg, d), cfg["formation"]["b_extrusion"]["nombre_extrudeuses"]
         extr = [self.ajoute(ext, I["formation"], y1 + (k - (ne - 1) / 2) * 2 * ecart, "Extrudeuses", **B) for k in range(ne)]
-        sph = self.ajoute(m04b.spheroniseurs(cfg, d), I["spheroniseurs"], y1, "Sphéroniseurs", **B)
+        sph = self.ajoute(m04b.spheroniseurs(cfg, d), I["spheroniseurs"], y1, "Sphéroniseurs", **BC)
         sec = self.ajoute(m05.construire(cfg, d), I["secheur"], y1, "Sécheur")
         ref = self.ajoute(m06.construire(cfg, d), I["refroidisseur"], y1, "Refroidisseur")
         tam = self.ajoute(m07.construire(cfg, d), I["tamis"], y2, "Tamis")
@@ -88,10 +89,11 @@ class Ligne:
         self.ajoute(m14.utilites(cfg, d), I["utilites"], 0, "Électricité et air")
         gre = self.ajoute(m13b.groupe(cfg, d), I["groupe_extinction"], h["largeur"], "Extinction")
         R = cfg["reserves"]
-        self.ajoute(m16.reserve("reserve_broyeur", "Emplacement réservé, broyeur de secours", 2, bro, "Place pour un broyeur de plus, utilisable si un autre est à l'arrêt",
-                                {"À ajouter": "une vis d'alimentation depuis la vis de répartition, et une vis de sortie"}), R["broyeur_5"]["x"], R["broyeur_5"]["y"], "Réservé : broyeur de secours")
         self.ajoute(m16.reserve("reserve_presse", "Emplacement réservé, 3e presse à rouleaux", 4, pre, "Place pour une presse de plus, à décider après l'essai de pressage",
                                 {"À ajouter": "une prolongation de la vis d'amenée et une bande de sortie", "Condition": "variante a seulement"}), R["presse_3"]["x"], R["presse_3"]["y"], "Réservé : 3e presse", **A)
+        gra = m04c.construire(cfg, d, dict(ext.ports))
+        for p in extr:
+            self.ajoute(gra, p.x, p.y, "Presses à granuler", **C)
         fil = self.ajoute(m13.filtre(cfg, d), I["filtre"], h["largeur"] + 3600, "Filtre à manches")
 
         # ---------- farine : réception → silo tampon ----------
@@ -127,7 +129,11 @@ class Ligne:
         yb = [p.port("sortie")[1] for p in broyeurs]
         xb = [p.port("bavures")[0] for p in presses]
         l = 170
-        can = [(min(xs) - l, xe3 + 400, y1 - l, y1 + l)] + [(x - l, x + l, a, b) for x in sorted(set(xs)) for a, b in ((min(yb) - l, y1 - l), (y1 + l, max(yb) + l))]
+        sorties = [p.port("sortie") for p in broyeurs + bs]
+        can = [(min(xs) - l, xe3 + 400, y1 - l, y1 + l)]
+        for x in sorted({q[0] for q in sorties}):
+            ys = [q[1] for q in sorties if q[0] == x]
+            can += [(x - l, x + l, min(ys) - l, y1 - l)] * (min(ys) < y1) + [(x - l, x + l, y1 + l, max(ys) + l)] * (max(ys) > y1)
         can_b = [(xe3 + 400, max(xb) + l, y1 - l, y1 + l)] + [(max(xb) - l, max(xb) + l, a, b) for a, b in ((y1 - ecart - l, y1 - l), (y1 + l, y1 + ecart + l))]
         self.lien(t.caniveau("caniveau_broyeurs", "Vis de collecte des broyeurs", can, None, "Ramène la farine broyée vers le mélangeur", 5.5))
         self.lien(t.caniveau("caniveau_bavures", "Vis de retour des bavures", can_b, None, "Renvoie les bavures des presses au mélangeur", 4), **A)
@@ -142,7 +148,7 @@ class Ligne:
         self.lien(t.vis("vis_melange", "Vis de sortie du mélangeur", (sm[0] - 220, y1, 560), (xe4 - 330, y1, 560), 170, 3, "Relie le mélangeur à l'élévateur", sol=True))
         self.lien(t.goulottes("goul_melange", "Goulotte de sortie du mélangeur", [((sm[0], y1, sm[2] + 20), (sm[0], y1, 700))], 130, "Chute vers la vis"))
         q = el4.port("sortie")
-        for suf, mach, opt in (("a", presses, A), ("b", extr, B)):
+        for suf, mach, opt in (("a", presses, A), ("b", extr, BC)):
             es = [p.port("entree") for p in mach]
             xf, z1 = es[0][0], 5080
             self.lien(t.vis(f"vis_amenee_{suf}", "Vis d'amenée", (q[0] + 20, y1, z1), (xf + 200, y1, z1), 160, 3, "Amène le mélange au-dessus des machines", supports=(.6,), moteur="fin"), **opt)
@@ -162,12 +168,12 @@ class Ligne:
         se = [p.port("sortie") for p in extr]
         for i, p in enumerate(se):
             s = 1 if p[1] < y1 else -1
-            self.lien(t.bande(f"bande_extrudeuse_{i + 1}", f"Bande de sortie d'extrudeuse {i + 1}", (p[0] + 560, p[1], 420), (p[0] + 560, y1 - s * 380, 420), 400, "Reprend la pâte coupée", 0.75, sol=True, moteur_fin=False), **B)
-        self.lien(t.goulottes("goul_extrudeuses", "Goulottes des extrudeuses", [((p[0], p[1], p[2]), (p[0] + 520, p[1], 440)) for p in se], 60, "Glissière vers la bande"), **B)
+            self.lien(t.bande(f"bande_extrudeuse_{i + 1}", f"Bande de sortie de formation {i + 1}", (p[0] + 560, p[1], 420), (p[0] + 560, y1 - s * 380, 420), 400, "Reprend la pâte ou les granulés coupés", 0.75, sol=True, moteur_fin=False), **BC)
+        self.lien(t.goulottes("goul_extrudeuses", "Goulottes de sortie de formation", [((p[0], p[1], p[2]), (p[0] + 520, p[1], 440)) for p in se], 60, "Glissière vers la bande"), **BC)
         pe = sph.port("entree")
-        self.lien(t.elevateur_z("z_spheroniseurs", "Élévateur en Z des sphéroniseurs", (se[0][0] + 560, y1, 335), se[0][0] + 1130, pe[2] + 420, pe, "Alimente les sphéroniseurs", charge=290), **B)
+        self.lien(t.elevateur_z("z_spheroniseurs", "Élévateur en Z des sphéroniseurs", (se[0][0] + 560, y1, 335), se[0][0] + 1130, pe[2] + 420, pe, "Alimente les sphéroniseurs", charge=290), **BC)
         ps_ = sph.port("sortie")
-        self.lien(t.elevateur_z("z_secheur_b", "Élévateur en Z du sécheur", (ps_[0] + 240, y1, 200 + 135), xv, es_[2] + 330, es_, "Dépose les billes humides dans le sécheur"), **B)
+        self.lien(t.elevateur_z("z_secheur_b", "Élévateur en Z du sécheur", (ps_[0] + 240, y1, 200 + 135), xv, es_[2] + 330, es_, "Dépose les billes humides dans le sécheur"), **BC)
         ss, er = sec.port("sortie"), ref.port("entree")
         self.lien(t.elevateur_z("z_refroidisseur", "Élévateur en Z du refroidisseur", (ss[0] - 100, y1, 335), I["refroidisseur"] - 480, er[2] + 420, er, "Amène les billes sèches au refroidisseur"))
 
@@ -200,10 +206,10 @@ class Ligne:
 
         # ---------- aspiration et air chaud ----------
         q = d["aspiration"]
-        comm = [(p.port("asp"), q["broyeurs"] / n) for p in broyeurs] + [(mel.port("asp"), q["melangeur"]), (ref.port("asp"), q["refroidisseur"]), (tam.port("asp"), q["tamis"]),
+        comm = [(p.port("asp"), q["broyeurs"] / n) for p in broyeurs + bs] + [(mel.port("asp"), q["melangeur"]), (ref.port("asp"), q["refroidisseur"]), (tam.port("asp"), q["tamis"]),
                 (enr.port("asp"), q["enrobeuse"]), (rem.port("asp"), q["remplissage"])]
         xf = 12750
-        for suf, mach, opt in (("a", presses, A), ("b", extr, B)):
+        for suf, mach, opt in (("a", presses, A), ("b", extr, BC)):
             r = m13.reseau(cfg, d, comm + [(p.port("asp"), q["formation"] / len(mach)) for p in mach], xf, fil.port("entree"))
             r.ident = f"reseau_aspiration_{suf}"
             self.lien(r, **opt)
@@ -217,6 +223,12 @@ class Ligne:
         self.points_etincelles = [("silo tampon", m01.X_ELEVATEUR, ya, 1500, 4300), ("broyeurs", xe3, ya, 1400, 3500), ("mélangeur", xe4, ya, 1500, 4000),
                                   ("sécheur", x_ref, y1 - 210, 900, 3200), ("refroidisseur", x_tr, y1 - 210, 900, 4200)]
         self.lien(m13b.detection(cfg, d, self.points_etincelles, (xf, z_asp, rayon, 11900, h["largeur"] - 1700), ym, gre.port("eau")[0]), etiquette="Détection d'étincelles")
+
+        # ---------- alimentation du broyeur de secours ----------
+        for k, p in enumerate(bs):
+            e, zv = p.port("entree"), 4230
+            self.lien(t.vis(f"vis_secours_{k + 1}", "Vis du broyeur de secours", (e[0], y1 - 180, zv), (e[0], e[1] + 180, zv), 115, 2.2, "Amène la farine au broyeur de secours", supports=(.45, .9)))
+            self.lien(t.goulottes(f"goul_secours_{k + 1}", "Goulottes du broyeur de secours", [((e[0], y1, zb - 160), (e[0], y1, zv + 120)), ((e[0], e[1], zv - 110), e)], 100, "Alimente le broyeur de secours"))
 
         # ---------- bâtiment ----------
         self.ajoute(m14.hall(cfg, d, [(a, b, c_, e) for a, b, c_, e in can + can_b] + [(xe3 - 340, xe3 + 340, y1 - 220, y1 + 220)]))
@@ -245,7 +257,7 @@ class Ligne:
         for i, p in enumerate(extr):
             a = p.port("entree")
             F([(xe4, y1, 5250), (a[0], y1, 5080), (a[0], y1, 4560), (a[0], a[1], 4560), a, (a[0], a[1], 1150), (se[i][0], a[1], 1150), se[i], (se[i][0] + 560, a[1], 430), (se[i][0] + 560, y1, 430),
-               (se[i][0] + 1130, y1, 200), (se[i][0] + 1130, y1, pe[2] + 600), (pe[0], y1, pe[2] + 600), pe, (pe[0], a[1] - 300, 2060), (pe[0], a[1] - 300, 950), (sph.x + 1700, a[1] - 300, 400), (sph.x + 1700, y1, 400), ps_, (xv, y1, 200), (xv, y1, es_[2] + 540), (es_[0], y1, es_[2] + 540), es_], bois, **B)
+               (se[i][0] + 1130, y1, 200), (se[i][0] + 1130, y1, pe[2] + 600), (pe[0], y1, pe[2] + 600), pe, (pe[0], a[1] - 300, 2060), (pe[0], a[1] - 300, 950), (sph.x + 1700, a[1] - 300, 400), (sph.x + 1700, y1, 400), ps_, (xv, y1, 200), (xv, y1, es_[2] + 540), (es_[0], y1, es_[2] + 540), es_], bois, **BC)
         z = lambda k: 700 + 500 + (cfg["secheur"]["nombre_etages"] - 1 - k) * 1080 + 170
         lb, pts = d["secheur_long_bande"], [es_]
         for k in range(cfg["secheur"]["nombre_etages"]):
@@ -277,7 +289,7 @@ class Ligne:
         """
         faits, lignes = [], []
         for f in self.flux:
-            if not f["matiere"] or f.get("variante", variante) != variante or f.get("amont", amont) != amont:
+            if not f["matiere"] or variante not in f.get("variante", variante) or f.get("amont", amont) != amont:
                 continue
             suite = []
             for a, b in zip(f["pts"], f["pts"][1:]):
@@ -332,7 +344,7 @@ class Ligne:
                 else:
                     r[-1] = max(r[-1], b)
             return [round(v) for v in r + ([fin] if fin > r[-1] + 1 else [])]
-        fond = [p for p in dedans if emp(p)[2] < y1 < emp(p)[3] or (p.m.ident in ("broyeur", "presse", "extrudeuse"))]
+        fond = [p for p in dedans if emp(p)[2] < y1 < emp(p)[3] or (p.m.ident in ("broyeur", "presse", "extrudeuse", "granuleuse") and abs(p.y - y1) < 3000)]
         avant = [p for p in dedans if emp(p)[2] < y2 < emp(p)[3]]
         r1 = (min(emp(p)[2] for p in fond), max(emp(p)[3] for p in fond))
         r2 = (min(emp(p)[2] for p in avant if p.m.ident != "stockage_palettes"), max(emp(p)[3] for p in avant if p.m.ident != "stockage_palettes"))

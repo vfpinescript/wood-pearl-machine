@@ -1,15 +1,21 @@
 """8. Enrobeuse à tambour rotatif, avec doseurs de gomme guar et de zéolite. Origine : bord gauche, axe y."""
 import math
+from common.bilan import moteur
 from common.forme import Machine
 
 
 def construire(cfg, d):
-    p, b = cfg["produit"], d["a"]
-    m = Machine("enrobeuse", "Enrobeuse à tambour", 8, role="Dépose à froid la gomme guar et la zéolite", masse_kg=3200, kw=11.3, origine="Chine ou Europe",
-                prix_keur=(35, 90), specs={"Tambour": "Ø 1,4 × 3,4 m, incliné de 2°", "Gomme guar": f"{b['guar'] * 1000:.0f} kg/h ({p['guar'] * 100:g} %)",
+    p, b = cfg["produit"], d["aux"]["a"]
+    R = round(700 * math.sqrt(d["ratio_aux"]) / 10) * 10          # même longueur, tambour plus gros
+    if R > 770:
+        raise ValueError("Tambour trop gros pour son châssis : réduire capacite.auxiliaires_t_h")
+    kw = moteur(6.5 * d["ratio_aux"])
+    m = Machine("enrobeuse", "Enrobeuse à tambour", 8, role="Dépose à froid la gomme guar et la zéolite", masse_kg=3500, kw=kw + 3.8, origine="Chine ou Europe",
+                prix_keur=(40, 100), specs={"Tambour": f"Ø {2 * R / 1000:.1f} × 3,4 m, incliné de 2°", "Gomme guar": f"{b['guar'] * 1000:.0f} kg/h ({p['guar'] * 100:g} %)",
                                           "Zéolite": f"{b['zeolite'] * 1000:.0f} kg/h ({p['zeolite'] * 100:g} %)",
-                                          "Brumisation": f"{b['brumisation'] * 1000:.0f} L/h d'eau pour l'adhérence (hypothèse)", "Doseurs": "alimentés depuis les big bags", "Débits": "donnés à la capacité mécanique"})
-    x0, L, R, z0 = 720, 3400, 700, 1420
+                                          "Brumisation": f"{b['brumisation'] * 1000:.0f} L/h d'eau pour l'adhérence (hypothèse)", "Doseurs": "alimentés depuis les big bags", "Débits": f"donnés pour {cfg['capacite']['auxiliaires_t_h']:g} t/h de produit fini"})
+    x0, L, z0 = 720, 3400, 1420
+    dz = math.sqrt((R + 185) ** 2 - 470 ** 2) - 10          # galets tangents aux bandages
     a = math.radians(2)
     ax = (math.cos(a), 0, -math.sin(a))
     P = lambda t: (x0 + t * ax[0], 0, z0 + t * ax[2])
@@ -18,8 +24,8 @@ def construire(cfg, d):
         m.cyl("Bandage", P(t), ax, R + 55, 130, "inox")
         for s in (-1, 1):
             q = P(t)
-            m.cyl("Galet", (q[0], s * 470, q[2] - 740), ax, 130, 130, "sombre")
-            m.boite("Palier de galet", q[0] - 80, q[0] + 210, s * 470 - 110, s * 470 + 110, 400, q[2] - 800, "chassis")
+            m.cyl("Galet", (q[0], s * 470, q[2] - dz), ax, 130, 130, "sombre")
+            m.boite("Palier de galet", q[0] - 80, q[0] + 210, s * 470 - 110, s * 470 + 110, 400, q[2] - dz - 60, "chassis")
     m.cyl("Couronne d'entraînement", P(1600), ax, R + 40, 90, "sombre")
     m.anneau("Carter de couronne", P(1560), ax, R + 110, R + 60, 170, "capot")
     m.boite("Châssis", 500, 4250, -680, -560, 200, 400, "chassis")
@@ -29,7 +35,7 @@ def construire(cfg, d):
         for y in (-680, 560):
             m.boite("Pied", x, x + 120, y, y + 120, 0, 200, "chassis")
     m.boite("Carter de pignon", 2230, 2530, -980, -700, 400, 1000, "capot")
-    m.moteur((2530, -840, 720), "x", 7.5)
+    m.moteur((2530, -840, 720), "x", kw)
     m.boite("Console moteur", 2250, 3150, -980, -680, 330, 400, "chassis")
     m.boite("Caisson d'entrée", 50, x0 + 40, -620, 620, 700, 2150, "capot")
     m.boite("Pied de caisson", 100, 600, -500, 500, 0, 700, "chassis")

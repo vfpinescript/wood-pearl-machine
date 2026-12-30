@@ -85,7 +85,7 @@ progress{width:240px;height:4px;accent-color:var(--rep)}
 @media(max-width:760px){
 body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 header{padding:8px 12px;gap:6px 8px}h1{flex:1 1 100%}h1 small{font-size:13px}
-.seg span{display:none}.seg{flex:1 1 40%}.seg div{flex:1}.seg button{flex:1;padding:0 6px;font-size:13px;line-height:1.15}
+.seg span{display:none}.seg{flex:1 1 100%}.seg div{flex:1}.seg button{flex:1;padding:0 6px;font-size:13px;line-height:1.15}
 main,#outils{grid-column:1}main{grid-row:2;display:flex;flex-direction:column}#zone{flex:1;height:auto;min-height:0}#outils{grid-row:3;border:0;border-top:1px solid var(--trait)}
 #outils .nom{display:block;font-weight:600}
 #liste{display:none;grid-row:2;grid-column:1;z-index:5;border:0}#liste.ouv{display:block}
@@ -99,7 +99,7 @@ main,#outils{grid-column:1}main{grid-row:2;display:flex;flex-direction:column}#z
 <body>
 <header>
 <h1>Ligne de production Wood Pearl<small id="sous"></small></h1>
-<div class="seg"><span>Formation des billes</span><div id="variante" role="group" aria-label="Formation des billes"><button data-v="a">Presses à rouleaux</button><button data-v="b">Extrusion</button></div></div>
+<div class="seg"><span>Formation des billes</span><div id="variante" role="group" aria-label="Formation des billes"><button data-v="a">Presses à rouleaux</button><button data-v="b">Extrusion</button><button data-v="c">Granulation</button></div></div>
 <div class="seg"><span>Arrivée de farine</span><div id="amont" role="group" aria-label="Arrivée de farine"><button data-v="silos">Silos 24 h</button><button data-v="liaison_directe">Liaison directe</button></div></div>
 </header>
 <nav id="liste" aria-label="Nomenclature"></nav>
@@ -225,7 +225,7 @@ function parois(){const p=cam.position,[L,W,H]=D.hall,v={murav:p.z<0,murar:p.z>-
 /* ---------- état → scène ---------- */
 const o_avant=d=>(d.y>=0&&d.y<8000&&d.y>0)||/^(bande_transfert_[23]|goul_tamis|couloir|z_remp|rouleaux|utilites|retour_fines|stockage_pal|reseau|big_bags|magasin|labo|transfert|chariot)/.test(d.m);
 const enPlan=d=>!/^(reseau|detection|transfert_|retour_fines|cheminees)/.test(d.m);
-const actif=d=>(!d.variante||d.variante==etat.variante)&&(!d.amont||d.amont==etat.amont);
+const actif=d=>(!d.variante||d.variante.includes(etat.variante))&&(!d.amont||d.amont==etat.amont);
 let modeEtape=false;
 function appliquer(){
  if(modeEtape!=etat.etapes){modeEtape=etat.etapes;for(const m of Object.values(modeles))for(const e of m.t)e.g.setAttribute('color',modeEtape?e.g.userData.e:e.g.userData.c)}
@@ -305,7 +305,7 @@ function ouvrirPlan(){etat.isole=null;etat.fond=false;etat.plan=true;etat.choix=
  orth.position.set((x0+x1)/2,100,-cy);ctlP.target.set((x0+x1)/2,0,-cy);orth.updateProjectionMatrix();ctlP.update();vol=null;cartouche();sale=true}
 function fermerPlan(){if(!etat.plan)return;etat.plan=false;cam=persp;ctlP.enabled=false;ctl.enabled=true}
 function cartouche(){const c=$('cart'),p=D.projet;c.hidden=!etat.plan;if(!etat.plan)return;c.textContent='';const m=ech(),b=(k,t,cl)=>{const e=cr('div',undefined,c,cl);cr('small',k,e);e.append(t);return e};
- b('Projet',p.nom);b('Client',p.client);b('Plan',"Plan d'implantation, "+(etat.variante=='a'?'variante a':'variante b'),'t');
+ b('Projet',p.nom);b('Client',p.client);b('Plan',"Plan d'implantation, "+'variante '+etat.variante,'t');
  b('Échelle à l’écran','1:'+Math.round(1000/m/MM),'b e');b('Date',p.date,'b e');
  const u=[1,2,5,10].findLast(q=>q*m<=74)||1,l=u*m,e=b('Barre d’échelle','','b'),g=document.createElementNS(NS,'svg');g.setAttribute('width','100%');g.setAttribute('height','15');g.innerHTML=`<path d="M0 1v6h${l.toFixed(1)}V1" fill="none" stroke="#1d2023"/><text x="${(l+5).toFixed(1)}" y="9" font-size="12" fill="#1d2023">${u} m</text>`;e.append(g);
  b('Statut',p.statut,'d')}

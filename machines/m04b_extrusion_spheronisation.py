@@ -52,10 +52,10 @@ def spheroniseurs(cfg, d):
     """Groupe de sphéroniseurs, sur deux colonnes, avec convoyeur de collecte central."""
     p = cfg["formation"]["b_extrusion"]
     n, D = d["nb_spheroniseurs"], p["diametre_disque"]
-    m = Machine("spheroniseurs", f"Groupe de {n} sphéroniseurs (variante b)", 4, role="Arrondit les bouts de pâte sur un disque strié tournant",
+    m = Machine("spheroniseurs", f"Groupe de {n} sphéroniseurs (variantes b et c)", 4, role="Arrondit la pâte ou les granulés sur un disque strié tournant",
                 masse_kg=950 * n + 900, kw=11.0 * n + 3, kw_absorbe=6.5 * n + 2, origine="Chine ou Europe", prix_keur=(25 * n, 60 * n),
                 specs={"Disques": f"{n} × Ø {D} mm", "Capacité": f"{d['capacite_spheroniseur']:.1f} t/h par disque (hypothèse)",
-                       "Cycle": f"{p['charge_kg']} kg en {p['cycle_min']} min"})
+                       "Cycle": f"{p['charge_kg']} kg en {p['cycle_min']} min", "À valider": "débit et arrondi sur du bois : aucune référence trouvée"})
     nl = math.ceil(n / 2)
     pasy = D + 380
     prof = nl * pasy
