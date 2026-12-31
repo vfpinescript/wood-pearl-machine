@@ -86,10 +86,21 @@ def kwh_par_kg(cfg, recuperation=None):
     return utile + (q - utile) * (1 - s["part_recirculee"]) * (1 - s["efficacite_echangeur"])
 
 
+def chaleur_billes(cfg, m, recuperation=None):
+    """(chaleur donnée par les billes à l'eau, gain net au séchage) en kW.
+
+    L'eau préchauffe l'air neuf avant l'échangeur d'air. Celui-ci voit un air moins froid et récupère donc moins : seule la part qu'il n'aurait pas reprise est gagnée.
+    """
+    r, s = cfg["refroidisseur"], cfg["secheur"]
+    q = m["sortie_secheur"] / 3.6 * r["chaleur_massique"] * (r["temperature_entree"] - r["temperature_sortie"])
+    rec = s["recuperation"] if recuperation is None else recuperation
+    return (q, q * (1 - s["efficacite_echangeur"])) if rec else (q, 0.0)
+
+
 def sechage(cfg, m, recuperation=None):
-    """Chaleur, air et bois nécessaires au séchage."""
+    """Chaleur, air et bois nécessaires au séchage, l'eau chaude du refroidisseur déduite."""
     s, c, b = cfg["secheur"], cfg["cogeneration"], cfg["chaudiere"]
-    kw = m["eau_evaporee"] * 1000 * kwh_par_kg(cfg, recuperation)
+    kw = m["eau_evaporee"] * 1000 * kwh_par_kg(cfg, recuperation) - chaleur_billes(cfg, m, recuperation)[1]
     cogen = min(kw, c["puissance_mw"] * 1000)
     appoint = kw - cogen
     air = m["eau_evaporee"] * 1000 / s["absorption_kg_kg"]                    # kg/h d'air à travers les bandes
@@ -129,6 +140,26 @@ def vente_volume(cfg):
                 farine_ref_t=ref * par_t, economie_t=(ref - c["production_annuelle_t"]) * par_t)
 
 
+def capacite_broyeur(cfg):
+    """Débit d'un broyeur, en t/h : celui de la fiche, ou moins si l'énergie mesurée à l'essai est plus forte."""
+    b = cfg["broyeur"]
+    return min(b["capacite_t_h"], b["puissance_kw"] / cfg["essai"]["energie_broyage_kwh_t"])
+
+
+def echangeur_plaques(cfg, m):
+    """Surface et volume de l'échangeur à plaques pour le débit m. Conduction dans un lit qui descend entre deux plaques froides."""
+    r = cfg["refroidisseur"]
+    q = chaleur_billes(cfg, m)[0]
+    h = math.pi ** 2 / 4 * r["conductivite_vrac"] / (r["ecart_plaques"] / 2000) * 0.85            # W/m²/K ; 15 % retirés pour le contact
+    a, b = r["temperature_entree"] - r["eau_sortie"], r["temperature_sortie"] - r["eau_entree"]   # contre-courant
+    dt = (a - b) / math.log(a / b) if abs(a - b) > 1e-6 else a
+    A = q * 1000 / h / dt
+    pas, cote = (r["ecart_plaques"] + r["epaisseur_plaque"]) / 1000, r["cote"] / 1000
+    n = int(cote / pas)                                                                          # plaques
+    haut = math.ceil(A / (2 * n * (cote - .1)) * 20) / 20                                         # au pas de 50 mm
+    return dict(kw=q, h=h, dt=dt, surface_m2=A, plaques=n, hauteur=haut * 1000, surface_dessinee=2 * n * (cote - .1) * haut, volume_billes=n * r["ecart_plaques"] / 1000 * (cote - .1) * haut, eau_m3_h=q / 4.19 / (r["eau_sortie"] - r["eau_entree"]) * 3.6)
+
+
 def dimensionner(cfg):
     """Tailles et puissances des machines, à la capacité mécanique."""
     deriver(cfg)
@@ -136,9 +167,10 @@ def dimensionner(cfg):
     a = matiere(cfg, P, "g")
     d = {"a": a, "n": matiere(cfg, cfg["capacite"]["nominale_t_h"], "g"), "x": matiere(cfg, X, "g"), "p": matiere(cfg, P, "p")}
     rho = e["densite_vrac_kg_l"]
-    d["nb_broyeurs"] = math.ceil(a["farine"] / cfg["broyeur"]["capacite_t_h"] - 1e-9)
-    d["nb_broyeurs_installes"] = d["nb_broyeurs"] + cfg["broyeur"]["secours"]
-    d["kw_broyeur"] = moteur(cfg["broyeur"]["capacite_t_h"] * e["energie_broyage_kwh_t"] * 1.1)
+    d["capacite_broyeur"] = capacite_broyeur(cfg)
+    d["nb_broyeurs"] = math.ceil(a["farine"] / d["capacite_broyeur"] - 1e-9)                      # nécessaires
+    d["nb_broyeurs_installes"] = cfg["broyeur"]["nombre"]
+    d["kw_broyeur"] = cfg["broyeur"]["puissance_kw"]
 
     # Assiettes
     s, n = cfg["formation"]["assiettes"], cfg["formation"]["assiettes"]["nombre"]
@@ -192,18 +224,23 @@ def dimensionner(cfg):
     par_pal = int(q["longueur"] // Lp) * int(q["largeur"] // lp) * int(c["hauteur_pile"] / (2 * b["epaisseur_carton"]))
     npal = c["palettes_par_niveau"] * c["niveaux"]
     d["cartons"] = dict(par_palette=par_pal, palettes=npal, autonomie_h=par_pal * npal / (n["boites_min"] * 60))
+    q = cfg["emballage"]["colis"]                       # caisses livrées à plat, deux piles sur une palette de 1 200 × 1 000 mm
+    par = 2 * int(c["hauteur_pile"] / (2 * q["epaisseur_carton"]))
+    d["caisses"] = dict(a_plat=(q["longueur"] + q["largeur"], q["hauteur"] + q["largeur"], 2 * q["epaisseur_carton"]), par_palette=par, palettes_jour=n["colis_h"] * 24 / par, an=n["colis_h"] * cfg["capacite"]["production_annuelle_t"] / n["produit"])
+    d["stockage"] = stockage_auto(cfg, d)
     bb = cfg["big_bags"]
     d["big_bags"] = dict(guar_h=bb["guar_kg"] / (n["guar"] * 1000), zeolite_h=bb["zeolite_kg"] / (n["zeolite"] * 1000))
 
     # Volumes de billes finies, à la capacité des auxiliaires
     d["m3_h"] = d["x"]["produit"] / rho
     d["ratio_volume"] = d["m3_h"] / 12.0                 # les premières formes étaient dessinées pour 6 t/h à 0,50 kg/L
-    # Refroidisseur : 10 min de séjour ; enrobeuse : 4 min, 18 % de remplissage
-    d["refroidisseur_m3"] = d["m3_h"] * 10 / 60
+    # Refroidisseur : échangeur à plaques ; enrobeuse : 4 min, 18 % de remplissage
+    d["echangeur"] = echangeur_plaques(cfg, d["x"])
+    d["refroidisseur_m3"] = d["echangeur"]["volume_billes"]
     d["enrobeuse_m3"] = d["m3_h"] * 4 / 60 / 0.18
 
     # Aspiration : débits par point, en m³/h
-    d["aspiration"] = {"broyeurs": 3500 * d["nb_broyeurs"], "melangeur": 1000, "formation": 2500, "refroidisseur": int(round(1250 * X, -2)), "tamis": 3000, "enrobeuse": 2000,
+    d["aspiration"] = {"broyeurs": cfg["broyeur"]["air_m3_h"] * cfg["broyeur"]["nombre"], "melangeur": 1000, "formation": 2500, "refroidisseur": cfg["refroidisseur"]["air_balayage_m3_h"], "tamis": 3000, "enrobeuse": 2000,
                        "remplissage": 1500 * cfg["cadences"]["lignes"], "elevateurs et vis": 3000}
     q = sum(d["aspiration"].values())
     d["aspiration_m3_h"] = q
@@ -211,6 +248,17 @@ def dimensionner(cfg):
     d["kw_aspiration"] = moteur(q / 3600 * 3500 / 0.70 / 1000)
     d["conduit_principal_mm"] = 1000 * math.sqrt(4 * q / 3600 / cfg["aspiration"]["vitesse_conduits_m_s"] / math.pi)
     return d
+
+
+def stockage_auto(cfg, d):
+    """Places et cadence du transstockeur, en cycles doubles (une palette rangée et une sortie)."""
+    s, h, p = cfg["stockage_auto"], cfg["hall"], cfg["emballage"]["palette"]
+    n, t, pas = h["niveaux_rayonnage"], h["travees_rayonnage"], p["hauteur_chargee"] + 230
+    long = t * (3 * (p["largeur"] + 100) + 100) / 1000
+    trajet = max(2 / 3 * long / s["vitesse_m_s"], 2 / 3 * (n - 1) * pas / 1000 / s["levage_m_s"]) + 4        # s, avec les accélérations
+    cycle = 4 * s["temps_fourches_s"] + 3 * trajet + s["temps_mort_s"]
+    places = 2 * n * t * 3 - 2                                                                   # moins le poste d'entrée et celui de sortie
+    return dict(pas=pas, places=places, cycle_s=cycle, cycles_h=3600 / cycle, autonomie_h=places / d["n"]["palettes_h"], preparation_min=palettes_par_camion(cfg) * cycle / 60)
 
 
 def boite(cfg):
@@ -230,19 +278,20 @@ def limites(cfg, d, variante="g"):
     m, e, c, X, E = matiere(cfg, 1.0, variante), cfg["emballage"], cfg["cadences"], cfg["capacite"]["auxiliaires_t_h"], cfg["essai"]
     n = lambda v, k=0: f"{v:.{k}f}".replace(".", ",")
     kg, nl = e["boite"]["masse_kg"], c["lignes"]
-    colis, br, nb = e["colis"]["masse_kg"] / 1000, cfg["broyeur"]["capacite_t_h"], d["nb_broyeurs_installes"]
+    colis, br, nb = e["colis"]["masse_kg"] / 1000, d["capacite_broyeur"], d["nb_broyeurs_installes"]
     cog, ch = cfg["cogeneration"]["puissance_mw"] * 1000, d["chaudiere_kw"]
     q = lambda k: debit_max_chaleur(cfg, k, variante=variante)
     par = f"{nl} × "
-    r = [("Broyeurs, tous en marche", nb * br / m["farine"], f"{nb} × {br:g} t/h", True), ("Broyeurs, un en panne", (nb - 1) * br / m["farine"], f"{nb - 1} × {br:g} t/h", False),
-         ("Mélangeur", X, "débit demandé au fabricant", True), ("Refroidisseur", X, "débit demandé au fabricant", True), ("Enrobeuse et doseurs", X, "débit demandé au fabricant", True),
+    r = [("Broyeurs, tous en marche", nb * br / m["farine"], f"{nb} × {n(br, 1)} t/h, débit de la fiche, finesse non garantie", True), ("Broyeurs, un en panne", (nb - 1) * br / m["farine"], f"{nb - 1} × {n(br, 1)} t/h", False),
+         ("Mélangeur", X, "débit demandé au fabricant", True), ("Échangeur à plaques", X * d["echangeur"]["surface_dessinee"] / d["echangeur"]["surface_m2"], f"{n(d['echangeur']['surface_dessinee'])} m² de plaques, conduction à mesurer", True), ("Enrobeuse et doseurs", X, "débit demandé au fabricant", True),
          ("Sécheur, surface de bande", d["secheur_surface"] / sechage(cfg, m)["surface_m2"], f"{n(d['secheur_surface'])} m²", True),
          ("Chaleur, cogénération et chaudière", q(cog + ch), f"{n(cog / 1000, 1)} + {n(ch / 1000, 2)} MW", True), ("Chaleur, sans la chaudière", q(cog), f"{n(cog / 1000, 1)} MW, valeur à confirmer", False),
          ("Tamis final", cfg["tamis"]["capacite_t_h"] / m["sortie_secheur"], f"{n(cfg['tamis']['capacite_t_h'], 1)} t/h entrants", True),
          ("Formeuses de boîtes", nl * c["formeuse_boites_min"] * 60 * kg / 1000, par + f"{c['formeuse_boites_min']:g} boîtes/min de {n(kg, 1)} kg", True),
          ("Doseuses", nl * c["doseuse_boites_min"] * 60 * kg / 1000, par + f"{c['doseuse_boites_min']:g} boîtes/min de {n(kg, 1)} kg", True),
-         ("Regroupeuses", nl * c["regroupeuse_colis_h"] * colis, par + f"{c['regroupeuse_colis_h']} colis/h", True), ("Palettiseurs", nl * c["palettiseur_colis_h"] * colis, par + f"{c['palettiseur_colis_h']} colis/h", True),
+         ("Mise en caisse", nl * c["regroupeuse_colis_h"] * colis, par + f"{c['regroupeuse_colis_h']} colis/h", True), ("Palettiseurs", nl * c["palettiseur_colis_h"] * colis, par + f"{c['palettiseur_colis_h']} colis/h", True),
          ("Banderoleuses", nl * c["banderoleuse_palettes_h"] * colis * e["palette"]["colis"], par + f"{c['banderoleuse_palettes_h']} palettes/h", True),
+         ("Stockage automatique des palettes", d["stockage"]["cycles_h"] * colis * e["palette"]["colis"], f"{d['stockage']['cycles_h']:.0f} palettes/h, en entrée et en sortie", True),
          ("Conditionnement, une ligne arrêtée", (nl - 1) * c["palettiseur_colis_h"] * colis, f"{nl - 1} ligne sur {nl}", False)]
     if variante == "g":
         s = cfg["formation"]["assiettes"]

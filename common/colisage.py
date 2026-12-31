@@ -1,4 +1,4 @@
-"""Boîte, colis et palette, construits uniquement depuis config.yaml."""
+"""Boîte, caisse de trois boîtes (colis) et palette, construites uniquement depuis config.yaml."""
 
 
 def dessin_boite(m, cfg, x, y, z, ouverte=False, coul="carton"):
@@ -12,15 +12,32 @@ def dessin_boite(m, cfg, x, y, z, ouverte=False, coul="carton"):
             m.boite("Rabat", x + s * l / 2 - 1.5, x + s * l / 2 + 1.5, y - L / 2, y + L / 2, z + h, z + h + 60, "carton2")
 
 
-def dessin_colis(m, cfg, x, y, z, tourne=False):
-    """Colis centré en (x, y) : boîtes côte à côte. Longueur selon x, ou selon y si tourne."""
-    b, n = cfg["emballage"]["boite"], cfg["emballage"]["boites_par_colis"]
-    for i in range(n):
-        d = (i - (n - 1) / 2) * b["largeur"]
-        dx, dy = (b["longueur"], b["largeur"]) if tourne else (b["largeur"], b["longueur"])
-        cx, cy = (x, y + d) if tourne else (x + d, y)
-        j = 1.5   # joint visible entre boîtes
-        m.boite("Boîte", cx - dx / 2 + j, cx + dx / 2 - j, cy - dy / 2 + j, cy + dy / 2 - j, z, z + b["hauteur"], "carton" if i % 2 else "carton2")
+def dessin_colis(m, cfg, x, y, z, coul="carton2"):
+    """Caisse fermée centrée en (x, y), longueur selon x. Les boîtes qu'elle contient ne se voient plus : elles ne sont pas dessinées."""
+    c = cfg["emballage"]["colis"]
+    m.boite("Caisse de trois boîtes", x - c["longueur"] / 2, x + c["longueur"] / 2, y - c["largeur"] / 2, y + c["largeur"] / 2, z, z + c["hauteur"], coul)
+
+
+def dessin_caisse(m, cfg, x, y, z, pleine=True, fermee=False):
+    """Caisse avec son contenu : parois de carton, rabats levés (ou fermés, transparents en vue en coupe), et trois boîtes emboîtées côte à côte."""
+    e, n = cfg["emballage"], cfg["emballage"]["boites_par_colis"]
+    c, b, t = e["colis"], e["boite"], e["colis"]["epaisseur_carton"]
+    L, l, h = c["longueur"] / 2, c["largeur"] / 2, c["hauteur"]
+    if pleine:
+        for i in range(n):
+            dessin_boite(m, cfg, x + (i - (n - 1) / 2) * (b["largeur"] + 1), y, z + 2 * t)
+    with m.enveloppe():
+        m.boite("Fond de caisse", x - L, x + L, y - l, y + l, z, z + 2 * t, "carton2")
+        for s in (-1, 1):
+            m.boite("Côté de caisse", x - L, x + L, y + s * l - (t if s > 0 else 0), y + s * l + (0 if s > 0 else t), z + 2 * t, z + h - 2 * t, "carton2")
+            m.boite("Bout de caisse", x + s * L - (t if s > 0 else 0), x + s * L + (0 if s > 0 else t), y - l + t, y + l - t, z + 2 * t, z + h - 2 * t, "carton2")
+        if fermee:
+            m.boite("Rabats fermés", x - L, x + L, y - l, y + l, z + h - 2 * t, z + h, "carton2")
+    if not fermee:
+        for s in (-1, 1):                                  # rabats levés, un peu ouverts
+            m.barre("Rabat de caisse", (x - L, y + s * l, z + h - 2 * t), (x + L, y + s * l, z + h - 2 * t), t, t, "carton2")
+            m.prisme("Rabat de caisse", [(x - L, y + s * l, z + h - 2 * t), (x + L, y + s * l, z + h - 2 * t), (x + L, y + s * (l + 60), z + h + 180), (x - L, y + s * (l + 60), z + h + 180)], (0, s * t, 0), "carton2")
+            m.prisme("Rabat de caisse", [(x + s * L, y - l, z + h - 2 * t), (x + s * L, y + l, z + h - 2 * t), (x + s * (L + 60), y + l, z + h + 180), (x + s * (L + 60), y - l, z + h + 180)], (s * t, 0, 0), "carton2")
 
 
 def dessin_palette_vide(m, cfg, x, y, z, tourne=False):
@@ -49,7 +66,7 @@ def dessin_palette_vide(m, cfg, x, y, z, tourne=False):
 
 
 def dessin_palette(m, cfg, x, y, z, couches=None, film=False, detail=True):
-    """Palette chargée. Avec detail=False, deux blocs par couche (pour le stockage)."""
+    """Palette chargée de caisses. Avec detail=False, deux blocs par couche (pour le stockage)."""
     p, c = cfg["emballage"]["palette"], cfg["emballage"]["colis"]
     n = p["couches"] if couches is None else couches
     nx, ny = int(p["longueur"] // c["longueur"]), int(p["largeur"] // c["largeur"])
@@ -61,13 +78,13 @@ def dessin_palette(m, cfg, x, y, z, couches=None, film=False, detail=True):
         for k in range(n):
             for i in range(nx):
                 for j in range(ny):
-                    dessin_colis(m, cfg, x + (i - (nx - 1) / 2) * c["longueur"], y + (j - (ny - 1) / 2) * c["largeur"], z + k * c["hauteur"])
+                    dessin_colis(m, cfg, x + (i - (nx - 1) / 2) * c["longueur"], y + (j - (ny - 1) / 2) * c["largeur"], z + k * c["hauteur"], "carton" if (i + j + k) % 2 else "carton2")
     else:
         L, l = p["longueur"] / 2, p["largeur"] / 2                # deux blocs par couche, croisés d'une couche à l'autre
         for k in range(n):
             for q in (-1, 0):
                 x0, x1, y0, y1 = (q * L, (q + 1) * L, -l, l) if k % 2 else (-L, L, q * l, (q + 1) * l)
-                m.boite("Colis", x + x0 + 2, x + x1 - 2, y + y0 + 2, y + y1 - 2, z + k * c["hauteur"], z + (k + 1) * c["hauteur"] - 1, "carton" if (q + k // 2) % 2 else "carton2")
+                m.boite("Caisses", x + x0 + 2, x + x1 - 2, y + y0 + 2, y + y1 - 2, z + k * c["hauteur"], z + (k + 1) * c["hauteur"] - 1, "carton" if (q + k // 2) % 2 else "carton2")
     if film:
         m.boite("Film étirable", x - p["longueur"] / 2 - 4, x + p["longueur"] / 2 + 4, y - p["largeur"] / 2 - 4, y + p["largeur"] / 2 + 4,
                 z - 60, z + n * c["hauteur"] + 4, "film")

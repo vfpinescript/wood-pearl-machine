@@ -18,7 +18,7 @@ Une machine touchée, ou choisie dans la nomenclature, affiche sa fiche techniqu
 - **Vue éclatée** : après « Isoler la machine », un curseur écarte les pièces ; les capots montent pour montrer l'intérieur.
 - **Nom des pièces** : toucher une pièce affiche son nom, sa matière et ses dimensions.
 - **Vue en coupe** : les carters deviennent transparents.
-- **Animations** : assiettes, tambours, vis, bandes, pulvérisation, palettiseurs, chariot et camion. Elles sont coupées au départ si l'appareil demande moins de mouvement.
+- **Animations** : assiettes, tambours, vis, bandes, pulvérisation, mise en caisse, palettiseurs, transstockeur et chargement du camion. Elles sont coupées au départ si l'appareil demande moins de mouvement.
 - **Parcours matière** : trace en tirets bleus le chemin de la farine jusqu'au camion.
 - **Plan coté** : vue de dessus à l'échelle, avec une grille de 1 m et la réserve de chaudière en pointillés. L'échelle suppose un écran à 96 points par pouce : pour mesurer, se fier à la barre d'échelle.
 - **Presses à l'essai** : l'ancienne variante, masquée par défaut.
@@ -92,30 +92,34 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 2. **Séchage.** C'est le premier poste d'énergie. La récupération de chaleur suppose un échangeur qui ne s'encrasse pas avec la poussière et la condensation.
 3. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
 4. **Chaudière.** Permis, émissions, distance aux silos et au filtre : à étudier. La place d'une chaudière de 6 MW est réservée.
-5. **Boîte sans marge.** À 131 mm de haut, elle contient tout juste 10 L avec un carton de 1,5 mm.
-6. **Explosion.** Le broyage fin rend la poussière plus explosive. Zones, évents, zone interdite et détection d'étincelles sont indicatifs : un spécialiste ATEX doit les calculer.
-7. **Couleurs de sécurité.** Dans la maquette, les panneaux Ex sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes.
-
-8. **Transformateur.** Il faut environ 1 600 kVA. Il n'est ni dessiné, ni chiffré.
-9. **Équipements du bâtiment.** Sprinklers, robinets d'incendie, atelier, chauffage et poste de recharge sont dessinés mais pas chiffrés.
+5. **Broyage.** L'EcoPulser est conçu pour produire la couche de surface de panneaux. Son fabricant ne garantit pas 150 µm et demande de tamiser la partie fine : il faut un essai avec la vraie farine à 19 % d'humidité. Si la finesse demandait 60 kWh/t, les deux machines limiteraient la ligne à 2,8 t/h.
+6. **Boîte et caisse.** La caisse de trois boîtes garde 600 × 400 mm hors tout pour la palette Europe. Les boîtes font donc 392 × 196 × 137 mm, toujours pour 10 L et presque sans marge.
+7. **Explosion.** Le broyage fin rend la poussière plus explosive. Zones, évents, zone interdite et détection d'étincelles sont indicatifs : un spécialiste ATEX doit les calculer.
+8. **Couleurs de sécurité.** Dans la maquette, les panneaux Ex sont en noir et blanc et les boîtiers d'arrêt d'urgence en blanc. Sur site, ils doivent être jaunes.
+9. **Transformateur.** 1 600 kVA, ni dessiné, ni chiffré. Les EcoPulser consomment beaucoup moins, mais garder cette taille tant que l'essai de broyage n'est pas fait.
+10. **Caisses à plat.** Environ 29 palettes par jour de marche continue. Leur réserve n'est pas dessinée.
+11. **Fournitures.** Le stockage et le chargement des palettes finies sont automatiques. Les palettes de cartons, les big bags et les bobines arrivent encore au transpalette ou au gerbeur, par le second quai.
+12. **Équipements du bâtiment.** Sprinklers, robinets d'incendie, atelier et chauffage sont dessinés mais pas chiffrés.
 
 ## Hypothèses
 
 **Procédé**
-- Farine à 19 % d'humidité et 165 kg/m³, broyée à 150 µm en moyenne. Mélange à 30 % d'humidité, puis assiettes.
+- Farine à 19 % d'humidité et 165 kg/m³, broyée à 150 µm en moyenne (à prouver avec l'EcoPulser). Mélange à 30 % d'humidité, puis assiettes.
 - Billes de 7,5 mm, sorties du sécheur à 8 %. 4 % de fines au tamis final, 0,5 % de pertes.
 - Le vrac mouillé est calculé sans retrait des billes au séchage.
 - 1 % d'eau en brouillard pour faire adhérer la guar et la zéolite.
 
 **Énergie**
 - Chaleur utile de 0,75 kWh par kg d'eau. Le reste part avec l'air rejeté : la recirculation (40 %) et l'échangeur (50 %) en récupèrent 70 %.
+- Refroidisseur à plaques : billes de 58 à 30 °C, eau de 20 à 45 °C. L'eau préchauffe l'air neuf du sécheur. À 5 t/h elle reprend 61 kW, dont 30 kW de gain net, soit environ 1 % de la chaleur du séchage.
 - Bois de chaudière à 30 % d'humidité et 3,4 kWh/kg, rendement de 85 %.
 - Puissance absorbée : 70 % de la puissance installée si elle n'est pas calculée.
 
 **Capacité**
 - Le tableau « Ce qui limite la ligne » de `calculs.md` donne le débit maximal de chaque étape. Les cadences demandées aux fabricants sont dans `config.yaml`, sous `cadences`.
 - Deux lignes de conditionnement identiques. Une seule tient environ 4 t/h.
-- Un 5e broyeur de secours est installé. Le filtre est dimensionné pour quatre broyeurs en marche.
+- Deux EcoPulser Twin : un seul suffit au débit de la fiche. Le filtre est dimensionné pour les deux en marche.
+- Stockage automatique de 118 palettes, soit 9,5 h. Transstockeur : environ 34 palettes/h rangées et autant sorties. Vitesses usuelles, sans devis.
 - Option : `formation.assiettes.tambour_arrondisseur: true` ajoute un tambour qui lisse les billes avant le sécheur.
 
 **Implantation**
@@ -124,7 +128,7 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 - Carton de 1,5 mm. Cour de chargement 1,2 m plus bas que le hall.
 
 **Consommables, sécurité et contrôle**
-- Boîtes livrées pliées à plat (600 × 325 mm), en piles de 1,5 m sur palettes Europe : 16 emplacements.
+- Boîtes livrées pliées à plat (588 × 333 mm), en piles de 1,5 m sur palettes Europe : 16 emplacements.
 - Big bags de 500 kg de guar et de 1 000 kg de zéolite, un sac en cours et quatre en réserve. Transfert vers les doseurs par aspiration.
 - Étincelles : 0,3 s entre la détection et l'arrivée de l'eau. La distance dans le conduit du filtre en découle. Réserve d'eau de 800 L.
 - Laboratoire : un prélèvement par heure.

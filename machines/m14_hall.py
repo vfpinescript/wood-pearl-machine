@@ -1,10 +1,7 @@
-"""14. Hall paramétrique, quais, rayonnages, utilités et zones extérieures. Coordonnées du hall."""
+"""14. Hall paramétrique, quais, utilités et zones extérieures. Coordonnées du hall."""
 import math
 import cadquery as cq
-import numpy as np
 from cadquery import Solid, Vector
-from common.colisage import dessin_palette
-from common.bilan import palettes_par_camion
 from common.forme import Machine
 from machines import m18_equipements as m18
 
@@ -164,11 +161,8 @@ def hall(cfg, d, caniveaux):
     yb, yh = h["y_transfert"] - 900, h["y_transfert"] + 900
     ligne(600, L - 2600, yb - 100, yb)
     ligne(600, L - 2600, yh, yh + 100)
-    xr = cfg["implantation"]["rayonnage"]
-    ligne(xr - 2700, xr - 2600, 2400, yb - 100)
-    for q_ in q:                              # chemin du chariot vers les quais
-        for s_ in (-1250, 1150):
-            ligne(xr + 200, L - 2100, q_ + s_, q_ + s_ + 100)
+    for s_ in (-1250, 1150):                  # accès au second quai, pour les fournitures
+        ligne(L - 3000, L - 2100, q[1] + s_, q[1] + s_ + 100)
     for i in range(9):     # flèches du flux dans l'allée centrale
         x = 2500 + i * 5600
         for y in (yb + 450,):
@@ -204,7 +198,7 @@ def hall(cfg, d, caniveaux):
                 m.boite("Larme de niveleur", L - 1800, L + 60, y + k_ * 210 - 6, y + k_ * 210 + 6, 14, 17, "acier")
             for s in (-1, 1):
                 m.boite("Rive de niveleur", L - 1900, L + t, y + s * 1000 - 50, y + s * 1000 + 50, 0, 15, "secu")
-    for x, y, cap, bras in ((8300, 13300, 200, 0), (19700, 13400, 90, 0), (26700, 2750, -90, 0), (12000, 2350, 90, 1), (34600, 9300, 180, 0), (14500, 7300, 0, 0)):
+    for x, y, cap, bras in ((8300, 13300, 200, 0), (19700, 13400, 90, 0), (26700, 2750, -90, 0), (12000, 2350, 90, 1), (36900, 1150, 45, 0), (14500, 7300, 0, 0)):
         m.operateur(x, y, 0, cap, bras)
     m18.atelier(m, 7450, W)
     m18.recharge(m, L, 12600)
@@ -216,136 +210,6 @@ def hall(cfg, d, caniveaux):
     m.boite("Barre antipanique", -10, 60, secours_g[0] + 150, secours_g[1] - 150, 1000, 1050, "acier")
     m.boite("Barre antipanique", secours_f[0] + 150, secours_f[1] - 150, W - 60, W + 10, 1000, 1050, "acier")
     m.hors_liste = True
-    return m
-
-
-class _Tourne:
-    """Dessine dans une machine en tournant tout d'un quart de tour autour de (x, y, z)."""
-
-    def __init__(self, m, x, y, z):
-        self.m, self.x, self.y, self.z = m, x, y, z
-
-    def boite(self, nom, x0, x1, y0, y1, z0, z1, coul):
-        self.m.boite(nom, self.x - y1, self.x - y0, self.y + x0, self.y + x1, self.z + z0, self.z + z1, coul)
-
-
-def stockage(cfg, d):
-    """Rayonnages à palettes devant les quais, chariot élévateur."""
-    h, p = cfg["hall"], cfg["emballage"]["palette"]
-    x0 = cfg["implantation"]["rayonnage"]
-    n_niv = h["niveaux_rayonnage"]
-    hp = p["hauteur"] + p["couches"] * cfg["emballage"]["colis"]["hauteur"]
-    pas_z = hp + 280
-    if pas_z * n_niv > h["hauteur"] - 600:
-        raise ValueError("Les rayonnages dépassent la hauteur du hall : réduire hall.niveaux_rayonnage")
-    pas = p["largeur"] + 100
-    par_travee, trav = 3, h["travees_rayonnage"]
-    lt = par_travee * pas + 100
-    m = Machine("stockage_palettes", "Stockage des palettes", 14, role="Attente avant chargement", origine="Local", prix_keur=(8, 18), masse_kg=3200)
-    prof = p["longueur"]
-    rangs = [300, 5100, 5100 + prof + 150]            # allée de gerbage de 3,60 m
-    nb = plein = 0
-    for r, y0 in enumerate(rangs):
-        for t in range(trav + 1):
-            x = x0 + t * lt
-            for y in (y0 + 80, y0 + prof - 180):
-                m.boite("Échelle de rayonnage", x, x + 100, y, y + 100, 0, pas_z * (n_niv - 1) + 900, "galva2")
-                m.platine(x + 50, y + 50, 0, 170, 8, 14, 2)
-                with m.menu():                                    # perforations, sabots et goupilles des lisses, sabot de protection
-                    for z in np.arange(150, pas_z * (n_niv - 1) + 850, 150):
-                        m.boite("Perforation de montant", x + 30, x + 70, y - 1.5, y + 101.5, float(z), float(z) + 26, "sombre")
-                    for k in range(1, n_niv):
-                        for dx in ((104, 122) if t < trav else ()) + ((-22, -4) if t else ()):
-                            m.boite("Sabot de lisse", x + min(dx, dx + 14) , x + max(dx, dx + 14), y - 6, y + 90, k * pas_z - 190, k * pas_z + 20, "acier") if dx in (104, -22) else None
-                            m.boite("Goupille de sécurité", x + dx + 2, x + dx + 8, y - 14, y - 6, k * pas_z - 60, k * pas_z - 48, "arret") if dx in (104, -22) else None
-                    if y < y0 + 200:
-                        m.boite("Protection de montant", x - 25, x + 125, y - 60, y - 48, 0, 400, "secu")
-            for z in range(300, int(pas_z * (n_niv - 1) + 800), 900):
-                m.boite("Entretoise", x + 30, x + 70, y0 + 180, y0 + prof - 180, z, z + 50, "galva2")
-        for k in range(n_niv):
-            z = k * pas_z
-            if k:
-                for y in (y0 + 90, y0 + prof - 170):
-                    m.boite("Lisse de rayonnage", x0 + 100, x0 + trav * lt, y, y + 80, z - 130, z, "acier")
-            for i in range(trav * par_travee):
-                nb += 1
-                if (i * 3 + 2 * k + r * 2) % 7 in (3, 5) or (k == n_niv - 1 and i > 6 and r != 1):
-                    continue
-                plein += 1
-                x = x0 + 100 + (i // par_travee) * lt + (i % par_travee + .5) * pas
-                dessin_palette(_Tourne(m, x, y0 + prof / 2, z), cfg, 0, 0, 0, detail=False)
-        with m.menu():                                            # plaques de charge
-            for k in range(1, n_niv):
-                for t in range(trav):
-                    x = x0 + t * lt + lt * .5
-                    m.boite("Plaque de charge", x - 160, x + 160, y0 + 84, y0 + 90, k * pas_z - 115, k * pas_z - 20, "blanc")
-                    m.boite("Texte de plaque", x - 130, x + 60, y0 + 82, y0 + 84, k * pas_z - 60, k * pas_z - 46, "noir")
-                    m.boite("Texte de plaque", x - 130, x + 110, y0 + 82, y0 + 84, k * pas_z - 90, k * pas_z - 80, "noir")
-        m.boite("Protection de rayonnage", x0 - 160, x0 - 60, y0 + 50, y0 + prof - 50, 0, 400, "sombre")
-    m.fiche["specs"] = {"Emplacements": f"{nb} palettes", "Allée de gerbage": "3,60 m, pour un chariot à trois roues de 1,6 t", "Autonomie": f"{nb / d['n']['palettes_h']:.0f} h de production", "Niveaux": f"{n_niv}", "Chargement": f"{palettes_par_camion(cfg)} palettes par camion, soit {palettes_par_camion(cfg) * (p['masse_kg'] + p['tare_kg']) / 1000:.1f} t", "Camions": f"environ {d['n']['camions_jour']:.0f} par jour en marche continue"}
-    m.emplacements = nb
-    return m
-
-
-def chariot(cfg, d):
-    """Chariot électrique à trois roues de 1,6 t. Face avant du tablier en x = 0, fourches vers -x."""
-    m = Machine("chariot", "Chariot élévateur", 14, role="Transfert des palettes", masse_kg=3100, origine="Europe", prix_keur=(25, 45),
-                specs={"Capacité": "1,6 t à 500 mm", "Type": "électrique, trois roues, allée de gerbage d'environ 3,45 m", "Fourches": "1 150 mm"})
-
-    def profil(nom, pts, demi, coul, conge=0, y=0):
-        f = cq.Workplane("XZ").polyline(pts).close().extrude(demi, both=True)
-        if conge:
-            f = f.edges("|Y").fillet(conge)
-        m.ajoute(nom, f.val().translate(Vector(0, y, 0)), coul)
-
-    profil("Châssis", [(330, 300), (330, 640), (800, 640), (960, 480), (1180, 480), (1180, 200), (760, 200), (700, 300)], 560, "sombre", 30)
-    profil("Capot de batterie", [(1120, 330), (1120, 960), (1200, 1030), (1880, 1030), (1880, 330)], 545, "etape", 35)
-    cp = cq.Workplane("XZ").polyline([(1800, 300), (1800, 1000), (1900, 1060), (2200, 1030), (2390, 860), (2400, 420), (2300, 300)]).close().extrude(575, both=True)
-    plan = cq.Workplane().box(900, 1150, 1200, centered=False).translate((1510, -575, 200)).edges("|Z and >X").fillet(170)
-    m.ajoute("Contrepoids", cp.edges("|Y").fillet(45).intersect(plan).val(), "sombre")
-    for s in (-1, 1):
-        for x, r, w, dy in ((480, 330, 225, 465), (2010, 265, 185, 115)):
-            y = s * dy - w / 2
-            m.cyl("Bandage", (x, y, r), "y", r, w, "noir")
-            m.cyl("Jante", (x, y + (w - 8 if s > 0 else 0) - (0 if s > 0 else 6), r), "y", r * .56, 14, "etape2")
-            m.cyl("Moyeu", (x, y + (w if s > 0 else -26), r), "y", r * .2, 26, "sombre")
-        # toit de protection
-        m.barre("Montant avant de toit", (600, s * 505, 640), (850, s * 480, 2110), 50, 70, "sombre")
-        m.barre("Montant arrière de toit", (1960, s * 480, 1000), (1840, s * 480, 2110), 50, 70, "sombre")
-        m.barre("Longeron de toit", (800, s * 480, 2140), (1900, s * 480, 2140), 60, 60, "sombre")
-        # mât duplex
-        m.boite("Mât, montant extérieur", 90, 230, s * 360 - 40, s * 360 + 40, 90, 2180, "sombre")
-        m.boite("Mât, montant intérieur", 105, 215, s * 285 - 30, s * 285 + 30, 100, 2150, "chassis")
-        m.cyl("Vérin de levage", (160, s * 215, 130), "z", 32, 1750, "acier")
-        m.barre("Vérin d'inclinaison", (240, s * 330, 560), (620, s * 330, 520), 60, 60, "acier")
-        # fourches en L
-        m.boite("Fourche, talon", 0, 45, s * 250 - 60, s * 250 + 60, 60, 640, "sombre")
-        m.pieces[-1].anim = "leve"
-        f = cq.Workplane("XZ").polyline([(45, 60), (-1150, 60), (-1150, 72), (-700, 105), (45, 105)]).close().extrude(60, both=True)
-        m.ajoute("Fourche", f.val().translate(Vector(0, s * 250, 0)), "sombre")
-        m.pieces[-1].anim = "leve"
-    for x in range(6):
-        m.boite("Barreau de toit", 850 + x * 185, 880 + x * 185, -450, 450, 2130, 2160, "sombre")
-    n0 = len(m.pieces)
-    for z in (140, 560):
-        m.boite("Tablier", 45, 95, -500, 500, z, z + 90, "sombre")
-    m.boite("Dosseret, traverse", 50, 80, -500, 500, 1180, 1215, "sombre")
-    for i in range(7):
-        y = -485 + i * 970 / 6
-        m.boite("Dosseret, barreau", 52, 78, y - 12, y + 12, 650, 1180, "sombre")
-    for p_ in m.pieces[n0:]:
-        p_.anim = "leve"
-    m.mobiles["leve"] = dict(p=[0, 0, 0], axe=[0, 0, 1], tr=0, type="leve")
-    m.boite("Mât, traverse", 90, 230, -400, 400, 2100, 2180, "sombre")
-    m.boite("Mât, traverse", 90, 230, -400, 400, 1050, 1120, "sombre")
-    siege = cq.Workplane().box(480, 480, 130, centered=(True, True, False)).edges().fillet(40).val()
-    m.ajoute("Siège", siege.translate(Vector(1440, 0, 1030)), "noir")
-    dos = cq.Workplane().box(110, 460, 560, centered=(True, True, False)).edges().fillet(40).val().rotate(Vector(0, 0, 0), Vector(0, 1, 0), 10)
-    m.ajoute("Dossier", dos.translate(Vector(1690, 0, 1090)), "noir")
-    m.boite("Tableau de bord", 620, 780, -260, 260, 640, 1050, "sombre")
-    m.tube("Colonne de direction", (780, 0, 1000), (960, 0, 1180), 28, "sombre")
-    m.anneau("Volant", (955, 0, 1175), (.7, 0, .7), 165, 143, 22, "noir")
-    m.boite("Feu arrière", 1880, 1930, -420, -360, 2050, 2110, "blanc")
     return m
 
 
@@ -489,7 +353,6 @@ def exterieur(cfg, d, zones, emprise_ext):
         for nom, a, b, c, e, f, g in (("Semi-remorque, caisse, côté", 0, 13600, -1275, -1245, 0, 2720), ("Semi-remorque, caisse, côté", 0, 13600, 1245, 1275, 0, 2720), ("Semi-remorque, caisse, toit", 0, 13600, -1245, 1245, 2690, 2720),
                                       ("Semi-remorque, caisse, fond", 13570, 13600, -1245, 1245, 0, 2690)):
             m.boite(nom, x + a, x + b, y + c, y + e, f, g, "blanc")
-    m.effet("camion", p=[x + 150, y, 0], n=palettes_par_camion(cfg))
     m.boite("Semi-remorque, plancher", x, x + 13600, y - 1270, y + 1270, -130, 0, "sombre")
     with m.enveloppe():
         for s in (-1, 1):

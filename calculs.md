@@ -17,8 +17,8 @@ Procédé : granulation par croissance sur assiettes, puis séchage sur bande et
 | Billes trop grosses, broyées puis renvoyées au mélangeur | 10 % | hypothèse | à mesurer |
 | Débit réel d'une assiette de 4,5 m (billes mouillées, tout-venant) | 5,5 t/h | catalogue | moitié d'un débit de catalogue d'environ 11 t/h pour des engrais, car le bois est plus léger |
 | Chaleur par kg d'eau évaporée, sans récupération | 1,25 kWh/kg | hypothèse | bilan d'air à 90 °C ; Swiss Combi annonce 0,75 à 1 kWh/kg pour ses sécheurs |
-| Finesse du broyage (taille moyenne) | 150 µm | étude | 135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014) |
-| Énergie de broyage fin | 60 kWh/t | hypothèse | à mesurer avec la vraie farine à 19 % d'humidité |
+| Finesse du broyage (taille moyenne) | 150 µm | étude | 135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014). Le fabricant de l'EcoPulser ne garantit pas cette finesse |
+| Énergie de broyage | 8,8 kWh/t | catalogue | fiche EcoPulser Twin : 88 kW pour 10 t/h, sur couche de surface de panneaux. Un broyeur à marteaux demandait 60 kWh/t (hypothèse) pour 150 µm |
 | Dose de liant, sur matière sèche | 2 % | hypothèse | déduite d'une solution à 5 % d'amidon, optimum de l'étude |
 | Concentration de la solution de liant | 5 % | étude | 5 % d'amidon de maïs, optimum de l'étude (Yandapalli et Mani, 2014) |
 | Liant de granulation | amidon | étude | l'étude utilise de l'amidon de maïs ; la gomme guar reste à essayer |
@@ -68,13 +68,13 @@ Solution de liant : 1 738 L/h à 5 % d'amidon, à 5 t/h.
 
 | Humidité | Récupération | Eau évaporée, 5 / 6 t/h | Chaleur, 5 / 6 t/h (MW) | Chaudière pour 7 t/h (MW) | Bois à 5 t/h (t/h) | Bois par an (t) | Maximum sans chaudière (t/h) |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 35 % | avec | 2,0 / 2,4 | 1,83 / 2,20 | 1,50 | 0,22 | 1 090 | 3,3 |
+| 35 % | avec | 2,0 / 2,4 | 1,80 / 2,16 | 1,50 | 0,21 | 1 038 | 3,3 |
 | 35 % | sans | 2,0 / 2,4 | 2,54 / 3,05 | 2,75 | 0,46 | 2 322 | 2,4 |
-| **40 %** | **avec** | **2,6 / 3,1** | **2,35 / 2,82** | **2,50** | **0,40** | **1 990** | **2,6** |
+| **40 %** | **avec** | **2,6 / 3,1** | **2,32 / 2,78** | **2,50** | **0,39** | **1 937** | **2,6** |
 | 40 % | sans | 2,6 / 3,1 | 3,26 / 3,92 | 3,75 | 0,71 | 3 571 | 1,8 |
-| 45 % | avec | 3,3 / 4,0 | 2,96 / 3,56 | 3,25 | 0,61 | 3 052 | 2,0 |
+| 45 % | avec | 3,3 / 4,0 | 2,93 / 3,52 | 3,25 | 0,60 | 3 000 | 2,0 |
 | 45 % | sans | 3,3 / 4,0 | 4,12 / 4,94 | 5,25 | 1,01 | 5 047 | 1,5 |
-| 50 % | avec | 4,1 / 4,9 | 3,70 / 4,44 | 4,50 | 0,87 | 4 327 | 1,6 |
+| 50 % | avec | 4,1 / 4,9 | 3,67 / 4,40 | 4,50 | 0,85 | 4 275 | 1,6 |
 | 50 % | sans | 4,1 / 4,9 | 5,14 / 6,17 | 6,75 | 1,36 | 6 818 | 1,2 |
 
 En gras : le réglage actuel. Bois par an pour 25 000 t de produit. La cogénération (1,2 MW, à confirmer) fournit toujours la première part de la chaleur.
@@ -91,22 +91,22 @@ En gras : le réglage actuel. Bois par an pour 25 000 t de produit. La cogénér
 | | 5 t/h | 6 t/h | 7 t/h |
 |---|---:|---:|---:|
 | Boîtes par minute | 29,8 | 35,7 | 41,7 |
-| Colis par heure | 595 | 714 | 833 |
-| Palettes par heure | 10,6 | 12,8 | 14,9 |
+| Caisses par heure | 595 | 714 | 833 |
+| Palettes par heure | 12,4 | 14,9 | 17,4 |
 
-- **Boîte :** 10 L, soit environ 2,8 kg à 0,28 kg/L. **Colis :** 3 boîtes, 8,4 kg.
-- **Palette :** 56 colis en 14 couches, 1,98 m de haut, 470 kg de produit.
-- **Camion :** 33 palettes, soit 16,3 t. Environ 8 camions par jour en marche continue.
+- **Boîte :** 10 L, soit environ 2,8 kg à 0,28 kg/L. **Caisse :** 3 boîtes, 600 × 400 × 149 mm, 8,4 kg.
+- **Palette :** 48 caisses en 12 couches, 1,93 m de haut, 403 kg de produit.
+- **Camion :** 33 palettes, soit 14,1 t. Environ 9 camions par jour en marche continue.
 - **Marge des doseuses :** 2 lignes de 25 boîtes/min pour 30 nécessaires à 5 t/h, soit 68 %. À 7 t/h, il reste 20 %.
-- **Volume de la boîte :** 10,01 L à l'intérieur avec un carton de 1,5 mm : tout juste 10 L.
+- **Volume de la boîte :** 10,06 L à l'intérieur avec un carton de 1,5 mm : tout juste 10 L.
 
 | | Valeur |
 |---|---:|
 | Litres par heure, à 5 t/h | 17 857 |
 | Litres par an, en 5 000 h | 89,3 millions |
 | Boîtes de 10 L par an | 8,93 millions |
-| Palettes par an | 53 146 |
-| Camions de produit fini par an | 1 610 |
+| Palettes par an | 62 004 |
+| Camions de produit fini par an | 1 879 |
 | Produit pour ces boîtes, à 0,28 kg/L | 25 000 t |
 | Produit pour ces boîtes, à 0,50 kg/L | 44 643 t |
 | **Farine de bois économisée par an** | **20 656 t** |
@@ -122,19 +122,20 @@ La vente au volume suppose que l'étiquette annonce des litres. Une bille plus l
 | Assiettes, une arrêtée | (5,1) | 2 assiettes |
 | Sécheur, surface de bande | **7,0** | 184 m² |
 | Mélangeur | 7,5 | débit demandé au fabricant |
-| Refroidisseur | 7,5 | débit demandé au fabricant |
 | Enrobeuse et doseurs | 7,5 | débit demandé au fabricant |
 | Crible des billes mouillées | 7,5 | débit demandé au fabricant |
-| Broyeurs, un en panne | (7,6) | 4 × 2 t/h |
+| Échangeur à plaques | 7,6 | 826 m² de plaques, conduction à mesurer |
 | Assiettes granulatrices | 7,7 | 3 × 5,5 t/h, à prouver par l'essai |
-| Chaleur, cogénération et chaudière | 7,9 | 1,2 + 2,50 MW |
+| Chaleur, cogénération et chaudière | 8,0 | 1,2 + 2,50 MW |
 | Palettiseurs | 8,1 | 2 × 480 colis/h |
 | Tamis final | 8,2 | 8,0 t/h entrants |
 | Formeuses de boîtes | 8,4 | 2 × 25 boîtes/min de 2,8 kg |
 | Doseuses | 8,4 | 2 × 25 boîtes/min de 2,8 kg |
-| Regroupeuses | 8,4 | 2 × 500 colis/h |
-| Broyeurs, tous en marche | 9,5 | 5 × 2 t/h |
-| Banderoleuses | 18,8 | 2 × 20 palettes/h |
+| Mise en caisse | 8,4 | 2 × 500 colis/h |
+| Broyeurs, un en panne | (9,5) | 1 × 10,0 t/h |
+| Stockage automatique des palettes | 13,9 | 34 palettes/h, en entrée et en sortie |
+| Banderoleuses | 16,1 | 2 × 20 palettes/h |
+| Broyeurs, tous en marche | 19,0 | 2 × 10,0 t/h, débit de la fiche, finesse non garantie |
 
 En gras : ce qui limite la ligne. Entre parenthèses : cas particulier, qui ne limite pas la marche normale.
 
@@ -144,17 +145,21 @@ Les vis, élévateurs et bandes ne sont pas dans ce tableau : leur débit doit �
 
 ## Dimensionnement
 
-- Broyeurs : 4 en service et 1 de secours, de 2 t/h et 132 kW, pour 7,36 t/h de farine à 150 µm.
+- Broyeurs : 2 EcoPulser Twin de 10 t/h (débit de la fiche) et 88 kW, pour 7,36 t/h de farine. Un seul suffit au débit. **La finesse de 150 µm n'est pas garantie** : la fiche vise la couche de surface de panneaux, à tamiser ensuite.
+- Si l'essai donnait 60 kWh/t pour cette finesse, les deux machines limiteraient la ligne à 2,8 t/h.
 - Assiettes : 3 de 4,5 m, 574 kg de billes chacune, séjour d'environ 10 min.
-- Refroidisseur : 4,5 m³. Enrobeuse : tambour de 9,9 m³.
+- Échangeur à plaques : 826 m², 12,4 m³ de billes. À 5 t/h, l'eau reprend 61 kW, dont 30 kW de gain net au séchage, soit 1,3 % de sa chaleur.
+- Stockage automatique : 118 places, soit 9,5 h ; environ 34 palettes/h rangées et autant sorties, pour 17,4 nécessaires à 7 t/h.
+- Caisses de trois boîtes : 2,98 millions par an, soit environ 29 palettes de caisses à plat par jour de marche continue. Leur réserve n'est pas dessinée.
+- Enrobeuse : tambour de 9,9 m³.
 - Stockage amont : 126 t, soit 765 m³ pour 24 h. Environ 8 livraisons de 90 m³ par jour. Silo tampon : 1,6 h.
 - Boîtes à plat : 16 palettes, soit 18 h. Silo de bois : 80 m³, soit environ 48 h.
-- Aspiration : 37 900 m³/h, 379 m² de filtre, ventilateur de 55 kW.
+- Aspiration : 30 000 m³/h, 300 m² de filtre, ventilateur de 45 kW.
 - Étincelles à l'entrée du filtre : 7,6 m entre détection et injection. À 20 m/s, il en faut au moins 6,0 pour un temps de réaction de 300 ms.
 
 ## Budget
 
-Prix des machines : **4,5 à 10,4 M€**. Estimation sans devis, avec le stockage amont de 24 h. Transport, montage, génie civil et bâtiment exclus.
+Prix des machines : **5,5 à 12,4 M€**. Estimation sans devis, avec le stockage amont de 24 h. Transport, montage, génie civil et bâtiment exclus.
 
 ## Électricité
 
@@ -163,36 +168,38 @@ Prix des machines : **4,5 à 10,4 M€**. Estimation sans devis, avec le stockag
 | Fosse de réception des camions | 1 | 7,5 | 5,2 |
 | Stockage amont de farine (24 h) | 1 | 22,0 | 15,4 |
 | Silo tampon et vis d'extraction | 1 | 9,5 | 6,6 |
-| Broyeur-calibreur | 5 | 665,5 | 441,7 |
+| Broyeur EcoPulser Twin | 2 | 176,0 | 64,8 |
 | Mélangeur-humidificateur | 1 | 34,4 | 24,1 |
 | Préparation du liant et de l'eau | 1 | 16,5 | 11,5 |
 | Assiette granulatrice | 3 | 183,6 | 128,5 |
 | Crible des billes mouillées et broyeur de recyclage | 1 | 17,5 | 12,2 |
 | Sécheur à bande à plusieurs étages | 1 | 159,0 | 125,4 |
-| Refroidisseur à contre-courant | 1 | 17,6 | 12,3 |
+| Échangeur à plaques (refroidisseur) | 1 | 6,0 | 4,0 |
 | Tamis vibrant final | 1 | 11,0 | 7,7 |
 | Enrobeuse à tambour | 1 | 14,8 | 10,4 |
 | Stockage et vidange des big bags | 1 | 7,4 | 5,2 |
 | Formeuse de boîtes | 2 | 7,0 | 4,9 |
 | Doseuse et fermeuse de boîtes | 2 | 21,0 | 14,7 |
-| Regroupeuse | 2 | 11,0 | 7,7 |
+| Encaisseuse | 2 | 15,0 | 10,5 |
 | Palettiseur à portique | 2 | 24,0 | 16,8 |
 | Banderoleuse | 2 | 6,0 | 4,2 |
+| Stockage automatique des palettes | 1 | 24,0 | 11,0 |
+| Chargement automatique du camion | 1 | 22,0 | 5,0 |
 | Laboratoire de contrôle qualité | 1 | 3,0 | 2,1 |
 | Salle de contrôle | 1 | 4,0 | 2,8 |
 | Armoires électriques et compresseur | 1 | 22,0 | 15,4 |
 | Groupe d'extinction et centrale | 1 | 5,5 | 0,4 |
-| Filtre à manches et ventilateur | 1 | 56,9 | 46,8 |
+| Filtre à manches et ventilateur | 1 | 46,9 | 38,2 |
 | Silo de chutes de bois | 1 | 5,5 | 3,8 |
 | Chaudière biomasse d'appoint | 1 | 38,0 | 26,6 |
 | Centrale d'air et récupération de chaleur | 1 | 148,0 | 118,4 |
 | Réseau d'eau chaude | 1 | 11,0 | 7,7 |
 | Détection d'étincelles et extinction | 1 | 0,5 | 0,3 |
 | Réseaux et éclairage du hall | 1 | 9,6 | 9,6 |
-| Convoyeurs, vis et élévateurs | 43 | 124,0 | 86,8 |
-| **Total** | | **1 663** | **1 175** |
+| Convoyeurs, vis et élévateurs | 43 | 130,8 | 91,6 |
+| **Total** | | **1 209** | **805** |
 
-Consommation : environ 168 kWh par tonne à 7 t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).
+Consommation : environ 115 kWh par tonne à 7 t/h. La puissance absorbée est une estimation (70 % de la puissance installée quand elle n'est pas calculée).
 
 ## Presses à rouleaux, à l'essai
 

@@ -50,13 +50,13 @@ finesse_broyage_um:
   nom: Finesse du broyage (taille moyenne)
   unite: µm
   type: étude
-  source: "135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014)"
+  source: "135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014). Le fabricant de l'EcoPulser ne garantit pas cette finesse"
 energie_broyage_kwh_t:
-  valeur: 60
-  nom: Énergie de broyage fin
+  valeur: 8.8
+  nom: Énergie de broyage
   unite: kWh/t
-  type: hypothèse
-  source: "à mesurer avec la vraie farine à 19 % d'humidité"
+  type: catalogue
+  source: "fiche EcoPulser Twin : 88 kW pour 10 t/h, sur couche de surface de panneaux. Un broyeur à marteaux demandait 60 kWh/t (hypothèse) pour 150 µm"
 dosage_liant:
   valeur: 0.02
   nom: Dose de liant, sur matière sèche

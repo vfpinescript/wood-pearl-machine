@@ -12,13 +12,14 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - Granulation par croissance : 3 assiettes de 4,5 m, crible, recyclage, sécheur à bande. 5 t/h nominal, 7 t/h au minimum pour chaque machine.
 - Presses à rouleaux gardées « à l'essai » (variante `p`), masquées par défaut. Extrusion et granulation à filière supprimées ; elles restent dans l'historique git.
 - **`essai.yaml` est le seul fichier à modifier après l'essai sur assiette.** Tout doit être recalculé à partir de lui.
-- Vente au volume : boîte de 400 × 200 × 131 mm, 10 L ; la masse est un résultat (volume × densité).
+- Vente au volume : boîte de 10 L (392 × 196 × 137 mm depuis la V7, 400 × 200 × 131 avant) ; la masse est un résultat (volume × densité).
 - Billes mouillées à 40 % par défaut, cas 35, 45 et 50 % comparés.
 - Cogénération d'abord, chaudière biomasse ensuite. Réserve en pointillés pour 6 MW. Récupération de chaleur sous 1 kWh par kg d'eau.
 - Hall de 56 × 24 × 10 m, chaufferie dehors. Silos et filtre à l'extérieur, évents vers une zone interdite.
 - Stockage amont de 24 h, avec une option de liaison directe à la ligne de pellets.
 - Cogénération : 1,2 MW et 90 °C par défaut. L'utilisateur doit donner les vrais chiffres.
-- Deux lignes de conditionnement : doseuses à 25 boîtes/min, palettiseurs à 480 colis/h. Au moins 20 % de marge. Cinq broyeurs, dont un de secours.
+- Deux lignes de conditionnement : doseuses à 25 boîtes/min, palettiseurs à 480 colis/h. Au moins 20 % de marge.
+- V7, demandé par l'utilisateur : 2 EcoPulser Twin (Pallmann / Siempelkamp) à la place des broyeurs ; refroidisseur devenu échangeur à plaques, son eau chaude sert au séchage ; trois boîtes emboîtées dans une caisse ; aucun chariot élévateur, stockage final des palettes entièrement automatique.
 - Allées d'au moins 1 m, vérifiées par les tests.
 - Style « bureau d'études » : gris industriels, acier galvanisé, bleu acier en seul accent, jaune réservé à la sécurité. Pas de couleurs vives, ni de pastilles, ni d'emoji. Couleurs par étape en option seulement.
 - Parcours de la matière en tirets bleus, de l'arrivée de la farine au camion, visible par défaut.
@@ -30,6 +31,7 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - V4 : auxiliaires à 7 t/h, 5e broyeur, variante c (supprimée en V5), `SOMMAIRE.md` et `fiche_achat.md`.
 - V5 : assiettes granulatrices, chaufferie et récupération de chaleur, vente au volume, modèle détaillé, vues en coupe, animations, mode « Suivre la farine ».
 - V6 : environ 73 000 pièces (visserie, câbles, tôlerie, charpente, sécurité, atelier), matières et reflets calculés, vue éclatée, nom des pièces, images Blender (`rendus/`), vérifications d'ingénierie (`common/verif.py`). Corrigé grâce à elles : gaines du sécheur, élévateurs, vitesse des broyeurs, trémies trop plates, allée de gerbage.
+- V7 : EcoPulser (`m02`), échangeur à plaques (`m06`, boucle d'eau dans `m05c`), encaisseuse (`m10`), stockage automatique et chargement du camion (`m16_stockage_auto.py`, animation `robot` dans le visualiseur, données `Ligne.auto`). La caisse garde 600 × 400 mm hors tout pour la palette Europe : c'est la boîte qui a rétréci.
 - Ensuite : parcours de la matière (`Ligne.parcours` dans `assembly.py`, fonction `parcours` dans `viewer/gabarit.html`).
 
 ## Où modifier
@@ -39,7 +41,7 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - Formes : boîtes, cylindres, barres et coudes sont transmis comme des formules (`Piece.prim`) et redessinés dans `viewer/gabarit.html` (`decoder`). Garder les deux côtés identiques. La forme CAO n'est calculée qu'à la demande.
 - Vérifications : `common/verif.py`. Si une échoue, changer la machine, jamais la limite.
 - Visualiseur : modifier `viewer/gabarit.html`, jamais `viewer/index.html`, qui est généré.
-- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (64 tests).
+- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (68 tests).
 - Contrôler le rendu par des captures, sur grand écran et sur téléphone.
 
 ## Dépôt GitHub
@@ -58,5 +60,7 @@ Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 5. Encrassement de l'échangeur, permis et émissions de la chaudière.
 6. Étude ATEX à refaire pour une poussière de 150 µm.
 7. Prix, masses et puissances : ordres de grandeur, sans devis.
-8. Transformateur de 1 600 kVA à prévoir ; équipements du bâtiment dessinés mais non chiffrés.
-9. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.
+8. **EcoPulser : finesse de 150 µm non garantie** (débit total sur bois sec, partie fine à tamiser selon la fiche 2025). Essai obligatoire. À 60 kWh/t, la ligne tomberait à 2,8 t/h.
+9. Caisses à plat : environ 29 palettes par jour, réserve non dessinée. Fournitures encore au transpalette.
+10. Transformateur de 1 600 kVA à prévoir ; équipements du bâtiment dessinés mais non chiffrés.
+11. Panneaux Ex et boîtiers d'arrêt d'urgence neutres dans la maquette ; jaunes sur site.

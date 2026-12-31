@@ -16,7 +16,7 @@ ETAPES = {
     7: ("Tamisage", (0.35, 0.54, 0.52)),
     8: ("Enrobage", (0.46, 0.56, 0.38)),
     9: ("Mise en boîtes", (0.36, 0.44, 0.60)),
-    10: ("Regroupement", (0.58, 0.42, 0.52)),
+    10: ("Mise en caisse", (0.58, 0.42, 0.52)),
     11: ("Palettisation", (0.38, 0.43, 0.50)),
     12: ("Convoyage", (0.58, 0.61, 0.63)),
     13: ("Aspiration et sécurité", (0.42, 0.56, 0.58)),

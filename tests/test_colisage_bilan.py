@@ -1,7 +1,7 @@
 """Le colis et la palette modélisés correspondent à config.yaml, et les bilans se ferment."""
 import pytest
 from common import bilan
-from common.colisage import dessin_boite, dessin_colis, dessin_palette
+from common.colisage import dessin_boite, dessin_caisse, dessin_colis, dessin_palette
 from common.forme import Machine
 
 
@@ -19,19 +19,26 @@ def test_boite(cfg):
 
 
 def test_colis(cfg):
-    m, c, b = Machine("x", "", 1), cfg["emballage"]["colis"], cfg["emballage"]["boite"]
+    """Trois boîtes tiennent dans la caisse, sans la dépasser ni flotter."""
+    c, b, n = cfg["emballage"]["colis"], cfg["emballage"]["boite"], cfg["emballage"]["boites_par_colis"]
+    m = Machine("x", "", 1)
     dessin_colis(m, cfg, 0, 0, 0)
-    n = cfg["emballage"]["boites_par_colis"]
-    assert len(m.pieces) == n
-    assert taille(m) == pytest.approx((c["longueur"], c["largeur"], c["hauteur"]), abs=4)   # joints de 1,5 mm
-    assert n * b["largeur"] == c["longueur"] and b["longueur"] == c["largeur"] and b["hauteur"] == c["hauteur"]
+    assert len(m.pieces) == 1 and taille(m) == pytest.approx((c["longueur"], c["largeur"], c["hauteur"]))
+    m = Machine("x", "", 1)
+    dessin_caisse(m, cfg, 0, 0, 0, fermee=True)
+    assert taille(m) == pytest.approx((c["longueur"], c["largeur"], c["hauteur"]))
+    assert sum(p.nom == "Boîte" for p in m.pieces) == n == 3
+    t = c["epaisseur_carton"]
+    libre = (c["longueur"] - 2 * t, c["largeur"] - 2 * t, c["hauteur"] - 4 * t)
+    for x, l in zip(taille(m, lambda p: p.nom == "Boîte"), libre):
+        assert 0 <= l - x <= 6
     assert n * b["masse_kg"] == pytest.approx(c["masse_kg"])
 
 
 def test_palette(cfg):
     m, p, c = Machine("x", "", 1), cfg["emballage"]["palette"], cfg["emballage"]["colis"]
     haut = dessin_palette(m, cfg, 0, 0, 0)
-    nb = sum(q.nom == "Boîte" for q in m.pieces) / cfg["emballage"]["boites_par_colis"]
+    nb = sum(q.nom.startswith("Caisse") for q in m.pieces)
     assert nb == p["colis_par_couche"] * p["couches"]
     assert nb * c["masse_kg"] == pytest.approx(p["masse_kg"])
     assert haut <= p["hauteur_max"]
@@ -57,10 +64,30 @@ def test_vente_au_volume(cfg):
     """La boîte contient 10 litres, et sa masse suit la densité."""
     b = cfg["emballage"]["boite"]
     assert bilan.boite(cfg)["interieur_l"] >= b["volume_l"] == 10
-    assert b["hauteur"] == 131 and b["masse_kg"] == pytest.approx(10 * cfg["essai"]["densite_vrac_kg_l"])
+    assert b["masse_kg"] == pytest.approx(10 * cfg["essai"]["densite_vrac_kg_l"])
     m, v = bilan.matiere(cfg, 5), bilan.vente_volume(cfg)
     assert v["litres_h"] == pytest.approx(m["boites_min"] * 60 * 10)
     assert v["produit_ref_t"] / v["produit_t"] == pytest.approx(cfg["produit"]["densite_reference_kg_l"] / cfg["essai"]["densite_vrac_kg_l"])
+
+
+def test_eau_chaude_des_billes(cfg):
+    """L'échangeur a assez de plaques, et le gain compté au séchage ne dépasse pas la chaleur prise aux billes."""
+    d = bilan.dimensionner(cfg)
+    q, net = bilan.chaleur_billes(cfg, d["n"])
+    assert 0 < net < q and d["echangeur"]["surface_dessinee"] >= d["echangeur"]["surface_m2"]
+    r = cfg["refroidisseur"]
+    assert r["temperature_sortie"] > r["eau_entree"] and r["temperature_entree"] > r["eau_sortie"]
+    assert bilan.sechage(cfg, d["n"])["kw"] == pytest.approx(d["n"]["eau_evaporee"] * 1000 * bilan.kwh_par_kg(cfg) - net)
+
+
+def test_energie_de_broyage(cfg):
+    """Si l'essai montre que le bois demande plus d'énergie, les EcoPulser deviennent la limite de la ligne."""
+    import copy
+    c = copy.deepcopy(cfg)
+    assert bilan.dimensionner(copy.deepcopy(cfg))["capacite_broyeur"] == pytest.approx(10)
+    c["essai"]["energie_broyage_kwh_t"] = 60
+    mx, noms, *_ = bilan.maximum(c, bilan.dimensionner(c))
+    assert noms == ["Broyeurs, tous en marche"] and 2.5 < mx < 3
 
 
 def test_limites(cfg):

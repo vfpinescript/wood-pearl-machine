@@ -63,11 +63,29 @@ silo_tampon:
   volume_m3: 50
   diametre: 3400
 
-broyeur:
-  capacite_t_h: 2.0
-  vitesse_tr_min: 2000          # rotor entraîné par variateur
-  diametre_rotor: 1000          # en bout de marteaux, mm
-  secours: 1                    # installés en plus du nombre nécessaire
+broyeur:                        # EcoPulser Twin (Pallmann / Siempelkamp), valeurs de la fiche du fabricant
+  modele: EcoPulser Twin
+  nombre: 2                     # un seul suffit au débit de la fiche ; l'autre est en secours
+  capacite_t_h: 10.0            # débit total sur bois sec, pour la couche de surface de panneaux ; pas à 150 µm
+  puissance_kw: 88              # quatre moteurs de 22 kW
+  vitesse_tr_min: 3000          # de 2 800 à 3 500
+  longueur: 5050
+  largeur: 1750
+  hauteur: 2850
+  masse_kg: 8000
+  air_m3_h: 7000                # par machine ; hypothèse, non publié
+
+refroidisseur:                  # échangeur à plaques verticales : billes entre les plaques, eau dans les plaques
+  cote: 2200                    # côté du corps, mm
+  ecart_plaques: 30             # 4 fois le diamètre des billes
+  epaisseur_plaque: 8
+  conductivite_vrac: 0.07       # W/m/K, hypothèse pour des billes légères
+  chaleur_massique: 1.6         # kJ/kg/K
+  temperature_entree: 58
+  temperature_sortie: 30
+  eau_entree: 20
+  eau_sortie: 45
+  air_balayage_m3_h: 1500       # air sec contre la condensation, repris par l'aspiration
 
 secheur:
   nombre_etages: 5              # nombre impair : entrée à gauche, sortie à droite
@@ -100,9 +118,9 @@ aspiration:
   charge_filtre_m3_h_m2: 100
 
 emballage:                      # la vente se fait au volume : les masses sont calculées depuis la densité
-  boite: {longueur: 400, largeur: 200, hauteur: 131, volume_l: 10.0, epaisseur_carton: 1.5}
+  boite: {longueur: 392, largeur: 196, hauteur: 137, volume_l: 10.0, epaisseur_carton: 1.5}      # trois boîtes entrent dans une caisse
   boites_par_colis: 3
-  colis: {longueur: 600, largeur: 400, hauteur: 131}
+  colis: {longueur: 600, largeur: 400, hauteur: 149, epaisseur_carton: 3.0}      # caisse extérieure fermée ; 600 × 400 mm pour la palette Europe
   palette: {longueur: 1200, largeur: 800, hauteur: 144, colis_par_couche: 4, hauteur_max: 2000, tare_kg: 25}
   camion: {palettes: 33, charge_max_kg: 24000}
 
@@ -112,7 +130,7 @@ cadences:                       # à garantir par les fabricants, par ligne de c
   formeuse_boites_min: 25
   doseuse_boites_min: 25
   doseuse_tetes: 2
-  regroupeuse_colis_h: 500
+  regroupeuse_colis_h: 500      # mise en caisse de trois boîtes
   palettiseur_colis_h: 480
   banderoleuse_palettes_h: 20
 
@@ -149,16 +167,25 @@ hall:
   y_ligne_1: 5300               # axe de la ligne de conditionnement 1, et du tamis final et de l'enrobeuse
   y_ligne_2: 10500               # axe de la ligne de conditionnement 2
   y_transfert: 13000            # bande de retour, au-dessus de l'allée centrale
-  niveaux_rayonnage: 3
-  travees_rayonnage: 4
+  niveaux_rayonnage: 4
+  travees_rayonnage: 5
+
+stockage_auto:                  # transstockeur, convoyeurs et chargement automatique des camions, sans chariot
+  allee: 1600                   # largeur de l'allée du transstockeur
+  y_axe: 7650                   # axe de l'allée
+  vitesse_m_s: 2.0
+  levage_m_s: 0.6
+  temps_fourches_s: 14          # une prise ou une dépose
+  temps_mort_s: 15
+  chargement_min: 8             # poussée de 33 palettes dans une remorque standard
 
 # Implantation : abscisse de début de chaque machine, x = 0 au mur gauche du hall.
 implantation:
   fosse_reception: -25500
   stockage_amont: -13500        # axe des silos
   silo_tampon: -5200            # axe du silo
-  broyeurs: [1500, 4900]        # deux colonnes de broyeurs
-  broyeur_secours: {x: 3785, y: 21670}
+  broyeurs: 1300                # les deux machines, de part et d'autre de l'axe de la rangée du fond
+  ecart_broyeurs: 2750          # d'axe en axe
   melangeur: 9030
   station_liant: 13600          # contre le mur arrière
   assiettes: [16700, 22400, 28100]   # axes des assiettes
@@ -173,7 +200,8 @@ implantation:
   regroupeuse: 22000
   palettiseur: 25600
   banderoleuse: 30800
-  rayonnage: 38400
+  rayonnage: 38150
+  chargeur: 41900               # plateau de chargement automatique, devant le quai 1
   filtre: 11000
   big_bags: 1200                # contre le mur avant, comme les suivants
   magasin_cartons: 7650

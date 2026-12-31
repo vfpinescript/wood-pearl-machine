@@ -33,17 +33,17 @@ def svg(cfg):
     X = [40 + i * pas for i in range(6)]
     am = cfg["stockage_amont"]
     bloc(X[0], y1, 1, "Stockage", f"Amont {d['amont_m3']:.0f} m³, {am['autonomie_h']} h", f"Tampon {cfg['silo_tampon']['volume_m3']} m³")
-    bloc(X[1], y1, 2, "Broyage fin", f"{d['nb_broyeurs']} broyeurs + {cfg['broyeur']['secours']} secours", f"{E['finesse_broyage_um']:g} µm en moyenne")
+    bloc(X[1], y1, 2, "Broyage", f"{d['nb_broyeurs_installes']} EcoPulser Twin", f"{E['finesse_broyage_um']:g} µm visés")
     bloc(X[2], y1, 3, "Mélange humide", f"{n(a['melange'])} t/h", f"{a['humidite_melange'] * 100:.0f} % d'humidité")
     bloc(X[3], y1, 4, "Assiettes et crible", f"{cfg['formation']['assiettes']['nombre']} × {n(cfg['formation']['assiettes']['diametre'] / 1000)} m", f"{n(a['sortie_formation'])} t/h au crible")
     bloc(X[4], y1, 5, "Séchage", f"{d['secheur_surface']:.0f} m², {cfg['secheur']['nombre_etages']} étages", f"{n(sa['kw'] / 1000, 2)} MW")
-    bloc(X[5], y1, 6, "Refroidissement", "à contre-courant", f"{n(a['sortie_secheur'])} t/h")
+    bloc(X[5], y1, 6, "Refroidissement", "échangeur à plaques", f"{n(a['sortie_secheur'])} t/h")
     bloc(X[0], y2, 7, "Tamis final", f"{n(a['sortie_secheur'])} t/h entrants", f"{n(a['billes'])} t/h conformes")
     bloc(X[1], y2, 8, "Enrobage", f"guar {a['guar'] * 1000:.0f} kg/h", f"zéolite {a['zeolite'] * 1000:.0f} kg/h")
     bloc(X[2], y2, 9, "Boîtes", f"{n(a['boites_min'])} boîtes/min", f"{cfg['emballage']['boite']['volume_l']:g} L, {n(cfg['emballage']['boite']['masse_kg'])} kg")
-    bloc(X[3], y2, 10, "Colis", f"{a['colis_h']:.0f} colis/h", f"{cfg['emballage']['boites_par_colis']} boîtes, {n(cfg['emballage']['colis']['masse_kg'])} kg")
-    bloc(X[4], y2, 11, "Palettes", f"{n(a['palettes_h'])} palettes/h", f"{cfg['emballage']['palette']['colis']} colis, {cfg['emballage']['palette']['masse_kg']:.0f} kg")
-    bloc(X[5], y2, 14, "Quai", "rayonnages", f"{bilan.palettes_par_camion(cfg)} palettes par camion")
+    bloc(X[3], y2, 10, "Mise en caisse", f"{a['colis_h']:.0f} caisses/h", f"{cfg['emballage']['boites_par_colis']} boîtes, {n(cfg['emballage']['colis']['masse_kg'])} kg")
+    bloc(X[4], y2, 11, "Palettes", f"{n(a['palettes_h'])} palettes/h", f"{cfg['emballage']['palette']['colis']} caisses, {cfg['emballage']['palette']['masse_kg']:.0f} kg")
+    bloc(X[5], y2, 14, "Stock et quai", f"{d['stockage']['places']} places, automatique", f"{bilan.palettes_par_camion(cfg)} palettes par camion")
     ym1, ym2 = y1 + bh / 2, y2 + bh / 2
     for i in range(5):
         fl(f"M{X[i] + bw} {ym1}H{X[i + 1] - 3}")
@@ -57,6 +57,9 @@ def svg(cfg):
     fl(f"M{X[3] + 50} {y1 + bh}V335H{X[2] + 110}V{y1 + bh + 3}", f"grosses billes broyées {n(a['grosses'], 2)} t/h", X[3] + 58, 340, "g", "start")
     fl(f"M{X[3] + bw - 20} {y1 + bh}V372H{X[3] + bw + 40}V{y1 + bh + 26}H{X[3] + bw + 3}", f"petites billes, retour aux assiettes {n(a['petites'], 2)} t/h", X[3] + bw + 48, 376, "g", "start")
     fl(f"M{X[4] + 50} 130V{y1 - 3}", f"cogénération {n(sa['cogen'] / 1000, 2)} MW + chaudière {n(sa['appoint'] / 1000, 2)} MW", X[4] + 20, 122, "g")
+    fl(f"M{X[5]} {y1 + 88}H{X[4] + bw + 3}", "", 0, 0, "g")
+    o.append(f'<text x="{X[4] + bw + 36}" y="{y1 + 121}" font-size="13" text-anchor="middle" fill="#33536f">eau chaude</text>')
+    o.append(f'<text x="{X[4] + bw + 36}" y="{y1 + 138}" font-size="13" text-anchor="middle" fill="#33536f">{bilan.chaleur_billes(cfg, a)[0]:.0f} kW</text>')
     fl(f"M{X[4] + 130} {y1}V156H{X[4] + 220}", f"eau évaporée {n(a['eau_evaporee'], 2)} t/h", W - 20, y1 - 14, "f", "end")
     fl(f"M{X[2] + bw / 2} 140V{y1 - 3}", f"eau et liant {n(a['eau_melangeur'], 2)} t/h", X[2] + bw / 2, 132, "g")
     fl(f"M{X[3] + bw / 2} 140V{y1 - 3}", f"eau et liant {n(a['eau_assiettes'], 2)} t/h", X[3] + bw / 2, 132, "g")

@@ -67,10 +67,36 @@ def test_ajouts_v2(ligne):
     assert max(lab[0], rem[0]) < min(lab[1], rem[1]) and rem[2] - lab[3] < 3000, "le laboratoire doit être près du remplissage"
 
 
-def test_broyeur_de_secours(cfg, ligne):
-    n = sum(p.m.ident == "broyeur" for p in ligne.poses)
-    assert n == ligne.d["nb_broyeurs"] + cfg["broyeur"]["secours"] == 5
-    assert {"vis_secours_1", "goul_secours_1"} <= set(ligne.reperes), "le broyeur de secours doit être alimenté"
+def test_deux_ecopulser(cfg, ligne):
+    """Deux EcoPulser Twin aux cotes de la fiche, tous deux alimentés, un seul suffisant au débit de la fiche."""
+    p = [q for q in ligne.poses if q.m.ident == "broyeur"]
+    assert len(p) == cfg["broyeur"]["nombre"] == 2 and ligne.d["nb_broyeurs"] == 1
+    e = p[0].m.emprise()
+    assert e[1] - e[0] <= 5050 and e[3] - e[2] <= 1750 and e[5] == pytest.approx(2850, abs=5)
+    assert len({q.anim for q in p[0].m.pieces if (q.anim or "").startswith("rotor_")}) == 4 and p[0].m.fiche["kw"] == 88
+    assert not {"vis_secours_1", "goul_secours_1"} & set(ligne.reperes)
+
+
+def test_sans_chariot(cfg, ligne):
+    """Le stockage et le chargement sont automatiques : aucun chariot, et toutes les places dessinées sont atteintes par le transstockeur."""
+    ids = {p.m.ident for p in ligne.poses}
+    assert "chariot" not in ids and {"stockage_palettes", "convoyage_palettes", "chargeur", "cloture_palettes"} <= ids
+    g, h = ligne.geo, cfg["hall"]
+    m = next(p.m for p in ligne.poses if p.m.ident == "stockage_palettes")
+    assert m.emplacements == 2 * h["niveaux_rayonnage"] * h["travees_rayonnage"] * 3 - 2 == ligne.d["stockage"]["places"]
+    rail = next(q for q in m.pieces if q.nom == "Rail au sol").forme.BoundingBox()
+    assert rail.xmin < g.entree[0] - 900 and rail.xmax > g.x(g.trav * 3 - 1) + 900
+    assert {v["part"] for v in m.mobiles.values()} == {"x", "z", "y1", "y2"}
+
+
+def test_boucle_eau(ligne):
+    """L'eau chaude part de l'échangeur à plaques et arrive à la batterie de la centrale d'air."""
+    p = {q.m.ident: q for q in ligne.poses}
+    ref, cen, eau = p["refroidisseur"], p["centrale_air"], p["eau_billes"]
+    e = eau.emprise()
+    for q in (ref.port("eau_chaude"), ref.port("pompe"), tuple(a + b for a, b in zip(cen.m.eau_billes["chaude"], (cen.x, cen.y, 0)))):
+        assert all(e[2 * k] - 60 <= q[k] <= e[2 * k + 1] + 60 for k in range(3)), q
+    assert sum(q.nom == "Plaque creuse à eau" for q in ref.m.pieces) == 3 * ligne.d["echangeur"]["plaques"]
 
 
 def test_procede_assiettes(cfg, ligne):
@@ -98,7 +124,7 @@ def test_detail_et_animations(ligne):
     """Trois niveaux de détail, enveloppes pour la coupe et pièces mobiles sur les machines du procédé."""
     from common.export import niveau
     vus = {p.m.ident: p.m for p in ligne.poses}
-    for i in ("broyeur", "melangeur", "assiette", "crible", "secheur", "refroidisseur", "tamis", "enrobeuse", "palettiseur", "chaudiere"):
+    for i in ("broyeur", "melangeur", "assiette", "crible", "secheur", "refroidisseur", "regroupeuse", "tamis", "enrobeuse", "palettiseur", "chaudiere"):
         m = vus[i]
         assert m.mobiles and (any(q.env for q in m.pieces) or i == "palettiseur") and {niveau(q) for q in m.pieces} == {0, 1, 2}, i
         assert {q.anim for q in m.pieces if q.anim} <= set(m.mobiles), i

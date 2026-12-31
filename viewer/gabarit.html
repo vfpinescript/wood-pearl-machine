@@ -216,11 +216,12 @@ const an=new Float32Array(4*nMob*4),tAn=new THREE.DataTexture(an,4,nMob,THREE.RG
 const poser=(k,r)=>an.set(r,k*16),ID=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0];for(let i=0;i<nMob;i++)poser(i,ID);tAn.needsUpdate=true;
 const etc=[];for(let i=0;i<16;i++){const e=D.etapes[i];const c=e?RGB(...e.couleur):RGB(.6,.6,.6);etc.push(V3(c.r,c.g,c.b))}
 /* Impression des cartons, dessinée une fois puis lue par le matériau. */
-const tCar=new THREE.DataTexture(new Uint8Array(4*1024*336),1024,336,THREE.RGBAFormat);tCar.generateMipmaps=true;tCar.minFilter=1008;tCar.magFilter=THREE.LinearFilter;tCar.anisotropy=8;
-function imprimer(){const c=document.createElement('canvas');c.width=1024;c.height=336;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,1024,336);x.fillStyle='#000';
- for(const[a,b,r]of[[96,140,40],[172,120,27],[150,196,30],[214,176,18],[92,214,20]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}x.font='600 112px Plex,sans-serif';x.textBaseline='alphabetic';x.fillText('Wood Pearl',270,168);x.font='400 44px Plex,sans-serif';x.fillText('Litière végétale · billes de bois',274,232);x.font='600 60px Plex,sans-serif';x.fillText('10 L',862,300);
- x.fillRect(40,268,780,5);x.lineWidth=5;for(let k=0;k<3;k++){const X=280+k*70;x.strokeRect(X,284,38,38)}x.beginPath();x.moveTo(299,316);x.lineTo(299,292);x.moveTo(291,300);x.lineTo(299,291);x.lineTo(307,300);x.stroke();for(let k=0;k<26;k++)x.fillRect(520+k*9,284,(k*7%4)+2,38);
- const d=x.getImageData(0,0,1024,336).data,o=tCar.image.data;for(let j=0;j<336;j++)o.set(d.subarray(j*4096,j*4096+4096),(335-j)*4096);tCar.needsUpdate=true}
+const tCar=new THREE.DataTexture(new Uint8Array(4*1024*672),1024,672,THREE.RGBAFormat);tCar.generateMipmaps=true;tCar.minFilter=1008;tCar.magFilter=THREE.LinearFilter;tCar.anisotropy=8;
+function imprimer(){const c=document.createElement('canvas');c.width=1024;c.height=672;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,1024,672);x.fillStyle='#000';
+ const ronds=(X,Y,k)=>{for(const[a,b,r]of[[96,140,40],[172,120,27],[150,196,30],[214,176,18],[92,214,20]]){x.beginPath();x.arc(X+a*k,Y+b*k,r*k,0,7);x.fill()}},pictos=(X,Y)=>{x.lineWidth=5;for(let k=0;k<3;k++)x.strokeRect(X+k*70,Y,38,38);x.beginPath();x.moveTo(X+19,Y+32);x.lineTo(X+19,Y+8);x.moveTo(X+11,Y+16);x.lineTo(X+19,Y+7);x.lineTo(X+27,Y+16);x.stroke();for(let k=0;k<26;k++)x.fillRect(X+240+k*9,Y,(k*7%4)+2,38)};
+ x.textBaseline='alphabetic';ronds(0,0,1);x.font='600 112px Plex,sans-serif';x.fillText('Wood Pearl',270,168);x.font='400 44px Plex,sans-serif';x.fillText('Litière végétale · billes de bois',274,232);x.font='600 60px Plex,sans-serif';x.fillText('10 L',862,300);x.fillRect(40,268,780,5);pictos(280,284);
+ ronds(40,350,.8);x.font='600 92px Plex,sans-serif';x.fillText('Wood Pearl',262,482);x.font='400 40px Plex,sans-serif';x.fillText('Caisse de 3 boîtes',266,540);x.font='600 62px Plex,sans-serif';x.fillText('3 × 10 L',738,540);x.fillRect(40,574,944,5);pictos(262,596);
+ const d=x.getImageData(0,0,1024,672).data,o=tCar.image.data;for(let j=0;j<672;j++)o.set(d.subarray(j*4096,j*4096+4096),(671-j)*4096);tCar.needsUpdate=true}
 const U={tCar:{value:tCar},tPal:{value:tPal},tAn:{value:tAn},uEt:{value:0},etC:{value:etc}};
 const bruit=`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
 const fondu={bg:{value:new THREE.Color},a:{value:new THREE.Vector2(-1e4,-1e4)},b:{value:new THREE.Vector2(1e4,1e4)}};
@@ -246,7 +247,7 @@ else if(ty==5){diffuseColor.rgb*=.93+.07*ns(vW.xz*.55)+.05*ns(vW.xz*2.7)+.03*ns(
 else if(ty==6){if(na.y>.6){vec2 T=vec2(.034,.1),a=(.5-abs(fract(vG.xz/T)-.5))*T;float v=VU(.013),pl=max(1.-smoothstep(.0018-fw*.6,.0018+fw*.6,a.x),1.-smoothstep(.003-fw*.6,.003+fw*.6,a.y));diffuseColor.a=mix(1.,pl,v);diffuseColor.rgb*=mix(.62,1.,v);if(diffuseColor.a<.05)discard;}}
 else if(ty==7){float v=VU(.012);vec2 g2=q/vec2(.05,.025);g2.x+=.5*mod(floor(g2.y),2.);vec2 a=abs(fract(g2)-.5);float t=max(a.x-.24,0.)*2.+a.y;diffuseColor.a=mix(1.,smoothstep(.17-fw*40.,.17+fw*40.,t),v);if(diffuseColor.a<.05)discard;diffuseColor.rgb*=mix(.8,1.,v);}
 else if(ty==8){vec2 a=abs(fract(q/.05)-.5)*.05;float f2=max(max(a.x,a.y)-.0228,0.),v=VU(.02);diffuseColor.a=mix(.26,step(.0002,f2),v);if(diffuseColor.a<.02)discard;}
-else if(ty==9){vec3 nf=cross(dFdx(vG.xyz),dFdy(vG.xyz));if(na.y<.5){vec2 h=na.x>na.z?vE.xy:vE.zw,z=na.x>na.z?vE.zw:vE.xy;float Uh=(h.x+h.y)*.0005,Uz=(z.x+z.y)*.0005;if(Uz>.11&&Uz<.15&&Uh>.17){float n=max(1.,floor(Uh/.39+.35)),t=Uh/n,a=h.x*.0005/t;a=(na.x>na.z?nf.x>0.:nf.z>0.)?a:float(n)-a;float jo=abs(fract(a+.5)-.5)*t;vec2 c=vec2(fract(a),z.x*.0005/Uz);if(t<.3)c.x=.02+c.x*.70;float e=1.-textureGrad(tCar,vec2(c.x,.04+c.y*.92),vec2(dFdx(a),dFdx(c.y)),vec2(dFdy(a),dFdy(c.y))).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.135,.235),e*.80);if(n>1.)diffuseColor.rgb*=1.-.45*(1.-smoothstep(.0008,.0022+fw,jo))*clamp(.004/fw,0.,1.);}}
+else if(ty==9){vec3 nf=cross(dFdx(vG.xyz),dFdy(vG.xyz));if(na.y<.5){vec2 h=na.x>na.z?vE.xy:vE.zw,z=na.x>na.z?vE.zw:vE.xy;float Uh=(h.x+h.y)*.0005,Uz=(z.x+z.y)*.0005;if(Uz>.11&&Uz<.16&&Uh>.17){bool cs=Uz>.143;float n=cs?max(1.,floor(Uh/.6+.4)):max(1.,floor(Uh/.39+.35)),t=Uh/n,a=h.x*.0005/t;a=(na.x>na.z?nf.x>0.:nf.z>0.)?a:float(n)-a;float jo=abs(fract(a+.5)-.5)*t;vec2 c=vec2(fract(a),z.x*.0005/Uz);if(t<.3)c.x=.02+c.x*.70;if(cs&&t>.5)c.x=clamp((c.x-.5)*1.3+.5,0.,1.);float e=1.-textureGrad(tCar,vec2(c.x,(cs?0.:.5)+(.04+c.y*.92)*.5),vec2(dFdx(a),dFdx(c.y)*.5),vec2(dFdy(a),dFdy(c.y)*.5)).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.135,.235),e*.80);if(n>1.)diffuseColor.rgb*=1.-.45*(1.-smoothstep(.0008,.0022+fw,jo))*clamp(.004/fw,0.,1.);}}
  else{vec2 h=vE.x+vE.y<vE.z+vE.w?vE.xy:vE.zw;float b=abs(h.x-h.y)*.0005;if((h.x+h.y)<500.&&vE.x+vE.y+vE.z+vE.w<1400.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.40,.27),.55*(1.-smoothstep(.024,.0245+fw,b)));}diffuseColor.rgb*=1.+.10*VU(.004)*(ns(q*vec2(40.,420.))-.5)+.07*(ns(q*5.)-.5);}
 else if(ty==10){float g2=ns(vec2(q.x*2.4,q.y*46.))*.6+ns(vec2(q.x*9.,q.y*190.))*.4;diffuseColor.rgb*=.86+.28*g2;}
 else if(ty==11){diffuseColor.rgb*=1.+.5*VU(.003)*(step(.5,fract(q.x*260.))*step(.5,fract(q.y*260.))-.25);rgh=.1*(ns(q*6.)-.5);}
@@ -500,11 +501,11 @@ function chemin(pts){const P=pts.map(p=>V3(p[0]/1000,p[2]/1000,-p[1]/1000)),l=[0
 function point(c,s,o){let i=1;while(i<c.l.length-1&&c.l[i]<s)i++;return o.lerpVectors(c.P[i-1],c.P[i],(s-c.l[i-1])/(c.l[i]-c.l[i-1]||1))}
 /* ---------- pièces mobiles ---------- */
 const vx=p=>V3(p[0]/1000,p[2]/1000,-p[1]/1000),lisse=u=>u*u*(3-2*u),bornes=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u;
-let temps=0;const NUL=new Array(16).fill(0),mR=new THREE.Matrix4,vA=V3(),vP=V3();
+let temps=0,conduire;const NUL=new Array(16).fill(0),mR=new THREE.Matrix4,vA=V3(),vP=V3();
 const trans=(x,y,z,q)=>[1,0,0,x,0,1,0,y,0,0,1,z,...(q||[0,0,0,0])];
 for(const M of Object.values(D.machines))for(const m of M.mob||[]){m.a_=m.a||22;m.a=V3(m.axe[0],m.axe[2],-m.axe[1]).normalize();m.o=vx(m.p)}
 const PIL=Object.values(D.machines).flatMap(M=>M.eff||[]).find(e=>e.t=='pile'),CYC=4.5;
-/* Portique : prise d'un colis, montée, dépose sur la pile, retour. */
+/* Portique : prise d'une caisse, montée, dépose sur la pile, retour. */
 function portique(t){const e=PIL,[nx,ny,nz]=e.n,tot=nx*ny*nz,q=t/CYC,k=Math.floor(q)%(tot+3),f=q%1,i=Math.min(k,tot-1),pos=k<tot;
  const c=e.c,X=e.p[0]+(i%nx-(nx-1)/2)*c[0],Y=(Math.floor(i/nx)%ny-(ny-1)/2)*c[1],Zp=e.p[2]+Math.floor(i/(nx*ny))*c[2],haut=e.p[2]+nz*c[2]+260,s=(a,b)=>lisse(bornes((f-a)/(b-a),0,1));
  if(!pos)return{n:tot-(k==tot+2?tot:0),dx:e.prise[0]-e.x,dy:0,dz:haut-e.z,plein:false};
@@ -519,7 +520,8 @@ function animer(t){P0=PIL&&portique(t);const p=cam.position;
    else if(m.type=='statique')r=NUL;
    else if(m.type=='vibre'){const s=Math.sin(t*m.v*6.283+i)*(m.amp||3)/1000;r=m.a.y>.9&&!m.amp?trans(s,s*.6,0):trans(m.a.x*s,m.a.y*s,m.a.z*s)}
    else if(m.type=='palettiseur'){if(!P0)return;const{dx,dy,dz,plein}=P0;r=m.part=='pont'?trans(dx/1000,0,0):m.part=='chariot'?trans(dx/1000,0,-dy/1000):m.part=='colis'&&!plein?NUL:trans(dx/1000,dz/1000,-dy/1000)}
-   else if(m.type=='leve')r=trans(0,chariot.lev,0);
+   else if(m.type=='depose'){const f=(t/m.c)%1,s=(a,b)=>lisse(bornes((f-a)/(b-a),0,1)),X=m.dx/1000*(s(.34,.54)-s(.82,1)),Y=-m.dz/1000*(s(0,.14)-s(.20,.34)+s(.56,.68)-s(.72,.82));r=m.part=='b'&&(f<.16||f>.80)?NUL:trans(X,m.part=='x'?0:Y,0)}
+   else if(m.type=='robot'){const R=robot;r=m.part=='x'?trans(R.x-R.x0,0,0):m.part=='z'?trans(R.x-R.x0,R.z,0):m.part=='y1'?trans(R.x-R.x0,R.z,-R.f*.55):m.part=='y2'?trans(R.x-R.x0,R.z,-R.f):m.part=='navette'?trans(0,0,-R.ny):m.part=='navette_z'?trans(0,R.nz,-R.ny):trans(R.p,0,0)}
    else if(m.type=='charge'&&suivi.cache===o.d.m)r=NUL;
    else{const a=m.type=='oscille'?Math.sin(t*m.v*6.283)*m.a_/57.3:t*m.tr*Math.PI/30;mR.makeRotationAxis(m.a,a);const e=mR.elements;vP.copy(m.o).applyMatrix4(mR);vA.copy(m.o).sub(vP);r=[e[0],e[4],e[8],vA.x,e[1],e[5],e[9],vA.y,e[2],e[6],e[10],vA.z,0,0,0,0]}
    poser(k,r)})}
@@ -536,11 +538,11 @@ function grain(x,y,z,s,c){if(ng>=NP)return;const k=ng*16;GM[k]=GM[k+5]=GM[k+10]=
 function blocs(l){const n=l.length,ae=new Uint16Array(n*96),p=new Float32Array(n*72),no=new Int8Array(n*96),a=new Uint16Array(n*48),x=new Uint16Array(n*36);l.forEach(([b,mt],i)=>{for(let j=0;j<24;j++){const w=i*24+j;for(let k=0;k<3;k++){p[w*3+k]=b[k+(CP[j][k]?3:0)];no[w*4+k]=CN[j][k]*127}a[w*2]=IM[mt]+128*12;const q=j>>3,f=(q+1)%3,z=(q+2)%3,F=mm2(b[f+3]-b[f]),H=mm2(b[z+3]-b[z]);ae.set([CP[j][f]?F:0,CP[j][f]?0:F,CP[j][z]?H:0,CP[j][z]?0:H],w*4)}for(let j=0;j<36;j++)x[i*36+j]=i*24+CI[j]});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(no,4,true));g.setAttribute('ai',new THREE.BufferAttribute(a,2));g.setAttribute('ae',new THREE.BufferAttribute(ae,4));g.setIndex(new THREE.BufferAttribute(x,1));return g}
 const serie=(g,n)=>{const m=new THREE.InstancedMesh(g,mats.plein,n);m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m};
-const BO=D.emb.boite.map(k=>k/1000),PA=D.emb.palette.map(k=>k/1000),[bL,bl,bh]=BO,NC=D.emb.couches;
-const gBoite=blocs([[[-bl/2,0,-bL/2,bl/2,bh,bL/2],'carton']]),gColis=blocs([-1,0,1].map(i=>[[i*bl-bl/2+.002,0,-bL/2,i*bl+bl/2-.002,bh,bL/2],i?'carton2':'carton']));
+const BO=D.emb.boite.map(k=>k/1000),PA=D.emb.palette.map(k=>k/1000),[bL,bl,bh]=BO,[kL,kl,kh]=D.emb.colis.map(k=>k/1000),NC=D.emb.couches,HP=.144+NC*kh;
+const gBoite=blocs([[[-bl/2,0,-bL/2,bl/2,bh,bL/2],'carton']]),gColis=blocs([[[-kL/2,0,-kl/2,kL/2,kh,kl/2],'carton2']]);
 const lp=[];for(const z of[-.38,-.07,.24])lp.push([[-PA[0]/2,0,z,PA[0]/2,.022,z+.14],'bois'],[[-PA[0]/2,.122,z,PA[0]/2,.144,z+.14],'bois']);for(const x of[-.6,-.07,.455])for(const z of[-.38,-.07,.28])lp.push([[x,.022,z,x+.145,.122,z+.1],'bois']);
-for(let k=0;k<NC;k++)for(const x of[-.3,.3])for(const z of[-.2,.2])lp.push([[x-.297,.144+k*bh,z-.197,x+.297,.144+(k+1)*bh-.002,z+.197],(k+(x>0)+(z>0))%2?'carton':'carton2']);
-const gPal=blocs(lp),sBoite=serie(gBoite,400),sColis=serie(gColis,700),sPal=serie(gPal,D.emb.camion+2),gGod=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mats.plein,1);
+for(let k=0;k<NC;k++)for(const x of[-.3,.3])for(const z of[-.2,.2])lp.push([[x-.299,.144+k*kh,z-.199,x+.299,.144+(k+1)*kh-.001,z+.199],(k+(x>0)+(z>0))%2?'carton':'carton2']);
+const gPal=blocs(lp),sBoite=serie(gBoite,400),sColis=serie(gColis,700),sPal=serie(gPal,D.emb.camion+12),gGod=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mats.plein,1);
 const sGodet=serie(blocs([[[-.5,-.5,-.5,.5,.35,.5],'inox'],[[-.42,.35,-.42,.42,.5,.42],'billes']]),2200);
 const m4=new THREE.Matrix4;
 const mettre=(s,x,y,z,a=0,ex=1,ey=1,ez=1)=>{if(s.count>=s.instanceMatrix.count)return;const c=Math.cos(a),n=Math.sin(a);m4.set(c*ex,0,n*ez,x,0,ey,0,y,-n*ex,0,c*ez,z,0,0,0,1);s.setMatrixAt(s.count++,m4)};
@@ -560,7 +562,6 @@ const EFF={
  jet(e,X,Z,n,t){const p=e.pv,d=e.dv,k=Math.tan(e.a/114.6),l=e.l/1000;vA.set(d.y,d.z,d.x).cross(d).normalize();const q=V3().crossVectors(d,vA);for(let i=0;i<n;i++){const u=(H(i,0)+t*2.6)%1,r=Math.sqrt(H(i,1))*k*l*u,f=H(i,2)*6.283,c=Math.cos(f)*r,s=Math.sin(f)*r;grain(X+p.x+d.x*l*u+vA.x*c+q.x*s,p.y+d.y*l*u+vA.y*c+q.y*s,Z+p.z+d.z*l*u+vA.z*c+q.z*s,.0045*(1-.4*u),TEINTE.eau)}},
  pile(e,X,Z){if(!P0)return;const[nx,ny]=e.n,c=e.c;for(let i=0;i<P0.n;i++)mettre(sColis,X+(e.p[0]+(i%nx-(nx-1)/2)*c[0])/1000,(e.p[2]+Math.floor(i/(nx*ny))*c[2])/1000,Z-((Math.floor(i/nx)%ny-(ny-1)/2)*c[1])/1000)},
  convoi(e,X,Z,n,t){const a=e.pv,b=e.p1v,l=a.distanceTo(b),p=e.pas/1000,q=(t*e.v)%p;for(let s=q;s<l;s+=p)mettre(e.n==1?sBoite:sColis,X+mix(a.x,b.x,s/l),a.y,Z+a.z)},
- camion(e,X,Z){for(let i=0;i<chariot.n&&i<e.n;i++)mettre(sPal,X+e.pv.x+13.2-.62-1.21*Math.floor(i/3),.005,Z+e.pv.z+(i%3-1)*.82)},
  air(){}};
 /* Position d'une bille i de taille g dans l'assiette e, dans le repère de la machine. */
 const eU=V3(),eV=V3(),eN=V3();
@@ -572,25 +573,45 @@ function assietteEn(e,i,t,g,o){const R=e.R/1000,h=e.H/1000,w=e.tr*Math.PI/30;eV.
 const DENS={couche:1,chute:.6,tambour:1,assiette:5,jet:.12};
 function matiere(t){ng=0;for(const s of[sBoite,sColis,sPal,sGodet])s.count=0;const act=(etat.anim||suivi.on)&&!etat.eclate;
  if(act&&!etat.plan){const p=cam.position,L=[],q=QUAL[qual];for(const o of inst){const E=D.machines[o.d.m].eff;if(!E||!o.g.visible)continue;const d=o.bb.distanceToPoint(p),c=o.coupe||etat.coupe;
-   for(const e of E){if(e.t=='camion'||e.t=='convoi'||e.t=='pile'){if(d<70)L.push([0,e,o]);continue}if(d>30*q.d||(e.dans||/godets|tambour/.test(e.t))&&!c)continue;L.push([d,e,o])}}
+   for(const e of E){if(e.t=='convoi'||e.t=='pile'){if(d<70)L.push([0,e,o]);continue}if(d>30*q.d||(e.dans||/godets|tambour/.test(e.t))&&!c)continue;L.push([d,e,o])}}
   L.sort((a,b)=>a[0]-b[0]);let reste=NP*q.n;
   for(const[d,e,o]of L){let n=0;if(DENS[e.t]){const aire=e.t=='couche'?e.pv.distanceTo(e.p1v)*e.l/1000*120:e.t=='assiette'?2600:e.t=='tambour'?900:e.t=='jet'?26:Math.min(220,60+e.l*.12);n=Math.min(reste,Math.min(2600,aire)*q.n*bornes(9/Math.max(d,1),.15,1));if(n<4)continue;reste-=n}
    EFF[e.t](e,o.d.x/1000,-o.d.y/1000,n|0,t)}
-  if(chariot.charge&&chariot.pal)mettre(sPal,...chariot.pal)}
+  if(!etat.isole)for(const p of robot.pal)mettre(sPal,...p)}
  gr.count=ng;gr.visible=ng>0;gr.instanceMatrix.needsUpdate=true;gr.instanceColor.needsUpdate=true;
  for(const s of[sBoite,sColis,sPal,sGodet]){s.instanceMatrix.needsUpdate=true;s.visible=s.count>0}}
 
-/* ---------- chariot élévateur : il prend les palettes filmées et charge le camion ---------- */
-const chariot={lev:0,n:0,charge:false,pal:null};
-{const T=D.chariot,[px,py]=T.prise,xr=T.allee[0]-600,qy=T.quai[1],W=Math.PI;
- /* [durée, x, y, cap, levée, chargé] ; cap 0 = vers le camion */
- chariot.cles=n=>{const r=Math.floor(n/3),xq=T.quai[0]+100+13350-620-1210*r-650,yq=qy-(n%3-1)*820;return[[0,xr,py,W,.42,0],[4,px+650,py,W,.42,0],[1.5,px+650,py,W,.52,1],[4,xr,py,W,.52,1],[4,xr,qy+900,W*.5,.2,1],[2.5,xr+200,yq,0,.12,1],[Math.max(6,(xq-xr)/2600),xq,yq,0,.12,1],[1.5,xq,yq,0,.005,0],[Math.max(5,(xq-xr)/3000),xr+200,yq,0,.12,0],[2.5,xr,qy+900,W*.5,.3,0],[3,xr,py,W,.42,0]]};
- chariot.durees=Array.from({length:D.emb.camion},(_,n)=>chariot.cles(n).reduce((s,k)=>s+k[0],0));chariot.tot=chariot.durees.reduce((a,b)=>a+b,0)+20}
-const oChariot=()=>chariot.o??=inst.find(o=>o.d.m=='chariot');
-function placerChariot(x,y,cap,lev,charge){const o=oChariot();o.g.position.set(x/1000,0,-y/1000);o.g.rotation.y=cap+Math.PI;o.bouge=true;chariot.lev=lev;chariot.charge=charge;const c=Math.cos(cap),s=Math.sin(cap);chariot.pal=[(x+650*c)/1000,lev,-(y+650*s)/1000,cap]}
-function conduire(t){let q=t%chariot.tot,n=0;while(n<chariot.durees.length&&q>chariot.durees[n])q-=chariot.durees[n++];chariot.n=n;if(n>=chariot.durees.length){chariot.n=n;const k=chariot.cles(0)[0];placerChariot(k[1],k[2],k[3],k[4],false);return}
- const K=chariot.cles(n);let i=1;while(i<K.length-1&&q>K[i][0])q-=K[i++][0];const a=K[i-1],b=K[i],u=lisse(bornes(q/b[0],0,1));if(i>7)chariot.n=n+1;placerChariot(mix(a[1],b[1],u),mix(a[2],b[2],u),mix(a[3],b[3],u),mix(a[4],b[4],u),!!(a[5]&&(b[5]||u<.5)||b[5]&&u>.5))}
-function garer(){const o=oChariot();if(o?.bouge){o.g.position.set(o.d.x/1000,0,-o.d.y/1000);o.g.rotation.y=0;o.bouge=false;chariot.lev=0;chariot.charge=false}}
+/* ---------- stockage automatique : convoyeurs, transstockeur, navette et plateau de chargement ---------- */
+/* x, z, f : transstockeur et sortie des fourches ; ny, nz : navette ; p : avance des patins ; pal : palettes en mouvement [x, y, z, angle]. En mètres, repère du visualiseur. */
+const robot={x0:D.auto.repos/1000,x:D.auto.repos/1000,z:0,f:0,ny:0,nz:0,p:0,pal:[]};
+{const A=D.auto,RD=Math.PI/180,m=p=>p.map((v,i)=>i<3?v/1000:v*RD),axe=A.axe/1000,zp=A.zp/1000,TC=26,N=A.n,LEVE=.09;
+ const prep=pts=>{const P=pts.map(m),l=[0];for(let i=1;i<P.length;i++)l.push(l[i-1]+Math.max(.001,Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2])+Math.abs(P[i][3]-P[i-1][3])*.8));return{P,l,L:l[l.length-1]}};
+ const sur=(c,u)=>{const s=c.L*bornes(u,0,1);let i=1;while(i<c.l.length-1&&c.l[i]<s)i++;const k=(s-c.l[i-1])/(c.l[i]-c.l[i-1]);return c.P[i].map((v,j)=>mix(c.P[i-1][j],v,k))};
+ const E=A.entrees.map(prep),SO=prep(A.sortie),pal=(x,y,z,a)=>robot.pal.push([x,z,-y,a]);
+ const PR=m(A.prise),DE=m(A.depose),PL_=A.places.map(m),pl=A.plateau/1000,dist=(A.camion[0]-A.rangs[0])/1000,qy=A.quai/1000;
+ const place=(i,dx)=>pal(A.rangs[Math.floor(i/3)]/1000+dx,A.voies[i%3]/1000,mix(pl,.005,bornes(dx/dist*8-7,0,1)),0);robot.place=place;robot.dist=dist;
+ /* une étape de fourches : sortie, montée (prise) ou descente (dépose), rentrée. u de 0 à 1 */
+ const fourche=(p,u,prend)=>{const a=lisse(bornes(u/.38,0,1))-lisse(bornes((u-.62)/.38,0,1)),h=lisse(bornes((u-.38)/.24,0,1));robot.x=p[0];robot.f=(p[1]-axe)*a;robot.z=p[2]-zp+LEVE*(prend?h:1-h);return prend?u>.45:u<.55};
+ const va=(p,q,u,h)=>{const k=lisse(u);robot.x=mix(p[0],q[0],k);robot.z=mix(p[2],q[2],k)-zp+h;robot.f=0};
+ conduire=t=>{const R=robot;R.pal=[];R.p=R.ny=R.nz=0;const tot=N+3,g0=Math.floor(t/TC),u=t%TC,n=g0%tot,b=Math.floor(g0/tot)*N+Math.min(n,N),actif_=n<N,P=PL_[b%2],Q=PL_[(b+1)%2];let ch=false,pleinP=false,pleinQ=true,entree=true,sorti=false;
+  if(actif_){
+   if(u<3){ch=fourche(PR,u/3,true);entree=!ch}else if(u<8){va(PR,P,(u-3)/5,LEVE);ch=true;entree=false}else if(u<11){ch=fourche(P,(u-8)/3,false);entree=false;pleinP=!ch}else{pleinP=true;entree=u>12;
+    if(u<13)va(P,Q,(u-11)/2,0);else if(u<16){ch=fourche(Q,(u-13)/3,true);pleinQ=!ch}else if(u<21){va(Q,DE,(u-16)/5,LEVE);ch=true;pleinQ=false}else if(u<24){ch=fourche(DE,(u-21)/3,false);pleinQ=false;sorti=!ch}else{va(DE,PR,(u-24)/2,0);pleinQ=false;sorti=true}}
+  }else{va(PR,PR,0,0)}
+  if(ch)pal(R.x,axe+R.f,zp+R.z,Math.PI/2);
+  if(pleinP)pal(P[0],P[1],P[2],Math.PI/2);if(pleinQ)pal(Q[0],Q[1],Q[2],Math.PI/2);
+  if(entree&&n<N-(u>12?1:0)||n>=N){const e=E[(b+(u>12&&actif_?1:0))%E.length],k=actif_&&u>12?(u-12)/13:1;pal(...sur(e,k))}
+  if(sorti)pal(DE[0],DE[1],DE[2],Math.PI/2);
+  /* palette n-1 : vers la navette, puis sa voie sur le plateau */
+  const i=n-1;if(i>=0&&i<N&&u<18){const v=A.voies[i%3]/1000,xr=A.rangs[Math.floor(i/3)]/1000,xn=A.navette/1000;if(u<9){pal(...sur(SO,u/9))}else if(u<11.5){const k=lisse((u-9)/2.5);R.ny=(v-qy)*k;R.nz=(pl-zp)*k;pal(xn,qy+R.ny,zp+R.nz,0)}else{const k=lisse(bornes((u-11.5)/5.5,0,1));R.ny=v-qy;R.nz=pl-zp;pal(mix(xn,xr,k),v,pl,0)}}
+  else if(i>=0&&i<N&&u<21){const v=A.voies[i%3]/1000,k=1-lisse((u-18)/3);R.ny=(v-qy)*k;R.nz=(pl-zp)*k}
+  const faits=Math.min(N,Math.max(0,n-(u<18?1:0)));let av=0;if(n==N+1){av=dist*lisse(bornes((u-2)/14,0,1));R.p=av-dist*lisse(bornes((u-17)/8,0,1))}else if(n>N+1)av=dist;
+  for(let j=0;j<faits;j++)place(j,av)};
+ /* visite guidée : le transstockeur, la navette et les patins suivent le lot */
+ robot.suivre=(p,s,L)=>{const R=robot,l=p.C.l,dans=q=>q&&s>=l[q[0]]-1e-6&&s<=l[q[1]]+1e-6,z=L.y-HP/2;R.pal=[];R.p=R.ny=R.nz=0;R.z=R.f=0;R.x=p.t=='stockage'?PR[0]:DE[0];if(dans(p.robot)){R.x=L.x;R.z=z-zp;R.f=-L.z-axe}
+  if(p.nav){if(s>l[p.nav[0]]&&s<l[p.nav[1]])R.nz=bornes(z,pl,zp)-zp;const av=Math.max(0,L.x-A.rangs[p.rang]/1000)*(s>=l[p.pousse[0]]?1:0);R.p=av;for(let j=0;j<N;j++)if(j!=p.rang*3+1)place(j,Math.min(av,dist))}};
+ robot.angle=(p,s)=>{const l=p.C.l;let i=1;while(i<l.length-1&&l[i]<s)i++;return mix(p.caps[i-1],p.caps[i],bornes((s-l[i-1])/(l[i]-l[i-1]||1),0,1))*RD}}
+function garer(){Object.assign(robot,{x:robot.x0,z:0,f:0,ny:0,nz:0,p:0,pal:[]})}
 /* ---------- mode « Suivre la farine » ---------- */
 const SV=D.suivi,PL=SV.chapitres.flatMap((c,k)=>c.plans.map(p=>({...p,k})));{let t=0,r=0;for(const p of PL){p.t0=t;p.r0=r;t+=p.v;r+=p.s;p.C=chemin(p.pts)}SV.T=t;SV.R=r;SV.chapitres.forEach((c,k)=>{const l=PL.filter(p=>p.k==k);c.t0=l[0].t0;c.v=l.reduce((s,p)=>s+p.v,0)})}
 const suivi={on:false,play:false,v:1,u:0,main:false,emb:false,lot:V3(),dir:V3(1,0,0),cache:null,coupes:new Set,fantomes:new Set};
@@ -598,7 +619,7 @@ const lotG=new THREE.Group,halo=new THREE.Mesh(new THREE.SphereGeometry(1,24,16)
 noyau.material=new THREE.MeshStandardMaterial({color:0x1f8ff2,emissive:0x0d5fb0,emissiveIntensity:.7,roughness:.5,depthTest:false,transparent:true});noyau.instanceColor=null;noyau.renderOrder=8;halo.renderOrder=7;
 const mLot=std({emissive:0x1b6fc0,emissiveIntensity:.16}),fBoite=new THREE.Mesh(gBoite,mLot),fColis=new THREE.Mesh(gColis,mLot),fPal=new THREE.Mesh(gPal,mLot);
 const cadreLot=(a,b,c)=>{const p=[],q=[[-a/2,a/2],[0,b],[-c/2,c/2]];for(const j of CE)p.push(q[0][j&1],q[1][j>>1&1],q[2][j>>2&1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1f8ff2,depthTest:false,transparent:true}));l.renderOrder=9;return l};
-fBoite.add(cadreLot(bl,bh,bL));fColis.add(cadreLot(3*bl,bh,bL));fPal.add(cadreLot(1.2,.144+NC*bh,.8));lotG.add(halo,fBoite,fColis,fPal);scene.add(lotG);lotG.visible=noyau.visible=false;
+fBoite.add(cadreLot(bl,bh,bL));fColis.add(cadreLot(kL,kh,kl));fPal.add(cadreLot(1.2,HP,.8));lotG.add(halo,fBoite,fColis,fPal);scene.add(lotG);lotG.visible=noyau.visible=false;
 /* Vitesse du lot dans un plan : trajet régulier, ou arrêt au milieu (banderoleuse). */
 const course=(p,u)=>{const a=p.arret;if(!a)return lisse(u)*.25+u*.75;return u<a[0]?a[2]*lisse(u/a[0]):u<a[1]?a[2]:mix(a[2],1,lisse((u-a[1])/(1-a[1])))};
 const ASS=()=>ASS.o??=(()=>{const l=inst.filter(o=>o.d.m=='assiette'),o=l[Math.min(1,l.length-1)];return o&&{o,e:D.machines.assiette.eff.find(e=>e.t=='assiette')}})();
@@ -624,13 +645,12 @@ function avancer(dt){if(!suivi.on)return;if(suivi.play&&dt){suivi.u+=dt*suivi.v;
  const[p,u,i]=plan(suivi.u),L=suivi.lot;lotAv.copy(L);lieu(p,u,L);const f=forme(p,u);
  /* direction du trajet, un peu en avance */
  {const a=Math.min(1,u+.02),b=Math.max(0,u-.02);lieu(p,a,dSuiv);lieu(p,b,pSuiv);dSuiv.sub(pSuiv);if(dSuiv.lengthSq()>1e-6){dSuiv.normalize();suivi.dir.lerp(dSuiv,suivi.saut?1:1-Math.exp(-3*dt*Math.max(1,suivi.v*.6))).normalize()}}
- lotG.visible=true;lotG.position.copy(L);const solide=/boîte|colis|palette/.test(f);fBoite.visible=f=='boîte';fColis.visible=f=='colis';fPal.visible=f=='palette';
- fBoite.position.y=fColis.position.y=-bh/2;fPal.position.y=-(.144+NC*bh)/2;fPal.rotation.y=p.rotation?u*50:0;
+ lotG.visible=true;lotG.position.copy(L);const solide=/boîte|caisse|palette/.test(f);fBoite.visible=f=='boîte';fColis.visible=f=='caisse';fPal.visible=f=='palette';
+ fBoite.position.y=fColis.position.y=-bh/2;fPal.position.y=-HP/2;fPal.rotation.y=p.rotation?u*50:0;
  const dcam=persp.position.distanceTo(L);halo.visible=!suivi.emb&&!solide;halo.scale.setScalar(bornes(dcam*.032,.09,.45)*(solide?1.35:1));noyau.visible=!solide&&!suivi.emb;
  if(noyau.visible){const A=noyau.instanceMatrix.array,t=temps,R=bornes(dcam*.024,.06,.34),s0=bornes(dcam*.0021,.004,.03)*(/farine|mélange/.test(f)?.6:1);for(let j=0;j<110;j++){const r=R*Math.cbrt(H(j,1)),a=H(j,0)*6.283+t*.6,b=Math.acos(2*H(j,2)-1),k=j*16;A[k]=A[k+5]=A[k+10]=s0*(.7+.6*H(j,3));A[k+12]=L.x+r*Math.sin(b)*Math.cos(a);A[k+13]=L.y+r*Math.cos(b)*.7;A[k+14]=L.z+r*Math.sin(b)*Math.sin(a);A[k+15]=1}noyau.count=110;noyau.instanceMatrix.needsUpdate=true}
  suivi.cache=p.t=='banderoleuse'||p.t=='palettiseur'&&f=='palette'?'banderoleuse':null;
- if(p.chariot){const s=course(p,u)*p.C.L,re=s<p.C.l[p.t=='stockage'?1:2],q=dSuiv.copy(suivi.dir);let cap=Math.atan2(-q.z,q.x)+(re?Math.PI:0);if(suivi.cap===undefined||suivi.saut)suivi.cap=cap;let e=((cap-suivi.cap+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;suivi.cap+=e*(1-Math.exp(-4*dt*Math.max(1,suivi.v*.6)));
-   placerChariot(L.x*1000-650*Math.cos(suivi.cap),-L.z*1000-650*Math.sin(suivi.cap),suivi.cap,Math.max(.005,L.y-(.144+NC*bh)/2),false);fPal.rotation.y=suivi.cap;chariot.n=Math.min(26,D.emb.camion-1)}else{suivi.cap=undefined;garer();chariot.n=0}
+ if(p.caps){const s=course(p,u)*p.C.L;robot.suivre(p,s,L);fPal.rotation.y=robot.angle(p,s)}else garer();
  /* caméra */
  const vit=Math.max(1,Math.sqrt(suivi.v)),k=suivi.saut?1:1-Math.exp(-2.6*dt*vit);
  if(suivi.emb){pSuiv.copy(L).addScaledVector(suivi.dir,p.tour?-.9:-.45);pSuiv.y+=solide?1.1:p.tour?.75:.16;if(p.tour)pSuiv.z+=.5;persp.position.lerp(pSuiv,suivi.saut?1:1-Math.exp(-7*dt*vit));dSuiv.copy(L).addScaledVector(suivi.dir,1.6);ctl.target.lerp(dSuiv,suivi.saut?1:1-Math.exp(-5*dt*vit));persp.lookAt(ctl.target)}
@@ -672,7 +692,7 @@ let nIm=0,tIm=0,monte=1;function regler(ms){if(document.hidden||!complet){nIm=0;
 function taillePr(){rendu.setPixelRatio(Math.min(devicePixelRatio,QUAL[qual].pr));taille()}
 charger().then(async()=>{await document.fonts.ready;imprimer();taille();scene.updateMatrixWorld();vue(innerWidth<760?'tout':'ligne');pret=true;$('charge').remove();requestAnimationFrame(boucle);await new Promise(r=>setTimeout(r,60));await detailler()})
 .catch(e=>{$('charge').textContent='La maquette ne se charge pas : '+e.message+'. Un navigateur de 2023 ou plus récent est nécessaire.';console.error(e)});
-window.WP={etat,appliquer,vue,isoler,choisir,inst,eclater,surligner,fiche,get cam(){return cam},ctl,D,get pret(){return complet},infos:()=>WP.der,vers,vol:()=>vol,suivi,lancer,sauter,avancer,get qual(){return qual},set qual(q){qual=q;taillePr()},temps:t=>{temps=t;sale=true},conduire,image,grains:()=>ng}
+window.WP={etat,imprimer,appliquer,vue,isoler,choisir,inst,eclater,surligner,fiche,get cam(){return cam},ctl,D,get pret(){return complet},infos:()=>WP.der,vers,vol:()=>vol,suivi,lancer,sauter,avancer,get qual(){return qual},set qual(q){qual=q;taillePr()},temps:t=>{temps=t;sale=true},conduire,image,grains:()=>ng}
 }
 </script>
 </body>

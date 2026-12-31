@@ -8,7 +8,7 @@ from common.forme import Machine
 from machines import (m01_reception_silo as m01, m02_broyeur as m02, m03_melangeur as m03, m03b_liant as m03b, m04_assiettes as m04, m04a_presse_rouleaux as m04a, m04b_classement as m04b,
                       m05_secheur as m05, m05b_chaleur as m05b, m05c_gaines as m05c, m06_refroidisseur as m06, m07_tamis as m07, m08_enrobeuse as m08, m08b_big_bags as m08b,
                       m09_remplissage as m09, m09a_formeuse_cartons as m09a, m10_regroupeuse as m10, m11_palettiseur as m11, m12_convoyeurs as t, m13_aspiration as m13,
-                      m13b_etincelles as m13b, m14_hall as m14, m15_laboratoire as m15, m17_batiment as m17)
+                      m13b_etincelles as m13b, m14_hall as m14, m15_laboratoire as m15, m16_stockage_auto as m16, m17_batiment as m17)
 
 
 class Pose:
@@ -61,11 +61,8 @@ class Ligne:
         pel = self.ajoute(m01.liaison_pellets(cfg, d), I["fosse_reception"] + 9000, y1, "Ligne de pellets", **D)
         sil = self.ajoute(m01.silo_tampon(cfg, d), I["silo_tampon"], y1, "Silo tampon")
         bro = m02.construire(cfg, d)
-        n = d["nb_broyeurs"]
-        nl = -(-n // len(I["broyeurs"]))
-        ybs = [y1 + (j - (nl - 1) / 2) * 3200 for j in range(nl)]
-        broyeurs = [self.ajoute(bro, I["broyeurs"][k % len(I["broyeurs"])], ybs[k // len(I["broyeurs"])], "Broyeurs") for k in range(n)]
-        bs = [self.ajoute(bro, I["broyeur_secours"]["x"] + k * 2600, I["broyeur_secours"]["y"], "Broyeurs") for k in range(cfg["broyeur"]["secours"])]
+        n = d["nb_broyeurs_installes"]
+        broyeurs = [self.ajoute(bro, I["broyeurs"], y1 + (k - (n - 1) / 2) * I["ecart_broyeurs"], "EcoPulser") for k in range(n)]
         mel = self.ajoute(m03.construire(cfg, d), I["melangeur"], y1, "Mélangeur-humidificateur")
         lia = self.ajoute(m03b.construire(cfg, d), I["station_liant"], W - 70, "Préparation du liant")
         ast = cfg["formation"]["assiettes"]
@@ -84,16 +81,19 @@ class Ligne:
         if ast["tambour_arrondisseur"]:
             # posé sur le toit du sécheur : pas de contrôle d'allée au sol
             lisse = self.lien(m04b.tambour_arrondisseur(cfg, d, m05.hauteur(cfg) + 640), x=I["secheur"] + 550, y=y1, etiquette="Tambour d'arrondissage", **G)
-        ref = self.ajoute(m06.construire(cfg, d), I["refroidisseur"], y1, "Refroidisseur")
+        ref = self.ajoute(m06.construire(cfg, d), I["refroidisseur"], y1, "Échangeur à plaques")
         tam = self.ajoute(m07.construire(cfg, d), I["tamis"], ya, "Tamis final")
         enr = self.ajoute(m08.construire(cfg, d), I["enrobeuse"], ya, "Enrobeuse")
         big = self.ajoute(m08b.construire(cfg, d), I["big_bags"], 0, "Big bags guar et zéolite")
         mag = self.ajoute(m09a.magasin(cfg, d), I["magasin_cartons"], 0, "Boîtes à plat")
         lignes = [ya, yb][:cfg["cadences"]["lignes"]]
         frm, rem, reg, pal, ban = ([self.ajoute(m, I[k], y, e) for y in lignes] for m, k, e in ((m09a.formeuse(cfg, d), "formeuse", "Formeuses"), (m09.construire(cfg, d), "remplissage", "Doseuses"),
-                                   (m10.construire(cfg, d), "regroupeuse", "Regroupeuses"), (m11.construire(cfg, d), "palettiseur", "Palettiseurs"), (m11.banderoleuse(cfg, d), "banderoleuse", "Banderoleuses")))
-        self.ajoute(m14.stockage(cfg, d), 0, 0, "Stockage et quais")
-        cha = self.ajoute(m14.chariot(cfg, d), I["banderoleuse"] + 4250, 12900, "Chariot")
+                                   (m10.construire(cfg, d), "regroupeuse", "Encaisseuses"), (m11.construire(cfg, d), "palettiseur", "Palettiseurs"), (m11.banderoleuse(cfg, d), "banderoleuse", "Banderoleuses")))
+        geo = self.geo = m16.Geo(cfg, d, m14.quais(cfg)[0])
+        self.ajoute(m16.rayonnage(cfg, d, geo), 0, 0, "Stockage automatique")
+        self.ajoute(m16.chargeur(cfg, d, geo), 0, 0, "Chargement automatique")
+        self.lien(m16.convoyage(cfg, d, geo, lignes))
+        self.lien(m16.cloture(cfg, d, geo, lignes, L))
         self.ajoute(m15.construire(cfg, d), I["laboratoire"], 0, "Laboratoire")
         self.ajoute(m17.salle_controle(cfg, d), I["salle_controle"], 30, "Salle de contrôle")
         uti = self.ajoute(m14.utilites(cfg, d), I["utilites"], 130, "Électricité et air")
@@ -127,15 +127,15 @@ class Ligne:
 
         # ---------- silo tampon → broyeurs → mélangeur ----------
         sv = sil.port("sortie")
-        el2 = self.lien(t.elevateur("elev_broyeurs", "Élévateur des broyeurs", m01.X_ELEVATEUR, y1, sv[2], 4950, "Alimente les broyeurs", 5.5, dehors=True))
-        q, zb = el2.port("sortie"), 4720
+        el2 = self.lien(t.elevateur("elev_broyeurs", "Élévateur des broyeurs", m01.X_ELEVATEUR, y1, sv[2], 6130, "Alimente les broyeurs", 5.5, dehors=True))
+        q, zb = el2.port("sortie"), 5900      # assez haut pour des goulottes à plus de 60°
         ent = [p.port("entree") for p in broyeurs]
         self.lien(t.vis("vis_broyeurs", "Vis de répartition des broyeurs", (q[0] + 20, y1, zb), (max(e[0] for e in ent) + 250, y1, zb), 170, 5.5, "Répartit la farine entre les broyeurs", supports=(.35, .65, .95), moteur="fin"))
         self.lien(t.goulottes("goul_broyeurs", "Goulottes des broyeurs", [((e[0], y1, zb - 160), e) for e in ent], 120, "Alimente chaque broyeur"))
         xe3 = 7780
         xs = [p.port("sortie")[0] for p in broyeurs]
         l = 170
-        sorties = [p.port("sortie") for p in broyeurs + bs]
+        sorties = [p.port("sortie") for p in broyeurs]
         can = [(min(xs) - l, xe3 + 400, y1 - l, y1 + l)]
         for x in sorted({q[0] for q in sorties}):
             ys = [q[1] for q in sorties if q[0] == x]
@@ -144,10 +144,6 @@ class Ligne:
         el3 = self.lien(t.elevateur("elev_melangeur", "Élévateur du mélangeur", xe3, y1, -150, 4300, "Alimente le mélangeur", 5.5, z_pied=-450))
         q, pm = el3.port("sortie"), mel.port("entree")
         self.lien(t.goulottes("goul_melangeur", "Goulotte du mélangeur", [((q[0], y1, q[2]), pm)], 150, "Chute dans le mélangeur"))
-        for k, p in enumerate(bs):
-            e, zv = p.port("entree"), 4230
-            self.lien(t.vis(f"vis_secours_{k + 1}", "Vis du broyeur de secours", (e[0], y1 - 180, zv), (e[0], e[1] + 180, zv), 115, 2.2, "Amène la farine au broyeur de secours", supports=(.45, .9)))
-            self.lien(t.goulottes(f"goul_secours_{k + 1}", "Goulottes du broyeur de secours", [((e[0], y1, zb - 160), (e[0], y1, zv + 120)), ((e[0], e[1], zv - 110), e)], 100, "Alimente le broyeur de secours"))
 
         # ---------- mélangeur → assiettes ----------
         sm = mel.port("sortie")
@@ -237,10 +233,10 @@ class Ligne:
             k = i + 1
             for ident, nom, a, b, larg, z, role, palette in (
                     ("rouleaux_formeuse", "Convoyeur de boîtes vides", frm[i].port("sortie")[0], rem[i].x, c["boite"]["longueur"] + 60, Z, "Amène les boîtes vides à la doseuse", False),
-                    ("rouleaux_boites", "Convoyeur à boîtes", rem[i].port("sortie")[0], reg[i].port("entree")[0], c["boite"]["longueur"] + 60, Z, "Amène les boîtes à la regroupeuse", False),
-                    ("rouleaux_colis", "Convoyeur à colis", reg[i].port("sortie")[0], pal[i].port("entree")[0], c["colis"]["largeur"] + 60, Z, "Amène les colis au palettiseur", False),
+                    ("rouleaux_boites", "Convoyeur à boîtes", rem[i].port("sortie")[0], reg[i].port("entree")[0], c["boite"]["longueur"] + 60, Z, "Amène les boîtes à l'encaisseuse", False),
+                    ("rouleaux_colis", "Convoyeur à caisses", reg[i].port("sortie")[0], pal[i].port("entree")[0], c["colis"]["largeur"] + 60, Z, "Amène les caisses au palettiseur", False),
                     ("rouleaux_palettes", "Convoyeur à palettes", pal[i].port("sortie")[0] + 45, ban[i].port("entree")[0], 960, m11.ZP, "Amène la palette à la banderoleuse", True),
-                    ("rouleaux_sortie", "Convoyeur de sortie", ban[i].port("sortie")[0], ban[i].port("sortie")[0] + 1400, 960, m11.ZP, "Attente du chariot", True)):
+                    ("rouleaux_sortie", "Convoyeur de sortie", ban[i].port("sortie")[0], geo.xt - 640, 960, m11.ZP, "Amène la palette filmée au stockage automatique", True)):
                 rl = t.rouleaux(f"{ident}_{k}", f"{nom}, ligne {k}", a, b, y, larg, z, role, palette)
                 if not palette:
                     m09.convoi(rl, cfg, a, b, y, z, 3 if "colis" in ident else 1)
@@ -249,13 +245,14 @@ class Ligne:
         # ---------- chaleur : gaines, eau chaude et bois ----------
         self.lien(m05c.gaines(cfg, d, sec, cen, W))
         self.lien(m05c.eau_chaude(cfg, d, chd, cen, res))
+        self.lien(m05c.eau_billes(cfg, d, ref, cen, W))
         a, b = sbo.port("sortie"), chd.port("bois")
         self.lien(t.vis("vis_bois", "Vis de bois de la chaudière", a, (b[0], b[1], b[2] + 270), 170, 4, "Amène les plaquettes à la chaudière", prix=(12, 28), moteur="fin"))
         self.lien(t.goulottes("goul_bois", "Goulotte de bois à coupe-feu", [((b[0], b[1], b[2] + 110), b)], 150, "Chute dans le sas de la chaudière"))
 
         # ---------- aspiration ----------
         q = d["aspiration"]
-        comm = [(p.port("asp"), q["broyeurs"] / n) for p in broyeurs + bs] + [(mel.port("asp"), q["melangeur"]), (ref.port("asp"), q["refroidisseur"]), (tam.port("asp"), q["tamis"]), (enr.port("asp"), q["enrobeuse"])] + \
+        comm = [(p.port("asp"), q["broyeurs"] / n) for p in broyeurs] + [(mel.port("asp"), q["melangeur"]), (ref.port("asp"), q["refroidisseur"]), (tam.port("asp"), q["tamis"]), (enr.port("asp"), q["enrobeuse"])] + \
                [(r.port("asp"), q["remplissage"] / len(rem)) for r in rem]
         xf = 12750
         for suf, prises, opt in (("g", [(p.port("asp"), q["formation"] / (len(assiettes) + 1)) for p in assiettes + [cri]], G), ("p", [(p.port("asp"), q["formation"] / len(presses)) for p in presses], P)):
@@ -306,7 +303,7 @@ class Ligne:
         T["tampon"] = [ps, (sil.x, y1, ps[2] - 900), (sil.x, y1, 900)]
         T["vers_broyeur"] = [(sil.x, y1, 850), (m01.X_ELEVATEUR, y1, 850), (m01.X_ELEVATEUR, y1, 4950), (min(xs), y1, zb), (broyeurs[0].port("entree")[0], y1, zb), broyeurs[0].port("entree")]
         b0 = broyeurs[0].port("sortie")
-        T["broyeur"] = [broyeurs[0].port("entree"), (b0[0], b0[1], 1350), (b0[0], b0[1] - 330, 850), (b0[0], b0[1], 420), ze(b0, 60)]
+        T["broyeur"] = [broyeurs[0].port("entree"), (broyeurs[0].port("entree")[0] - 250, b0[1], 2500), (b0[0] + 420, b0[1], 2500), (b0[0] + 300, b0[1], 1740), (b0[0], b0[1] - 330, 1740), (b0[0], b0[1], 1250), ze(b0, 420), ze(b0, 60)]
         T["vers_melangeur"] = [ze(b0, 60), (b0[0], y1, 60), (xe3, y1, 60), (xe3, y1, 4300), pm]
         T["melangeur"] = [pm, (pm[0], y1, 1560), (sm[0], y1, 1500), sm]
         F([fos.port("entree"), f, *T["elev_reception"][1:5], ze(e1, 900), (x_am, y1, 520), (xe1, y1, 520)], bois, **S)
@@ -350,7 +347,7 @@ class Ligne:
             pts += [(a, y1, zz(k)), (b, y1, zz(k))]
         T["secheur"] = pts + [(ss[0] - 150, y1, 700), ss]
         T["vers_refroidisseur"] = [ss, (x_ref, y1, 200), (x_ref, y1, er[2] + 600), (er[0], y1, er[2] + 600), er]
-        T["refroidisseur"] = [er, (er[0], y1, er[2] - 900), (er[0], y1, 900), sr]
+        T["refroidisseur"] = [er, (er[0], y1, er[2] - 700), (er[0], y1, 1300), (er[0], y1, 900), sr]
         T["retour"] = [sr, (x_tr, y1, 450), (x_tr, y1, 6350), (x3, y1, 6350), (x3, y1, 5880), (x3, yc, 5880), (x3, yc, 5530), (et[0], yc, 5530), (et[0], yc, 5180), (et[0], ya, 5180), et]
         T["tamis"] = [et, (et[0], ya, st[2] + 420), (st[0] - 350, ya, st[2] + 80), st, (ee[0], ya, ee[2] + 160), ee]
         T["enrobeuse"] = [ee, (ee[0], ya, 1900), (ee[0] + 500, ya, 1150), (sx[0] - 200, ya, 1000), sx]
@@ -371,15 +368,17 @@ class Ligne:
         xq, zq, dem = pal[0].x + 2650, m11.ZP + 144 + c["colis"]["hauteur"] * 3.5, c["palette"]["hauteur_chargee"] / 2
         T["palettiseur"] = [(reg[0].x + 2500, ya, zo), (pal[0].x + 1000, ya, zo), (pal[0].x + 1000, ya, 3100), (xq - 300, ya - 200, 3100), (xq - 300, ya - 200, zq), (xq, ya, m11.ZP + dem)]
         T["banderoleuse"] = [(xq, ya, m11.ZP + dem), (ban[0].x + 1050, ya, m11.ZP + dem), (ban[0].x + 3200, ya, m11.ZP + dem)]
-        qy, xg, xl = m14.quais(cfg)[0], I["rayonnage"] - 2300, I["rayonnage"] + 4350
-        T["stockage"] = [(ban[0].x + 3200, ya, m11.ZP + dem), (xg, ya, m11.ZP + dem + 60), (xg, qy, dem + 160), (xl, qy, dem + 160), (xl, 900, dem + 100), (xl, 900, dem + 5)]
-        T["chargement"] = [(xl, 900, dem + 5), (xl, 1000, dem + 120), (xl, qy, dem + 160), (L - 1500, qy, dem + 160), (L + 9000, qy, dem + 120), (L + 9000, qy, dem + 5)]
-        F(T["vers_doseuse"] + [(rx[0][0], ya, 1050), (reg[0].x + 1200, ya, 1050), (pal[0].x + 1200, ya, 1050), (pal[0].x + 2650, ya, 1700), (ban[0].x + 1050, ya, 2500), (ban[0].x + 3300, ya, 1500), (ban[0].x + 3300, qy, 1200), (L + 4000, qy, 1200)], fini)
+        qy, zp, g_ = geo.quai, m11.ZP + dem, geo
+        ye, p0 = g_.entree[1], g_.places[0]
+        T["stockage"] = [(ban[0].x + 3200, ya, zp), (g_.xt, ya, zp), (g_.xt, ye, zp), (g_.xr - 250, ye, zp), (g_.xr + 250, ye, zp), (g_.entree[0], ye, zp), (g_.entree[0], ye, zp + 90), (g_.entree[0], g_.axe, zp + 90), (p0[0], g_.axe, p0[2] + dem + 90), (p0[0], p0[1], p0[2] + dem + 90), (p0[0], p0[1], p0[2] + dem)]
+        T["chargement"] = [T["stockage"][-1], T["stockage"][-2], T["stockage"][-3], (g_.depose[0], g_.axe, zp + 90), (g_.depose[0], g_.depose[1], zp + 90), (*g_.depose[:2], zp), (g_.depose[0], qy + 250, zp), (g_.depose[0] + 60, qy, zp), (g_.xn, qy, zp), (g_.xn, qy, m16.Z_PLATEAU + dem),
+                           (g_.x_plateau(10), qy, m16.Z_PLATEAU + dem), (g_.x_plateau(10) + 1, qy, m16.Z_PLATEAU + dem + 20), (L + 13330 - 1210 * 10, qy, dem + 25), (L + 13330 - 1210 * 10, qy, dem + 5)]
+        F(T["vers_doseuse"] + [(rx[0][0], ya, 1050), (reg[0].x + 1200, ya, 1050), (pal[0].x + 1200, ya, 1050), (pal[0].x + 2650, ya, 1700), (ban[0].x + 1050, ya, 2500), (g_.xt, ya, 1500), (g_.xt, ye, 1500), (g_.entree[0], ye, 1500), (g_.entree[0], g_.axe, 1500), (p0[0], g_.axe, p0[2] + 900), (p0[0], g_.places[1][1], p0[2] + 900), (g_.depose[0], g_.places[1][1], 1500), (g_.depose[0], qy, 1200), (L + 4000, qy, 1200)], fini)
         if len(lignes) > 1:
-            F([(rx[0][0], ya, 5000), (rx[1][0], yb, 5080), rx[1], (rx[1][0], yb, 1050), (reg[1].x + 1200, yb, 1050), (pal[1].x + 1200, yb, 1050), (pal[1].x + 2650, yb, 1700), (ban[1].x + 1050, yb, 2500), (ban[1].x + 3300, yb, 1500), (ban[1].x + 3300, qy, 1200)], fini)
+            F([(rx[0][0], ya, 5000), (rx[1][0], yb, 5080), rx[1], (rx[1][0], yb, 1050), (reg[1].x + 1200, yb, 1050), (pal[1].x + 1200, yb, 1050), (pal[1].x + 2650, yb, 1700), (ban[1].x + 1050, yb, 2500), (g_.xt, yb, 1500), (g_.xt, ye, 1500)], fini)
         for f in self.flux:
             f["matiere"] = f["couleur"] in (bois, sec_, fini)
-        self.trajet_chariot = dict(prise=[ban[0].x + 3200, ya], allee=[xg, qy], quai=[L + 500, qy], repos=[cha.x, cha.y])
+        self.auto = m16.animation(cfg, geo, lignes, ban[0].x + 2100)
         self._cotes(y1, ya)
         self._reperes()
         det = m04a.detail_moule(cfg, d)
@@ -437,7 +436,7 @@ class Ligne:
         h = self.cfg["hall"]
         L, W = h["longueur"], h["largeur"]
         emp = lambda p: p.emprise()
-        dedans = [p for p in self.presents() if not p.liaison and p.m.ident not in ("hall", "exterieur", "chariot") and 0 <= emp(p)[0] and emp(p)[3] <= W and emp(p)[1] <= L]
+        dedans = [p for p in self.presents() if not p.liaison and p.m.ident not in ("hall", "exterieur") and 0 <= emp(p)[0] and emp(p)[3] <= W and emp(p)[1] <= L]
 
         def suite(ps, k, fin):
             """Bornes successives : allée, machine, allée, machine…"""
@@ -451,7 +450,7 @@ class Ligne:
         fond = [p for p in dedans if emp(p)[2] < y1 < emp(p)[3] or (p.m.ident in ("broyeur", "presse") and abs(p.y - y1) < 3000)]
         avant = [p for p in dedans if emp(p)[2] < y2 < emp(p)[3]]
         r1 = (min(emp(p)[2] for p in fond), max(emp(p)[3] for p in fond))
-        r2 = (min(emp(p)[2] for p in avant if p.m.ident != "stockage_palettes"), max(emp(p)[3] for p in avant if p.m.ident != "stockage_palettes"))
+        r2 = (min(emp(p)[2] for p in avant if p.m.ident not in ("stockage_palettes", "chargeur")), max(emp(p)[3] for p in avant if p.m.ident not in ("stockage_palettes", "chargeur")))
         self.cotes = [
             dict(axe="x", pos=-2500, bornes=[0, L], nom="Hall", principal=True),
             dict(axe="x", pos=-1200, bornes=suite(avant, 0, L), nom="Rangée avant"),

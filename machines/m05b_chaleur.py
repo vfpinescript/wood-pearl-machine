@@ -2,7 +2,7 @@
 import math
 import cadquery as cq
 from cadquery import Solid, Vector
-from common.bilan import kwh_par_kg, prix, sechage
+from common.bilan import chaleur_billes, kwh_par_kg, prix, sechage
 from common.forme import Machine
 
 
@@ -20,7 +20,7 @@ def centrale_air(cfg, d):
     m = Machine("centrale_air", "Centrale d'air et récupération de chaleur", 5, role="Préchauffe l'air neuf avec l'air humide du sécheur, puis le chauffe avec la cogénération et la chaudière", masse_kg=14500, kw=4 * kwv, kw_absorbe=4 * kwv * .8,
                 origine="Europe", prix_keur=prix(220, 480, a["air_m3_h"] / 209000),
                 specs={"Air soufflé": f"{a['air_m3_h']:.0f} m³/h à {cfg['cogeneration']['temperature_air']} °C", "Air neuf": f"{a['air_neuf_m3_h']:.0f} m³/h", "Air recirculé": f"{s['part_recirculee'] * 100:.0f} %",
-                       "Échangeur": f"à plaques, efficacité {s['efficacite_echangeur'] * 100:.0f} %, lavable", "Chaleur par kg d'eau": f"{kwh_par_kg(cfg, True):.2f} kWh, contre {kwh_par_kg(cfg, False):.2f} sans récupération",
+                       "Préchauffage": f"eau chaude des billes, {chaleur_billes(cfg, d['n'])[0]:.0f} kW à {cfg['capacite']['nominale_t_h']:g} t/h", "Échangeur": f"air-air, à plaques, efficacité {s['efficacite_echangeur'] * 100:.0f} %, lavable", "Chaleur par kg d'eau": f"{kwh_par_kg(cfg, True):.2f} kWh, contre {kwh_par_kg(cfg, False):.2f} sans récupération",
                        "Batterie 1": f"cogénération, {_kw(cfg['cogeneration']['puissance_mw'] * 1000)}", "Batterie 2": f"chaudière, {_kw(d['chaudiere_kw'])}", "À surveiller": "condensation et poussière collante dans l'échangeur"})
     m.boite("Dalle de centrale", -400, L + 400, -200, P + 500, -60, 60, "beton")
     m.boite("Châssis de centrale", 0, L, 0, P, 60, 260, "chassis")
@@ -44,6 +44,15 @@ def centrale_air(cfg, d):
     for i in range(4):
         for j in range(4):
             m.boite("Filtre à poches", 500, 1100, 80 + i * 690, 740 + i * 690, 300 + j * 740, 1000 + j * 740, "blanc")
+    # batterie de préchauffage de l'air neuf, alimentée par l'eau chaude du refroidisseur à plaques
+    m.boite("Batterie d'eau chaude des billes", 1210, 1390, 130, P - 130, 320, H - 120, "acier")
+    for k in range(16):
+        m.boite("Ailette de batterie", 1196, 1404, 150 + k * 163, 162 + k * 163, 340, H - 140, "galva2")
+    m.eau_billes = {}
+    for nom, x, z in (("chaude", 1250, H - 420), ("froide", 1350, 700)):
+        m.cyl("Collecteur de batterie", (x, -260, z), "y", 45, 390, "calorifuge" if nom == "chaude" else "eau")
+        m.bride((x, -270, z), "y", 34, 20)
+        m.eau_billes[nom] = (x, -280, z)
     # échangeur à plaques : paquets de plaques minces
     for k in range(34):
         m.boite("Plaque d'échangeur", 1850 + k * 62, 1860 + k * 62, 150, P - 150, 420, H - 180, "inox")

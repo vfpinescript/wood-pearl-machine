@@ -21,7 +21,7 @@ def chapitres(cfg, ligne):
     emplac = next(p.m for p in ligne.poses if p.m.ident == "stockage_palettes").emplacements
     Ta, Th, Tc = cfg["secheur"]["temperature_ambiante"], cfg["secheur"]["temperature_croutage"], cfg["cogeneration"]["temperature_air"]
     Ts = 58                                                       # billes à la sortie du sécheur (estimation)
-    fin = Ta + 8
+    fin = cfg["refroidisseur"]["temperature_sortie"]
     # (tronçon, durée réelle en s, durée dans la visite en s, humidité, température, diamètre, masse, débit, forme, caméra)
     # caméra : direction (x, haut, vers l'avant), distance au début, au milieu et à la fin, en m
     ch = []
@@ -39,8 +39,8 @@ def chapitres(cfg, ligne):
     chapitre("Silos", f"La farine attend dans les silos, qui tiennent {cfg['stockage_amont']['autonomie_h']} h de production.",
              plan("silo", cfg["stockage_amont"]["autonomie_h"] * 3600, 10, hf, Ta, f0, m_far, far, "farine", [[-.5, .35, 1], 11, 13, 9]), plan("vers_tampon", bv("vers_tampon", .5), 11, hf, Ta, f0, m_far, far, "farine", [[-.2, .3, 1], 8, 12, 9]))
     chapitre("Silo tampon", "Il lisse le débit avant les broyeurs.", plan("tampon", d["tampon_h"] * 3600, 8, hf, Ta, f0, m_far, far, "farine", [[.5, .3, 1], 8, 9, 7]))
-    chapitre("Broyage", f"Les marteaux réduisent la farine à {e['finesse_broyage_um']:g} µm en moyenne.",
-             plan("vers_broyeur", bv("vers_broyeur", .6), 10, hf, Ta, f0, m_far, far, "farine", [[.35, .5, 1], 9, 8, 4.5]), plan("broyeur", 15, 9, [hf, hf], [Ta, Ta + 25], [f0, fine], m_far, far / d["nb_broyeurs"], "farine", [[-.45, .42, 1], 4, 2.6, 3]))
+    chapitre("Broyage", f"L'EcoPulser éclate les fibres par ondes de choc, sans les toucher. Finesse visée : {e['finesse_broyage_um']:g} µm, à prouver par un essai.",
+             plan("vers_broyeur", bv("vers_broyeur", .6), 10, hf, Ta, f0, m_far, far, "farine", [[.35, .5, 1], 9, 8, 4.5]), plan("broyeur", 15, 9, [hf, hf], [Ta, Ta + 25], [f0, fine], m_far, far / d["nb_broyeurs_installes"], "farine", [[-.45, .42, 1], 4, 2.6, 3]))
     chapitre("Mélange", "Deux arbres à pales mêlent la farine, les fines et les billes recyclées, puis l'eau et le liant.",
              plan("vers_melangeur", bv("vers_melangeur", .6), 9, hf, Ta + 15, fine, m_far, far, "farine", [[.1, .5, 1], 5, 7, 5]),
              plan("melangeur", 150, 13, [hf, cfg["procede"]["humidite_melange"]], [Ta + 15, 35], fine, [m_far, m_mel], n["melange"], "mélange humide", [[-.2, .55, 1], 4.5, 3.4, 4]))
@@ -52,7 +52,7 @@ def chapitres(cfg, ligne):
     chapitre("Séchage", f"{cfg['secheur']['nombre_etages']} étages : une croûte se forme en haut, à air doux, puis les billes sèchent jusqu'à {hs * 100:.0f} %.",
              plan("vers_secheur", bv("vers_secheur", .45), 9, w, 28, dia, m_hum, n["entree_secheur"], "bille humide", [[-.3, .35, 1], 6, 9, 7]),
              plan("secheur", d["sejour_secheur_min"] * 60, 40, [w, hs], [28, Ts], dia, [m_hum, m_sec], n["entree_secheur"], "bille sèche", [[.12, .22, 1], 7.5, 6.2, 7.5], seche=1))
-    chapitre("Refroidissement", "L'air ambiant traverse le lit de billes, à contre-courant.",
+    chapitre("Refroidissement", "Les billes descendent entre des plaques pleines d'eau. L'eau repart chaude vers le séchage.",
              plan("vers_refroidisseur", bv("vers_refroidisseur", .45), 7, hs, Ts, dia, m_sec, n["sortie_secheur"], "bille sèche", [[.2, .4, 1], 6, 7, 5]),
              plan("refroidisseur", d["refroidisseur_m3"] * 1000 / n["litres_h"] * 3600, 10, hs, [Ts, fin], dia, m_sec, n["sortie_secheur"], "bille sèche", [[-.35, .4, 1], 5, 4, 4.5]))
     chapitre("Tamis final", "Les billes traversent le hall, puis perdent leurs dernières poussières.",
@@ -63,13 +63,14 @@ def chapitres(cfg, ligne):
     par = n["produit"] / nl
     chapitre("Mise en boîtes", f"Chaque boîte reçoit {b['volume_l']:g} litres, soit environ {str(round(b['masse_kg'], 1)).replace('.', ',')} kg.",
              plan("vers_doseuse", bv("vers_doseuse", .45), 10, hs, fin, dia, m_fin, n["produit"], "bille enrobée", [[.1, .45, 1], 5, 7, 5]), plan("doseuse", 150, 14, hs, fin, dia, m_fin, par, "boîte", [[-.45, .55, 1], 4.4, 3.2, 3.6], depuis=.35, avant="bille enrobée"))
-    chapitre("Regroupement", f"{cfg['emballage']['boites_par_colis']} boîtes deviennent un colis de {b['volume_l'] * cfg['emballage']['boites_par_colis']:g} litres.",
-             plan("regroupeuse", 45, 9, hs, fin, dia, m_fin, par, "colis", [[.2, .5, 1], 4, 3.2, 3.6], depuis=.45, avant="boîte"))
-    chapitre("Palettisation", f"Le portique empile {pal['colis']} colis, en {pal['couches']} couches.",
-             plan("palettiseur", 3600 / (n["palettes_h"] / nl), 16, hs, fin, dia, m_fin, par, "palette", [[.45, .55, 1], 5, 4.6, 5.5], depuis=.85, avant="colis"))
+    chapitre("Mise en caisse", f"{cfg['emballage']['boites_par_colis']} boîtes entrent dans une caisse de {b['volume_l'] * cfg['emballage']['boites_par_colis']:g} litres.",
+             plan("regroupeuse", 45, 9, hs, fin, dia, m_fin, par, "caisse", [[.2, .5, 1], 4, 3.2, 3.6], depuis=.45, avant="boîte"))
+    chapitre("Palettisation", f"Le portique empile {pal['colis']} caisses, en {pal['couches']} couches.",
+             plan("palettiseur", 3600 / (n["palettes_h"] / nl), 16, hs, fin, dia, m_fin, par, "palette", [[.45, .55, 1], 5, 4.6, 5.5], depuis=.85, avant="caisse"))
     chapitre("Banderolage", "La palette tourne et le film la maintient.", plan("banderoleuse", 130, 11, hs, fin, dia, m_fin, par, "palette", [[.3, .4, 1], 6, 5, 6], arret=[.25, .8, round((T["banderoleuse"][1][0] - T["banderoleuse"][0][0]) / (T["banderoleuse"][2][0] - T["banderoleuse"][0][0]), 3)], rotation=1))
-    chapitre("Stockage", "Le chariot range la palette, en attendant le camion.", plan("stockage", emplac / n["palettes_h"] / 2 * 3600, 17, hs, fin, dia, m_fin, n["produit"], "palette", [[-.7, .5, .9], 7, 9, 8], chariot=1))
-    chapitre("Chargement", "Dernière étape : le camion de départ.", plan("chargement", 240, 14, hs, fin, dia, m_fin, n["produit"], "palette", [[-.75, .55, .8], 8, 8, 9], chariot=1))
+    chapitre("Stockage", "Le transstockeur range la palette, sans chariot ni opérateur.", plan("stockage", emplac / n["palettes_h"] / 2 * 3600, 24, hs, fin, dia, m_fin, n["produit"], "palette", [[-.55, .5, 1], 8, 9, 9], caps=[0, 0, 0, 0, 90, 90, 90, 90, 90, 90, 90], robot=[6, 10]))
+    chapitre("Chargement", "Le camion se remplit d'un coup : 33 palettes glissent ensemble dans la remorque.".replace("33", str(ligne.auto["n"])), plan("chargement", d["stockage"]["preparation_min"] * 30 + cfg["stockage_auto"]["chargement_min"] * 60, 30, hs, fin, dia, m_fin, n["produit"], "palette", [[-.35, .5, 1], 9, 9, 13],
+             caps=[90, 90, 90, 90, 90, 90, 90, 0, 0, 0, 0, 0, 0, 0], robot=[0, 4], nav=[8, 10], pousse=[11, 12], rang=10))
     for x in ch:
         for a in (" kg", " litres", " h ", " µm", " %", " minutes"):
             x["texte"] = x["texte"].replace(a, "\u00a0" + a[1:])

@@ -57,8 +57,8 @@ def donnees_page(ligne):
     n, e = d["n"], cfg["emballage"]
     dernier = max(p.emprise()[3] for p in ligne.presents("g", "silos") if p.m.ident not in ("exterieur", "filtre"))
     D = dict(defaut=dict(variante=cfg["formation"]["variante"], amont=cfg["stockage_amont"]["mode"]), machines={}, instances=[], cotes=ligne.cotes, axes=ligne.axes, avis=avis(cfg, d),
-             parcours={v + a + ("plan" if q else ""): ligne.parcours(v, a, q) for v in "gp" for a in ("silos", "liaison_directe") for q in (False, True)}, suivi=chapitres(cfg, ligne), chariot=ligne.trajet_chariot,
-             emb=dict(boite=[e["boite"][k] for k in ("longueur", "largeur", "hauteur")], palette=[e["palette"][k] for k in ("longueur", "largeur", "hauteur")], couches=e["palette"]["couches"], camion=bilan.palettes_par_camion(cfg)),
+             parcours={v + a + ("plan" if q else ""): ligne.parcours(v, a, q) for v in "gp" for a in ("silos", "liaison_directe") for q in (False, True)}, suivi=chapitres(cfg, ligne), auto=ligne.auto,
+             emb=dict(colis=[e["colis"][k] for k in ("longueur", "largeur", "hauteur")], boite=[e["boite"][k] for k in ("longueur", "largeur", "hauteur")], palette=[e["palette"][k] for k in ("longueur", "largeur", "hauteur")], couches=e["palette"]["couches"], camion=bilan.palettes_par_camion(cfg)),
              projet=dict(cfg["projet"], date=datetime.date.today().strftime("%d.%m.%Y")), hall=[cfg["hall"][k] / 1000 for k in ("longueur", "largeur", "hauteur")], derriere=round((dernier - cfg["hall"]["largeur"]) / 1000 + 1.2, 1),
              resume=f"{cfg['capacite']['nominale_t_h']:g} t/h, {fr(n['boites_min'], 0)} boîtes de {e['boite']['volume_l']:g} litres par minute, {fr(n['palettes_h'], 1)} palettes par heure. À confirmer par l'essai sur assiette.")
     for ident, m in modeles(ligne).items():

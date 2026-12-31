@@ -24,9 +24,9 @@ def _convoyeur_palettes(m, x0, x1, y=0):
 
 def construire(cfg, d):
     p = cfg["emballage"]["palette"]
-    m = Machine("palettiseur", "Palettiseur à portique", 11, role="Empile les colis sur palette Europe", masse_kg=4800, kw=12.0, origine="Europe (Chine possible)",
-                prix_keur=(90, 220), specs={"Palette": f"{p['longueur']} × {p['largeur']} mm, {p['colis_par_couche']} colis × {p['couches']} couches, soit {p['colis']} colis", "Masse d'une palette": f"{p['masse_kg']:.0f} kg de produit, {p['hauteur_chargee'] / 1000:.2f} m de haut",
-                                           "Cadence": f"{cfg['cadences']['palettiseur_colis_h']} colis/h par ligne, soit {cfg['cadences']['palettiseur_colis_h'] / p['colis']:.1f} palettes/h", "Besoin": f"{d['n']['palettes_h'] / cfg['cadences']['lignes']:.1f} palettes/h par ligne à {cfg['capacite']['nominale_t_h']:g} t/h", "Accès": "enceinte grillagée, porte verrouillée, barrières immatérielles"})
+    m = Machine("palettiseur", "Palettiseur à portique", 11, role="Empile les caisses sur palette Europe", masse_kg=4800, kw=12.0, origine="Europe (Chine possible)",
+                prix_keur=(90, 220), specs={"Palette": f"{p['longueur']} × {p['largeur']} mm, {p['colis_par_couche']} caisses × {p['couches']} couches, soit {p['colis']} caisses", "Masse d'une palette": f"{p['masse_kg']:.0f} kg de produit, {p['hauteur_chargee'] / 1000:.2f} m de haut",
+                                           "Cadence": f"{cfg['cadences']['palettiseur_colis_h']} caisses/h par ligne, soit {cfg['cadences']['palettiseur_colis_h'] / p['colis']:.1f} palettes/h", "Besoin": f"{d['n']['palettes_h'] / cfg['cadences']['lignes']:.1f} palettes/h par ligne à {cfg['capacite']['nominale_t_h']:g} t/h", "Accès": "enceinte grillagée, porte verrouillée, barrières immatérielles"})
     xp, L = 2650, 4000
     zmax = ZP + p["hauteur"] + p["couches"] * cfg["emballage"]["colis"]["hauteur"]
     H = zmax + 1250
@@ -61,7 +61,7 @@ def construire(cfg, d):
         m.moteur((xp + 260, 0, H + 380), "x", 3, "Moteur de chariot")
     with m.mobile("mat", (0, 0, 0), "z", 0, type="palettiseur", part="mat"):
         m.boite("Mât vertical", xp - 90, xp + 90, -90, 90, zc + 300, zc + 300 + H + 560 - zc + 700, "acier")
-        m.boite("Pince à colis", xp - 330, xp + 330, -230, 230, zc + 160, zc + 300, "etape2")
+        m.boite("Pince à caisses", xp - 330, xp + 330, -230, 230, zc + 160, zc + 300, "etape2")
         for s in (-1, 1):
             m.boite("Mors de pince", xp - 300, xp + 300, s * 215 - 12, s * 215 + 12, zc - 60, zc + 160, "sombre")
     with m.mobile("colis", (0, 0, 0), "z", 0, type="palettiseur", part="colis"):

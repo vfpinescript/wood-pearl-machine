@@ -14,21 +14,22 @@ def carton_uv(P):
     lo, hi = P.min(0), P.max(0)
     uv = np.full((len(P), 2), -1.0)
     d = hi - lo
-    if len(P) != 24 or not 110 < d[2] < 150:
+    if len(P) != 24 or not 110 < d[2] < 155:
         return uv
     for f in range(6):
         a, q = f // 2, P[f * 4:f * 4 + 4]
         if a == 2:
             continue
         h = 1 - a
-        n = max(1, int(d[h] / 390 + .35))
+        caisse = d[2] > 143                                   # caisse de trois boîtes : seconde moitié de l'image
+        n = max(1, int(d[h] / 600 + .4) if caisse else int(d[h] / 390 + .35))
         t = (q[:, h] - lo[h]) / d[h] * n
         if (a == 0) != (f % 2 == 1):                          # sens de lecture vu de dehors
             t = n - t
         if a == 1:
             t = (q[:, h] - lo[h]) / d[h] * n
             t = t if f % 2 == 0 else n - t
-        uv[f * 4:f * 4 + 4] = np.stack([t if d[h] / n > 300 else t * .70, (q[:, 2] - lo[2]) / d[2]], 1)
+        uv[f * 4:f * 4 + 4] = np.stack([t if d[h] / n > 300 else t * .70, (q[:, 2] - lo[2]) / d[2] * .46 + (.02 if caisse else .52)], 1)
     return uv
 
 

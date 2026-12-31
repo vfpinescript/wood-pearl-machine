@@ -3,6 +3,7 @@
 Une vérification qui échoue se corrige en changeant la machine, jamais en déplaçant la limite.
 """
 import math
+from common.bilan import boite, palettes_par_camion
 
 MIN, MAX = "min", "max"
 G = 9.81
@@ -37,11 +38,16 @@ def verifier(ligne):
     P = 2 * d["charge_assiette_kg"] * G * math.sin(b) * .6 * D / 2 * w / 1000 / .85
     v("Assiettes", "Puissance pour soulever une charge double", P, s["puissance_kw"] * .8, "kW", MAX, "charge doublée (croûte collée), bras de levier 0,6 R, rendement 0,85 ; racleurs non comptés", "calcul")
     # ---------- broyage ----------
-    q = cfg["broyeur"]
-    bout = math.pi * q["diametre_rotor"] / 1000 * q["vitesse_tr_min"] / 60
-    v("Broyage", "Vitesse en bout de marteaux", bout, 90, "m/s", MIN, f"nécessaire pour {cfg['essai']['finesse_broyage_um']:g} µm", "usage des broyeurs à marteaux fins")
-    v("Broyage", "Vitesse en bout de marteaux (maxi)", bout, 120, "m/s", MAX, "usure, bruit et échauffement", "usage des broyeurs à marteaux fins")
-    v("Broyage", "Charge du moteur", q["capacite_t_h"] * cfg["essai"]["energie_broyage_kwh_t"] / d["kw_broyeur"] * 100, 95, "%", MAX, f"{cfg['essai']['energie_broyage_kwh_t']:g} kWh/t", "essai.yaml")
+    q, e_ = cfg["broyeur"], cfg["essai"]["energie_broyage_kwh_t"]
+    v("Broyage", "Débit d'un seul EcoPulser", d["capacite_broyeur"], d["a"]["farine"], "t/h", MIN, "débit total de la fiche, pour la couche de surface de panneaux ; **ne prouve pas la finesse**", "fiche du fabricant")
+    v("Broyage", "Charge des moteurs, une machine seule", d["a"]["farine"] * e_ / d["kw_broyeur"] * 100, 95, "%", MAX, f"{e_:g} kWh/t ; à {d['nb_broyeurs_installes'] * d['kw_broyeur'] * .95 / d['a']['farine']:.0f} kWh/t mesurés, les deux machines ne suffiraient plus".replace(".", ","), "essai.yaml")
+    v("Broyage", "Vitesse des rotors", q["vitesse_tr_min"], 3500, "tr/min", MAX, "plage de 2 800 à 3 500 tr/min", "fiche du fabricant")
+    e_, r_ = d["echangeur"], cfg["refroidisseur"]
+    # ---------- refroidisseur à plaques ----------
+    v("Échangeur à plaques", "Surface de plaques", e_["surface_dessinee"], e_["surface_m2"], "m²", MIN, f"{e_['kw']:.0f} kW, {e_['h']:.1f} W/m²/K, écart moyen de {e_['dt']:.1f} °C, au débit des auxiliaires".replace(".", ","), "calcul de conduction ; conductivité du lit à mesurer")
+    v("Échangeur à plaques", "Passage entre plaques, en diamètres de bille", r_["ecart_plaques"] / cfg["produit"]["diametre_bille_mm"], 3.5, "fois", MIN, "les billes ne doivent pas former de voûte ; plage courante de 20 à 40 mm", "usage des échangeurs à plaques pour vrac")
+    v("Échangeur à plaques", "Vitesse de descente des billes", e_["hauteur"] / 1000 / (e_["volume_billes"] / d["m3_h"] * 60), 0.4, "m/min", MAX, "lit serré, sans frottement fort", "environ 0,3 m/min pour les pellets de bois, d'après un fabricant")
+    v("Échangeur à plaques", "Eau dans les tubes DN 50", e_["eau_m3_h"] / 3600 / (math.pi * .027 ** 2), 1.5, "m/s", MAX, f"{e_['eau_m3_h']:.1f} m³/h".replace(".", ","), "calcul")
     # ---------- convoyeurs ----------
     Q = debits(d)
     for i, q_ in Q.items():
@@ -76,7 +82,7 @@ def verifier(ligne):
     # ---------- écoulement des poudres ----------
     for m in M.values():
         for nom, ang, haut in getattr(m, "pentes", []):
-            fin = m.ident in ("filtre", "broyeur", "enrobeuse", "big_bags", "station_liant", "tamis", "chaudiere") and "billes" not in nom
+            fin = m.ident in ("filtre", "enrobeuse", "big_bags", "station_liant", "tamis", "chaudiere") and "billes" not in nom
             if haut > 200:
                 v("Écoulement", f"{m.nom} : {nom[0].lower() + nom[1:]}", ang, 55 if fin else 40, "°", MIN, "pente de la paroi la moins raide ; " + ("poudre" if fin else "billes"), "usage des trémies")
     # ---------- structure et manutention ----------
@@ -85,7 +91,15 @@ def verifier(ligne):
     p, h = cfg["emballage"]["palette"], cfg["hall"]
     pied = (h["niveaux_rayonnage"] - 1) * 3 * (p["masse_kg"] + p["tare_kg"]) / 2 * 1.1
     v("Structure", "Pression sous un pied de rayonnage", pied * G / 170 ** 2, 8, "MPa", MAX, f"{pied:.0f} kg par pied, platine de 170 mm, dalle C25/30", "EN 1992")
-    v("Manutention", "Allée de gerbage", 3600, 3450, "mm", MIN, "chariot à trois roues de 1,6 t, palette de 1 200 mm", "catalogues de chariots")
+    st, s_, g_ = d["stockage"], cfg["stockage_auto"], ligne.geo
+    v("Manutention", "Palettes rangées et sorties par le transstockeur", st["cycles_h"] * .85, d["a"]["palettes_h"], "par h", MIN, f"cycle double de {st['cycle_s']:.0f} s, taux de marche de 85 %", "calcul simplifié")
+    v("Manutention", "Largeur de l'allée du transstockeur", s_["allee"], p["longueur"] + 2 * 100, "mm", MIN, "palette de 1 200 mm en travers et 100 mm de jeu de chaque côté", "usage des transstockeurs")
+    v("Manutention", "Hauteur libre sous plafond", h["hauteur"] - (g_.zm + 80), 500, "mm", MIN, "du haut du rayonnage à la charpente ; sprinklers et éclairage à contourner", "à confirmer avec l'assureur")
+    v("Manutention", "Jeu sous le rail haut, palette levée au dernier niveau", g_.zm - 130 - (g_.z(g_.niv - 1) + 90 + p["hauteur_chargee"]), 100, "mm", MIN, "palette soulevée de 90 mm par les fourches", "calcul")
+    v("Manutention", "Préparation d'un camion par le transstockeur", st["preparation_min"], palettes_par_camion(cfg) / d["a"]["palettes_h"] * 60 * .85, "min", MAX, "doit être plus courte que la production d'un camion", "calcul")
+    v("Manutention", "Longueur du plateau de chargement", g_.fin - g_.xp, 11 * p["longueur"], "mm", MIN, "33 palettes : 11 rangs de 3", "calcul")
+    v("Emballage", "Jeu en longueur dans la caisse", cfg["emballage"]["colis"]["longueur"] - 2 * cfg["emballage"]["colis"]["epaisseur_carton"] - 3 * cfg["emballage"]["boite"]["largeur"], 3, "mm", MIN, "trois boîtes côte à côte", "calcul")
+    v("Emballage", "Volume intérieur d'une boîte", boite(cfg)["interieur_l"], cfg["emballage"]["boite"]["volume_l"], "L", MIN, "carton de 1,5 mm", "calcul")
     # ---------- explosion : ordre de grandeur ----------
     B = (3.264e-5 * 9 * 150 * .3 ** -.569) * 1.0
     r_, rt = cfg["stockage_amont"]["diametre"] / 2000, cfg["silo_tampon"]["diametre"] / 2000
@@ -123,5 +137,5 @@ def rediger(ligne):
         t.append(f"| {x[1]} | {n(x[2])} {x[4]} | {'≤' if x[5] == MAX else '≥'} {n(x[3])} {x[4]} | {'conforme' if ok(x) else '**échec**'} | {x[6]} | {x[7]} |")
         if x is R[-1] or R[R.index(x) + 1][0] != dom:
             t.append("")
-    t += ["## Non vérifié", "", "Fatigue, vibrations et vitesses critiques des arbres, assemblages boulonnés, tenue des pieds au séisme et au vent, fondations, sélectivité électrique, acoustique, risques machine (EN ISO 12100). Le petit matériel dessiné (vis, goussets, câbles) est représentatif : il n'est pas dimensionné.", ""]
+    t += ["## Non vérifié", "", "**Finesse de broyage** : le fabricant de l'EcoPulser ne publie pas de taille de sortie et demande de tamiser la partie fine. **Condensation** sur les plaques froides : l'air sec de balayage est prévu, son débit est une hypothèse. **Tenue au feu** du stockage automatique : sprinklers dans les rangs à étudier avec l'assureur.", "", "Fatigue, vibrations et vitesses critiques des arbres, assemblages boulonnés, tenue des pieds au séisme et au vent, fondations, sélectivité électrique, acoustique, risques machine (EN ISO 12100). Le petit matériel dessiné (vis, goussets, câbles) est représentatif : il n'est pas dimensionné.", ""]
     return "\n".join(t)

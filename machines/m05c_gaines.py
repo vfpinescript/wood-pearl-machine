@@ -1,5 +1,5 @@
 """5c. Gaines d'air du sécheur et réseau d'eau chaude. Coordonnées du hall."""
-from common.bilan import kwh_par_kg, prix
+from common.bilan import chaleur_billes, kwh_par_kg, prix
 from common.forme import Machine
 
 
@@ -59,4 +59,27 @@ def eau_chaude(cfg, d, chd, cen, res):
         m.boite("Socle de pompe", xp - 200, xp + 500, y2 - 150 + i * 600, y2 + 150 + i * 600, 80, 240, "chassis")
         m.cyl("Pompe d'eau chaude", (xp - 100, y2 + i * 600, 400), "x", 130, 200, "capot")
         m.moteur((xp + 110, y2 + i * 600, 400), "x", 5.5, "Moteur de pompe")
+    return m
+
+
+def eau_billes(cfg, d, ref, cen, W):
+    """Boucle d'eau entre le refroidisseur à plaques et la batterie de préchauffage de la centrale d'air."""
+    q, net = chaleur_billes(cfg, d["n"])
+    r = cfg["refroidisseur"]
+    m = Machine("eau_billes", "Boucle d'eau chaude des billes", 5, role="Porte la chaleur des billes, prise par le refroidisseur à plaques, à l'air neuf du séchage", masse_kg=420, origine="Europe", prix_keur=(12, 30),
+                specs={"Chaleur": f"{q:.0f} kW à {cfg['capacite']['nominale_t_h']:g} t/h", "Gain net au séchage": f"{net:.0f} kW, car l'échangeur d'air récupère un peu moins", "Eau": f"aller {r['eau_sortie']} °C, retour {r['eau_entree']} °C, {d['echangeur']['eau_m3_h']:.1f} m³/h", "Tube": "DN 50, calorifugé"})
+    c, f = [(x + cen.x, y + cen.y, z) for x, y, z in (cen.m.eau_billes["chaude"], cen.m.eau_billes["froide"])]
+    ec, pp = ref.port("eau_chaude"), ref.port("pompe")
+    xm, zc, zf = ref.x + ref.m.ports["pompe"][0] + 330, c[2], c[2] - 350
+    ym = W + 620
+    m.tuyau("Eau chaude vers la centrale d'air", [ec, (ec[0], ec[1] + 330, ec[2]), (xm, ec[1] + 330, ec[2]), (xm, ec[1] + 330, zc), (xm, ym, zc), (c[0], ym, zc), c], 30, "calorifuge")
+    m.tuyau("Retour d'eau froide", [(f[0], f[1], f[2]), (f[0], ym - 160, f[2]), (f[0], ym - 160, zf), (xm - 160, ym - 160, zf), (xm - 160, pp[1], zf), (xm - 160, pp[1], pp[2]), pp], 30, "eau")
+    for x, z in ((xm, zc), (xm - 160, zf)):
+        m.boite("Solin de traversée de mur", x - 80, x + 80, W + 170, W + 200, z - 80, z + 80, "acier")
+    x = min(c[0], f[0]) + 1500
+    while x < xm - 400:                                    # consoles sur le mur
+        m.barre("Console de tuyauterie", (x, W + 165, zf - 60), (x, ym + 60, zf - 60), 50, 50, "chassis")
+        m.barre("Potelet de console", (x, ym, zf - 60), (x, ym, zc - 34), 40, 40, "chassis")
+        x += 2500
+    m.vanne((xm, W - 900, zc), "y", 30)
     return m

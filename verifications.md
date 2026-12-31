@@ -1,10 +1,10 @@
 # Vérifications
 
-74 vérifications à 7 t/h, dont **0 échec**. Fichier généré par `python build.py`.
+84 vérifications à 7 t/h, dont **0 échec**. Fichier généré par `python build.py`.
 
 Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut changer la machine, pas la limite. Ce sont des calculs de concept : ils ne remplacent ni le fabricant, ni un bureau d'études.
 
-**Marges inférieures à 10 %** : gaine d'air chaud (0,84 %) ; tamis vibrant final : trémie des fines (1,79 %) ; extraction d'air humide, chaque gaine (4,14 %) ; charge du moteur (4,31 %) ; allée de gerbage (4,35 %) ; air humide vers l'échangeur (4,93 %) ; élévateur de réception : vitesse (5,00 %) ; élévateur du silo tampon : vitesse (5,00 %) ; élévateur des broyeurs : vitesse (5,00 %) ; élévateur du mélangeur : vitesse (5,00 %) ; élévateur des assiettes : vitesse (5,00 %) ; air recirculé (5,32 %) ; charge d'un transformateur de 1 600 kVA (6,06 %) ; refroidisseur à contre-courant : trémie de sortie (6,45 %).
+**Marges inférieures à 10 %** : volume intérieur d'une boîte (0,60 %) ; gaine d'air chaud (0,84 %) ; surface de plaques (1,14 %) ; longueur du plateau de chargement (1,52 %) ; tamis vibrant final : trémie des fines (1,79 %) ; échangeur à plaques (refroidisseur) : trémie de sortie (3,67 %) ; extraction d'air humide, chaque gaine (4,14 %) ; air humide vers l'échangeur (4,93 %) ; élévateur de réception : vitesse (5,00 %) ; élévateur du silo tampon : vitesse (5,00 %) ; élévateur des broyeurs : vitesse (5,00 %) ; élévateur du mélangeur : vitesse (5,00 %) ; élévateur des assiettes : vitesse (5,00 %) ; air recirculé (5,32 %).
 
 ## Assiettes
 
@@ -18,9 +18,18 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Vitesse en bout de marteaux | 105 m/s | ≥ 90,0 m/s | conforme | nécessaire pour 150 µm | usage des broyeurs à marteaux fins |
-| Vitesse en bout de marteaux (maxi) | 105 m/s | ≤ 120 m/s | conforme | usure, bruit et échauffement | usage des broyeurs à marteaux fins |
-| Charge du moteur | 90,9 % | ≤ 95,0 % | conforme | 60 kWh/t | essai.yaml |
+| Débit d'un seul EcoPulser | 10,0 t/h | ≥ 7,36 t/h | conforme | débit total de la fiche, pour la couche de surface de panneaux ; **ne prouve pas la finesse** | fiche du fabricant |
+| Charge des moteurs, une machine seule | 73,6 % | ≤ 95,0 % | conforme | 8,8 kWh/t ; à 23 kWh/t mesurés, les deux machines ne suffiraient plus | essai.yaml |
+| Vitesse des rotors | 3000 tr/min | ≤ 3500 tr/min | conforme | plage de 2 800 à 3 500 tr/min | fiche du fabricant |
+
+## Échangeur à plaques
+
+| Vérification | Valeur | Limite | Résultat | Base | Source |
+|---|---:|---:|---|---|---|
+| Surface de plaques | 826 m² | ≥ 817 m² | conforme | 91 kW, 9,8 W/m²/K, écart moyen de 11,4 °C, au débit des auxiliaires | calcul de conduction ; conductivité du lit à mesurer |
+| Passage entre plaques, en diamètres de bille | 4,00 fois | ≥ 3,50 fois | conforme | les billes ne doivent pas former de voûte ; plage courante de 20 à 40 mm | usage des échangeurs à plaques pour vrac |
+| Vitesse de descente des billes | 0,12 m/min | ≤ 0,40 m/min | conforme | lit serré, sans frottement fort | environ 0,3 m/min pour les pellets de bois, d'après un fabricant |
+| Eau dans les tubes DN 50 | 0,38 m/s | ≤ 1,50 m/s | conforme | 3,1 m³/h | calcul |
 
 ## Convoyeurs
 
@@ -81,14 +90,13 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
 | Raccord à la ligne de pellets existante : trémie basse | 66,8 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
-| Broyeur-calibreur : trémie d'alimentation | 67,1 ° | ≥ 55,0 ° | conforme | pente de la paroi la moins raide ; poudre | usage des trémies |
 | Préparation du liant et de l'eau : trémie de liant en poudre | 66,0 ° | ≥ 55,0 ° | conforme | pente de la paroi la moins raide ; poudre | usage des trémies |
 | Assiette granulatrice : trémie d'alimentation pesée | 69,6 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
 | Crible des billes mouillées et broyeur de recyclage : trémie des petites billes | 58,6 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
 | Crible des billes mouillées et broyeur de recyclage : descente des grosses billes | 54,0 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
 | Crible des billes mouillées et broyeur de recyclage : trémie de sortie du broyeur | 67,3 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
 | Presse à rouleaux (à l'essai) : trémie de gavage | 65,2 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
-| Refroidisseur à contre-courant : trémie de sortie | 42,6 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
+| Échangeur à plaques (refroidisseur) : trémie de sortie | 41,5 ° | ≥ 40,0 ° | conforme | pente de la paroi la moins raide ; billes | usage des trémies |
 | Tamis vibrant final : trémie des fines | 56,0 ° | ≥ 55,0 ° | conforme | pente de la paroi la moins raide ; poudre | usage des trémies |
 | Enrobeuse à tambour : trémie de gomme guar | 72,6 ° | ≥ 55,0 ° | conforme | pente de la paroi la moins raide ; poudre | usage des trémies |
 | Enrobeuse à tambour : trémie de zéolite | 65,4 ° | ≥ 55,0 ° | conforme | pente de la paroi la moins raide ; poudre | usage des trémies |
@@ -103,13 +111,25 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
 | Flèche d'une rive de passerelle | 1,52 mm | ≤ 15,0 mm | conforme | UPN 120, portée 3 m, 250 kg/m² | EN 1993, EN ISO 14122 |
-| Pression sous un pied de rayonnage | 0,55 MPa | ≤ 8,00 MPa | conforme | 1635 kg par pied, platine de 170 mm, dalle C25/30 | EN 1992 |
+| Pression sous un pied de rayonnage | 0,72 MPa | ≤ 8,00 MPa | conforme | 2120 kg par pied, platine de 170 mm, dalle C25/30 | EN 1992 |
 
 ## Manutention
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Allée de gerbage | 3600 mm | ≥ 3450 mm | conforme | chariot à trois roues de 1,6 t, palette de 1 200 mm | catalogues de chariots |
+| Palettes rangées et sorties par le transstockeur | 29,2 par h | ≥ 17,4 par h | conforme | cycle double de 105 s, taux de marche de 85 % | calcul simplifié |
+| Largeur de l'allée du transstockeur | 1600 mm | ≥ 1400 mm | conforme | palette de 1 200 mm en travers et 100 mm de jeu de chaque côté | usage des transstockeurs |
+| Hauteur libre sous plafond | 772 mm | ≥ 500 mm | conforme | du haut du rayonnage à la charpente ; sprinklers et éclairage à contourner | à confirmer avec l'assureur |
+| Jeu sous le rail haut, palette levée au dernier niveau | 110 mm | ≥ 100 mm | conforme | palette soulevée de 90 mm par les fourches | calcul |
+| Préparation d'un camion par le transstockeur | 57,5 min | ≤ 96,9 min | conforme | doit être plus courte que la production d'un camion | calcul |
+| Longueur du plateau de chargement | 13400 mm | ≥ 13200 mm | conforme | 33 palettes : 11 rangs de 3 | calcul |
+
+## Emballage
+
+| Vérification | Valeur | Limite | Résultat | Base | Source |
+|---|---:|---:|---|---|---|
+| Jeu en longueur dans la caisse | 6,00 mm | ≥ 3,00 mm | conforme | trois boîtes côte à côte | calcul |
+| Volume intérieur d'une boîte | 10,1 L | ≥ 10,0 L | conforme | carton de 1,5 mm | calcul |
 
 ## Explosion
 
@@ -123,8 +143,10 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Charge d'un transformateur de 1 600 kVA | 79,8 % | ≤ 85,0 % | conforme | 1175 kW absorbés, cos φ 0,92 ; transformateur à prévoir, non dessiné | calcul |
+| Charge d'un transformateur de 1 600 kVA | 54,7 % | ≤ 85,0 % | conforme | 805 kW absorbés, cos φ 0,92 ; transformateur à prévoir, non dessiné | calcul |
 
 ## Non vérifié
+
+**Finesse de broyage** : le fabricant de l'EcoPulser ne publie pas de taille de sortie et demande de tamiser la partie fine. **Condensation** sur les plaques froides : l'air sec de balayage est prévu, son débit est une hypothèse. **Tenue au feu** du stockage automatique : sprinklers dans les rangs à étudier avec l'assureur.
 
 Fatigue, vibrations et vitesses critiques des arbres, assemblages boulonnés, tenue des pieds au séisme et au vent, fondations, sélectivité électrique, acoustique, risques machine (EN ISO 12100). Le petit matériel dessiné (vis, goussets, câbles) est représentatif : il n'est pas dimensionné.

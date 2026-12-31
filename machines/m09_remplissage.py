@@ -34,7 +34,7 @@ def convoyeur_rouleaux(m, x0, x1, larg, z, coul="etape2", pas=200):
 
 
 def convoi(m, cfg, x0, x1, y, z, n=1):
-    """Boîtes (n = 1) ou colis (n = 3) qui défilent sur un convoyeur, dessinés par le visualiseur."""
+    """Boîtes (n = 1) ou caisses de trois (n = 3) qui défilent sur un convoyeur, dessinés par le visualiseur."""
     b = cfg["emballage"]["boite"]
     m.effet("convoi", p=[x0, y, z], p1=[x1, y, z], c=[b["largeur"], b["longueur"], b["hauteur"]], n=n, pas=430 if n == 1 else 1290, v=.11)
 
