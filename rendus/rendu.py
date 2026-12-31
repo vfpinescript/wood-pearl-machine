@@ -271,9 +271,10 @@ def eclairage_secheur():
     for i in range(6):                                         # éclairage intérieur du sécheur, un par travée vitrée et par étage
         for z in (1.75, 2.8, 3.85, 4.9, 5.95):
             l = bpy.data.lights.new("secheur", "POINT")
-            l.energy, l.color, l.shadow_soft_size = 7, (1, .93, .82), .08
+            l.energy, l.color, l.shadow_soft_size = 26, (1, .93, .82), .08
             o = bpy.data.objects.new("secheur", l)
             o.location = (37.6 + i * 2.2, 15.75, z + .28)
+            o.visible_camera = o.visible_glossy = False        # on voit la lumière, pas la source
             bpy.context.scene.collection.objects.link(o)
 
 
@@ -317,7 +318,7 @@ def main():
             if cal in v.get("cache", ()) or cal == "atex":
                 continue
             maillage(c, D[c + "|P"], D[c + "|T"], D[c + "|N"], D[c + "|UV"] if c + "|UV" in D.files else None, mats[mat])
-        maillage("terrain", np.array([[-400, -400, -1.46], [500, -400, -1.46], [500, 500, -1.46], [-400, 500, -1.46]], "f4"), np.array([[0, 1, 2], [0, 2, 3]], "i4"), None, None, mats["sol_ext"])
+        maillage("terrain", np.array([[-9000, -9000, -1.46], [9000, -9000, -1.46], [9000, 9000, -1.46], [-9000, 9000, -1.46]], "f4"), np.array([[0, 1, 2], [0, 2, 3]], "i4"), None, None, mats["sol_ext"])
         oeil = np.array(v["o"], float)
         if v.get("billes"):
             billes(couches, oeil, v["billes"], mats)
@@ -329,7 +330,7 @@ def main():
         sc.collection.objects.link(o)
         o.location = v["o"]
         o.rotation_euler = (Vector(v["c"]) - Vector(v["o"])).to_track_quat("-Z", "Y").to_euler()
-        cam.lens, cam.clip_end, cam.clip_start = v["f"], 900, .05
+        cam.lens, cam.clip_end, cam.clip_start = v["f"], 20000, .05
         if v.get("net"):
             cam.dof.use_dof, cam.dof.focus_distance, cam.dof.aperture_fstop = True, v["net"], 5.6
         sc.camera = o
