@@ -23,7 +23,7 @@ VUES = {
     "6_secheur": dict(o=(38.6, 10.2, 4.7), c=(44.6, 17.2, 3.3), f=23, net=8, billes=14),
     "7_conditionnement": dict(o=(20.9, 2.75, 2.35), c=(23.5, 5.6, 1.1), f=24, net=3.6, billes=8),
     "8_expedition": dict(o=(35.4, .75, 4.3), c=(45.5, 6.4, 2.7), f=22, net=9),
-    "11_echangeur": dict(o=(55.4, 14.2, 4.6), c=(52.0, 18.4, 3.5), f=19, net=5, billes=7, cache=("murd",)),
+    "11_echangeur": dict(o=(55.3, 14.5, 4.1), c=(52.9, 17.2, 3.75), f=20, net=3.4, billes=8, cache=("coupe6",)),
     "9_chaufferie": dict(o=(64, 46, 12), c=(33, 27.5, 4.2), f=36, cache=(), jour=1, dehors=1, soleil=62),
     "10_silos": dict(o=(-37, 1.5, 7), c=(-10, 17.8, 5.2), f=32, cache=(), jour=1, dehors=1),
 }

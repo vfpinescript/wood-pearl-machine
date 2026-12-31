@@ -1,9 +1,13 @@
 """Prépare la scène pour Blender : python rendus/scene.py écrit rendus/scene.npz. À lancer avec l'environnement du projet."""
 import os
+import re
 import sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from assembly import Ligne, charger                           # noqa: E402
+from assembly import Ligne, Pose, charger                     # noqa: E402
+from common.colisage import dessin_palette                     # noqa: E402
+from common.forme import Machine                               # noqa: E402
+from machines import m16_stockage_auto as m16                  # noqa: E402
 from common.export import mailler                              # noqa: E402
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +40,12 @@ def carton_uv(P):
 def main():
     l = Ligne(charger())
     g, matiere = {}, []
-    for p in l.presents("g", "silos"):
+    g_, pal = l.geo, Machine("palettes", "", 14)             # palettes en cours : sur le plateau, la navette et le transstockeur
+    for k in range(20):
+        dessin_palette(pal, l.cfg, g_.x_plateau(k // 3), g_.voies[k % 3], m16.Z_PLATEAU)
+    dessin_palette(pal, l.cfg, g_.xn, g_.quai, m16.ZP)
+    dessin_palette(pal, l.cfg, g_.xt, l.cfg["hall"]["y_ligne_1"], m16.ZP)
+    for p in l.presents("g", "silos") + [Pose(pal)]:
         t = np.array([p.x, p.y, 0.0])
         for q in p.m.pieces:
             if q.calque == "atex" or q.nom.startswith("Farine dans") and p.m.ident != "camion_livraison":
@@ -44,6 +53,8 @@ def main():
             P, N, T = mailler(q)
             W = (P + t) / 1000
             cal = "corps" if q.calque == "menu" else q.calque
+            if p.m.ident == "refroidisseur" and (q.env or re.match("Montant d'éch|Patte d'éch|Crinoline|Barreau$|Raidisseur|Porte de nett|Contrevent|Joint de trappe|Charnière$|Axe de charn|(Cadre|Poignée) de (trappe|regard)|Verre de regard|Cadre de paquet|Couvre-joint|Vis M|Rondelle", q.nom)):
+                cal = "coupe6"                                 # à cacher pour montrer les plaques de l'échangeur
             mat = q.matiere
             if mat in ("billes", "humide") and p.m.ident != "camion_livraison":
                 matiere.append((p.m.ident, q.nom, mat, W, T))

@@ -59,6 +59,9 @@ def construire(cfg, d):
             m.cyl(nom, (2 * a + 130, -a + 40, z), "y", 48, 2 * a - 80, coul)
             for y in (-a + 40, a - 40):
                 m.bride((2 * a + 130, y, z), "y", 48, 20, 8)
+            froid = nom.endswith("froide")
+            cote = 1 if (k == 0 if froid else k == nb - 1) else (1 if (k - froid) % 2 else -1)       # côté raccordé ; l'autre bout est fermé
+            m.cyl("Bride pleine", (2 * a + 130, -cote * (a - 40), z), "-y" if cote > 0 else "y", 82, 32, "etape2")
             with m.menu():
                 for i in range(e["plaques"]):
                     y = -a + 50 + (i + .5) * pas
