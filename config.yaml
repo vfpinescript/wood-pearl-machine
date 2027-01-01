@@ -1,6 +1,7 @@
 # Wood Pearl : tous les paramètres de la ligne. Longueurs en mm sauf mention contraire.
 # Après une modification : python build.py
-# Les valeurs à confirmer par l'essai sur assiette sont dans essai.yaml.
+# La recette, les prix et toutes les valeurs à confirmer par les essais sont dans essai.yaml, qui fixe aussi :
+# guar, zéolite, brumisation, humidités du mélange et de sortie du sécheur, inclinaison, vitesse et remplissage des assiettes, croûtage et couche du sécheur.
 
 projet:
   nom: Wood Pearl
@@ -16,10 +17,6 @@ capacite:
 produit:
   diametre_bille_mm: 7.5        # 7 à 8 mm
   compacite_vrac: 0.62          # part du volume occupée par les billes en vrac
-  humidite_sortie_secheur: 0.08
-  guar: 0.02                    # enrobage à sec, après le séchage ; part du produit fini
-  zeolite: 0.03
-  brumisation_eau: 0.01         # brouillard d'eau pour faire adhérer la poudre (hypothèse)
   densite_reference_kg_l: 0.50  # pour comparer : ancienne densité supposée
 
 farine:
@@ -29,8 +26,7 @@ farine:
 procede:
   pertes: 0.005                 # matière perdue (poussières, démarrages)
   fines_tamis_final: 0.04       # billes cassées et fines, renvoyées au mélangeur
-  humidite_melange: 0.30        # humidité visée à la sortie du mélangeur ; le reste de l'eau est pulvérisé sur les assiettes
-  humidites_comparees: [0.35, 0.40, 0.45, 0.50]
+  humidites_comparees: [0.40, 0.45, 0.50, 0.55, 0.60]
 
 formation:
   variante: g                   # g = assiettes granulatrices ; p = presses à rouleaux, à l'essai
@@ -38,10 +34,7 @@ formation:
     nombre: 3
     diametre: 4500
     rebord: 700
-    inclinaison: 48             # degrés, réglable de 45 à 55
-    vitesse_tr_min: 11
     puissance_kw: 55
-    remplissage: 0.12           # part du volume de l'assiette occupée par les billes
     tambour_arrondisseur: false # tambour court après le classement, pour lisser les billes
   presse:                       # variante « à l'essai », masquée dans le visualiseur
     nombre: 2
@@ -89,10 +82,8 @@ refroidisseur:                  # échangeur à plaques verticales : billes entr
 
 secheur:
   nombre_etages: 5              # nombre impair : entrée à gauche, sortie à droite
-  largeur_bande: 3200
-  couche_mm: 90                 # épaisseur des billes sur les étages du bas
+  largeur_bande: 3250
   couche_croutage_mm: 40        # premier étage, plus rapide et plus doux
-  temperature_croutage: 60
   temperature_ambiante: 15
   temperature_sortie: 45
   absorption_kg_kg: 0.018       # eau prise par kg d'air
@@ -109,7 +100,7 @@ chaudiere:                      # biomasse, chutes de bois de Delhez Bois
   rendement: 0.85
   pci_kwh_kg: 3.4               # chutes à environ 30 % d'humidité
   densite_bois_kg_m3: 250       # plaquettes en vrac
-  marge: 0.10
+  marge: 0.20                   # relevée de 10 à 20 % : les billes seront sans doute plus humides que prévu
   autonomie_silo_h: 48
   reserve_humidite: 0.50        # cas pour lequel on réserve la place d'une chaudière plus grosse
 

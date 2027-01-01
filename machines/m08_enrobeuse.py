@@ -1,14 +1,13 @@
 """8. Enrobeuse à tambour rotatif, avec doseurs de gomme guar et de zéolite. Origine : bord gauche, axe y."""
 import math
-from common.bilan import moteur, prix
+from common.bilan import moteur, prix, tambour_enrobage
 from common.forme import Machine
 
 
 def construire(cfg, d):
     p, x = cfg["produit"], d["x"]
     V = d["enrobeuse_m3"]                                    # volume du tambour
-    R = min(950, max(600, round((V * 1e9 / math.pi / 4.4) ** (1 / 3) / 10) * 10))
-    L = max(2800, round(V * 1e9 / (math.pi * R * R) / 100) * 100)
+    R, L = tambour_enrobage(d)
     if L > 4600:
         raise ValueError("Tambour d'enrobage trop long : réduire capacite.auxiliaires_t_h ou prévoir deux enrobeuses")
     kw = moteur(1.1 * V)

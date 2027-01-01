@@ -1,11 +1,13 @@
 """fiche_achat.md : besoins par machine, pour la recherche de fournisseurs. Tout est calculé."""
 from common import bilan
+from common.bilan_ligne import avec_humidite
 
 
 def rediger(cfg, ligne):
     from calculs import de, fr, tableau_essai, tableau_limites, budget
     d, c, e, q, E = ligne.d, cfg["capacite"], cfg["emballage"], cfg["cadences"], cfg["essai"]
     P, X, x, n = c["mecanique_t_h"], c["auxiliaires_t_h"], d["x"], d["n"]
+    hum = bilan.matiere(avec_humidite(cfg, E["humidite_probable"]), c["nominale_t_h"], "g")
     poses = {}
     for p in ligne.presents("g", "silos"):
         poses.setdefault(p.m.ident, []).append(p)
@@ -16,14 +18,14 @@ def rediger(cfg, ligne):
          "> Règles :", "> 1. **Compare les débits en m³/h**, pas seulement en t/h : les billes sont très légères. Un débit donné pour des engrais ne vaut pas pour du bois.", "> 2. Signale toute machine donnée pour un autre produit que le bois.", "> 3. N'invente rien : écris « non publié » si une donnée manque.",
          "> 4. Commence par les assiettes, puis par le sécheur : ce sont les deux points les plus incertains. Cherche un fabricant d'assiettes qui fait des **essais sur la farine du client**.", "> 5. Vérifie la version ATEX (poussières de bois fines) là où c'est indiqué.", "",
          "## Matière et produit", "", f"- Farine de bois : {cfg['farine']['humidite'] * 100:g} % d'humidité, {cfg['farine']['densite_kg_m3']} kg/m³, à broyer à {E['finesse_broyage_um']:g} µm en moyenne.",
-         f"- Billes mouillées : {E['humidite_billes_mouillees'] * 100:g} % d'humidité, environ {fr(d['dens_mouillee_kg_m3'], 0)} kg/m³ en vrac, fragiles et collantes.", f"- Billes finies : {fr(cfg['produit']['diametre_bille_mm'], 1)} mm, {cfg['produit']['humidite_sortie_secheur'] * 100:g} % d'humidité, {fr(E['densite_vrac_kg_l'], 2)} kg/L.",
+         f"- Billes mouillées : {E['humidite_billes_mouillees'] * 100:g} % d'humidité, environ {fr(d['dens_mouillee_kg_m3'], 0)} kg/m³ en vrac, fragiles et collantes.", f"- **Demander aussi un prix pour des billes à {E['humidite_probable'] * 100:.0f} % d'humidité**, le cas le plus probable. À {c['nominale_t_h']:g} t/h de produit : {fr(hum['eau_evaporee'] * 1000, 0)} kg/h d'eau à évaporer, {fr(hum['entree_secheur'], 1)} t/h à l'entrée du sécheur et {fr(hum['sortie_formation'], 1)} t/h à la sortie des assiettes.", f"- Billes finies : {fr(cfg['produit']['diametre_bille_mm'], 1)} mm, {cfg['produit']['humidite_sortie_secheur'] * 100:g} % d'humidité à la sortie du sécheur, {fr(E['densite_vrac_kg_l'], 2)} kg/L.",
          f"- Débit de produit fini : {c['nominale_t_h']:g} t/h nominal, **{P:g} t/h à garantir**, {X:g} t/h pour le mélangeur, le refroidisseur et l'enrobeuse.", f"- Boîte de {e['boite']['volume_l']:g} L ({e['boite']['longueur']} × {e['boite']['largeur']} × {e['boite']['hauteur']} mm), caisse de {e['boites_par_colis']}, palette de {e['palette']['colis']} caisses.", "",
          "## Machines", "", "Dimensions du modèle 3D en mètres, longueur × largeur × hauteur, accès et armoires compris. Ce sont des cibles, pas des cotes obligatoires.", "",
          "| Rep. | Machine | Qté | Débit à garantir | Caractéristiques visées | Dimensions | Puissance | ATEX |", "|---|---|---:|---|---|---|---:|---|"]
     lignes = [
         ("broyeur", f"{fr(d['a']['farine'], 1)} t/h avec une seule machine", f"EcoPulser Twin ; **demander un essai** : {E['finesse_broyage_um']:g} µm en moyenne sur farine à {cfg['farine']['humidite'] * 100:g} % d'humidité, énergie, débit d'air, version ATEX", "oui"),
         ("melangeur", f"{fr(x['melange'], 1)} t/h", f"continu, double arbre ; {fr(x['eau_melangeur'] * 1000, 0)} L/h d'eau et de liant ; humidité mesurée en ligne", "oui"),
-        ("station_liant", f"{fr(x['solution'] * 1000, 0)} L/h", f"solution {de(E['liant'])} à {x['concentration'] * 100:.0f} %, à 60 °C", "non"),
+        ("station_liant", f"{fr(x['solution'] * 1000, 0)} L/h", f"solution {de(E['liant'])} à {x['concentration'] * 100:.0f} % ; cuisson à 95 °C, maintien à 60 °C", "non"),
         ("assiette", f"{E['capacite_assiette_t_h']:g} t/h chacune, tout-venant".replace(".", ","), f"Ø {fr(a['diametre'] / 1000, 1)} m, rebord {a['rebord']} mm, 45 à 55°, vitesse variable, alimentation pesée, racleurs, rampes d'eau et de liant", "à étudier"),
         ("crible", f"{fr(x['sortie_formation'], 1)} t/h, soit {fr(vol, 0)} m³/h", "deux grilles autonettoyantes ; broyeur de recyclage à rouleaux dentés", "à étudier"),
         ("secheur", f"{fr(d['a']['entree_secheur'], 1)} t/h entrants, {fr(d['a']['eau_evaporee'] * 1000, 0)} kg/h d'eau", f"{fr(d['secheur_surface'], 0)} m² sur {s['nombre_etages']} étages ; croûtage à {s['temperature_croutage']} °C en couche de {s['couche_croutage_mm']} mm, puis {cfg['cogeneration']['temperature_air']} °C", "oui"),

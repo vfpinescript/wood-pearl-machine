@@ -52,13 +52,17 @@ Ce modèle a été construit et testé sous Linux, **pas encore sur un Mac**. To
 | `python assembly.py` | Liste des machines et de leurs positions |
 | `pytest tests` | Tous les tests (environ 5 minutes, après `build.py`) |
 
-**Après l'essai sur assiette, modifier seulement `essai.yaml`**, puis lancer `python build.py` : bilans, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat et visualiseur sont recalculés. Les autres réglages sont dans `config.yaml`.
+**Après les essais, modifier seulement `essai.yaml`**, puis lancer `python build.py` : recette, coûts, réglages des machines, bilans, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat et visualiseur sont recalculés. Les autres réglages sont dans `config.yaml`.
 
 ## Contenu
 
 | Élément | Rôle |
 |---|---|
-| `essai.yaml` | Valeurs à confirmer par l'essai sur assiette, avec leur source |
+| `essai.yaml` | Recette, prix, propriétés visées et valeurs à confirmer par les essais, avec leur source |
+| `recette.md` | Recette retenue, deux replis, coûts et sources |
+| `bilan_ligne.md` | Humidité, température, débits, chaleur et électricité à chaque étape, à 5 et 7 t/h |
+| `parametres_machines.yaml` | Une fiche de réglage par machine (généré) |
+| `plan_essais.md`, `fiche_essais.csv` | Essais à faire et fiche à remplir |
 | `config.yaml` | Tous les autres paramètres |
 | `machines/` | Un fichier par machine |
 | `assembly.py` | Implantation et convoyeurs |
@@ -88,7 +92,9 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 
 ## Points à régler avant d'aller plus loin
 
-1. **Essai sur assiette.** Toute la ligne dépend de l'humidité, de la densité, de la solidité et du classement des billes. Les valeurs actuelles viennent d'une étude de laboratoire, de catalogues d'engrais ou d'hypothèses : voir le tableau de `calculs.md`.
+1. **Humidité des billes.** La maquette suppose 40 % à la sortie des assiettes ; les sources sur des matières proches donnent 52 à 58 %. À 55 %, le sécheur dessiné limiterait la ligne à 3,7 t/h. Voir `bilan_ligne.md`. Rien n'a été changé dans la maquette avant l'essai.
+
+   **Essai sur assiette.** Toute la ligne dépend de l'humidité, de la densité, de la solidité et du classement des billes. Les valeurs actuelles viennent d'une étude de laboratoire, de catalogues d'engrais ou d'hypothèses : voir le tableau de `calculs.md`.
 2. **Séchage.** C'est le premier poste d'énergie. La récupération de chaleur suppose un échangeur qui ne s'encrasse pas avec la poussière et la condensation.
 3. **Cogénération.** 1,2 MW et 90 °C sont des valeurs par défaut.
 4. **Chaudière.** Permis, émissions, distance aux silos et au filtre : à étudier. La place d'une chaudière de 6 MW est réservée.
@@ -105,13 +111,13 @@ Sur GitHub, `exports/step/ligne_complete.step` (plus de 100 Mo) est remplacé pa
 
 **Procédé**
 - Farine à 19 % d'humidité et 165 kg/m³, broyée à 150 µm en moyenne (à prouver avec l'EcoPulser). Mélange à 30 % d'humidité, puis assiettes.
-- Billes de 7,5 mm, sorties du sécheur à 8 %. 4 % de fines au tamis final, 0,5 % de pertes.
+- Billes de 7,5 mm, sorties du sécheur à 7 % pour obtenir 8 % dans la boîte. 4 % de fines au tamis final, 0,5 % de pertes.
 - Le vrac mouillé est calculé sans retrait des billes au séchage.
-- 1 % d'eau en brouillard pour faire adhérer la guar et la zéolite.
+- Enrobage : 4 % de gomme guar, 3 % de zéolite et 1 % d'eau en brouillard.
 
 **Énergie**
 - Chaleur utile de 0,75 kWh par kg d'eau. Le reste part avec l'air rejeté : la recirculation (40 %) et l'échangeur (50 %) en récupèrent 70 %.
-- Refroidisseur à plaques : billes de 58 à 30 °C, eau de 20 à 45 °C. L'eau préchauffe l'air neuf du sécheur. À 5 t/h elle reprend 61 kW, dont 30 kW de gain net, soit environ 1 % de la chaleur du séchage.
+- Refroidisseur à plaques : billes de 58 à 30 °C, eau de 20 à 45 °C. L'eau préchauffe l'air neuf du sécheur. À 5 t/h elle reprend 60 kW, dont 30 kW de gain net, soit environ 1 % de la chaleur du séchage.
 - Bois de chaudière à 30 % d'humidité et 3,4 kWh/kg, rendement de 85 %.
 - Puissance absorbée : 70 % de la puissance installée si elle n'est pas calculée.
 

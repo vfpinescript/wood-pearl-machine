@@ -493,6 +493,7 @@ function fiche(){const f=$('fiche'),d=etat.choix;f.textContent='';f.scrollTop=0;
  const S=Object.entries(m.specs);if(S.length){G('Caractéristiques');for(const[a,b]of S)L(a,b);if(m.capt)L('Capteurs dessinés',m.capt)}
  const[a,b,c]=m.dims.map(k=>fr2(k/1000)+' m');G('Encombrement et masse');L('Longueur',a);L('Largeur',b);L('Hauteur',c);if(m.masse_kg)L('Masse estimée',fr(m.masse_kg)+' kg');
  if(m.kw||m.prix[1])G('Énergie et budget');if(m.kw)L('Puissance installée',fr(m.kw,1)+' kW');if(m.prix[1])L('Prix unitaire estimé',fr(m.prix[0])+' à '+fr(m.prix[1])+' k€');
+ if(m.regl){G('Réglages de départ, à confirmer par les essais');for(const[a,b,c,e]of m.regl)L(a,(b+'. Plage : '+c+'. Mesurer : '+e+'.').replace(/ (?=[:;%»]|mm|m³|kW|L\/h|t\/h|°C)/g,'\u00a0'))}
  const A=cr('div',undefined,f,'act'),iso=(id,t)=>{cr('button',t,A).onclick=()=>isoler(id)};
  if(!etat.isole)iso(d.m,'Isoler la machine');const co=cr('button','Vue en coupe',A);co.setAttribute('aria-pressed',etat.coupe);co.onclick=()=>{etat.coupe=!etat.coupe;fiche();appliquer()};if(m.detail&&etat.isole!=m.detail)iso(m.detail,'Voir le moule en détail');if(etat.isole)cr('button','Revenir à la ligne',A).onclick=()=>vue('ligne')}
 function isoler(id){if(etat.eclate)eclater(0);surligner(null);fermerPlan();const o=inst.find(k=>k.d.m==id&&(actif(k.d)||k.d.cache))||inst.find(k=>k.d.m==id);etat.isole=id;etat.isoleInst=o.d;etat.choix=o.d;fiche();appliquer();cadrer(o.d)}

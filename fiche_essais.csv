@@ -1,0 +1,97 @@
+﻿ESSAIS SUR ASSIETTE
+Essai;Date;Humidité visée;Inclinaison;Vitesse (% critique);Liant;Matière;Vitesse réelle (tr/min);Débit de farine (kg/h);Débit d'eau et de liant (L/h);Humidité mesurée (%);Petites (%);Bonnes (%);Grosses (%);Masse dans l'assiette (kg);Débit de billes (kg/h);Densité en vrac sèche (kg/L);Chutes avant casse;Écrasement (N);Remarques et photos
+A1;;40 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+A2;;45 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+A3;;50 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+A4;;55 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+A5;;60 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+A6;;65 %;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+B1;;W;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+B2;;W + 4 points;51°;55 %;1 % d'amidon;bois seul;;;;;;;;;;;;;
+B3;;W + 4 points;51°;75 %;3 % d'amidon;bois seul;;;;;;;;;;;;;
+B4;;W − 4 points;51°;55 %;3 % d'amidon;bois seul;;;;;;;;;;;;;
+B5;;W + 4 points;45°;55 %;3 % d'amidon;bois seul;;;;;;;;;;;;;
+B6;;W;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+B7;;W − 4 points;45°;55 %;1 % d'amidon;bois seul;;;;;;;;;;;;;
+B8;;W − 4 points;51°;75 %;1 % d'amidon;bois seul;;;;;;;;;;;;;
+B9;;W − 4 points;45°;75 %;3 % d'amidon;bois seul;;;;;;;;;;;;;
+B10;;W + 4 points;45°;75 %;1 % d'amidon;bois seul;;;;;;;;;;;;;
+B11;;W;48°;65 %;2 % d'amidon;bois seul;;;;;;;;;;;;;
+C1;;W;48°;65 %;2,7 % de farine de maïs;bois seul;;;;;;;;;;;;;
+C2;;W;48°;65 %;1 % de gomme guar, solution à 1 %;bois seul;;;;;;;;;;;;;
+C3;;W;48°;65 %;2 % d'amidon;bois et 10 % d'anas de lin;;;;;;;;;;;;;
+C4;;W;48°;65 %;2 % d'amidon;bois et 20 % d'anas de lin;;;;;;;;;;;;;
+C5;;W;48°;65 %;2 % d'amidon;farine à 225 µm;;;;;;;;;;;;;
+C6;;W;48°;65 %;2 % d'amidon;billes de 3 à 5 mm;;;;;;;;;;;;;
+F1;;W;48°;65 %;2 % d'amidon;meilleur réglage, 2 h de marche avec recyclage;;;;;;;;;;;;;
+F2;;W;48°;65 %;2 % d'amidon;meilleur réglage, 2 h de marche avec recyclage;;;;;;;;;;;;;
+F3;;W;48°;65 %;2 % d'amidon;meilleur réglage, 2 h de marche avec recyclage;;;;;;;;;;;;;
+
+SÉCHAGE
+Essai;Date;Air au début (°C);Air ensuite (°C);Épaisseur (mm);Humidité de départ (%);Humidité finale (%);Durée (min);Eau évaporée (kg/h/m²);Écart haut-bas (points);Billes intactes (%);Écrasement (N);Chaleur (kWh/kg d'eau);Remarques
+D1;;60;90;60;;;;;;;;;
+D2;;75;90;120;;;;;;;;;
+D3;;75;110;120;;;;;;;;;
+D4;;60;110;60;;;;;;;;;
+D5;;60;90;90;;;;;;;;;
+D6;;60;90;120;;;;;;;;;
+D7;;75;110;60;;;;;;;;;
+D8;;75;90;60;;;;;;;;;
+D9;;60;110;120;;;;;;;;;
+
+ENROBAGE
+Essai;Date;Guar (%);Zéolite (%);Fixation;Poudre tombée (% de la dose);Motte 1 h (%);Motte 24 h (%);Liquide au fond (%);Absorption (mL/g);Poussière (%);Ammoniac (ppm);Remarques
+E1;;0;3;1 % d'eau;;;;;;;;
+E2;;2;3;1 % d'eau;;;;;;;;
+E3;;3;3;1 % d'eau;;;;;;;;
+E4;;4;3;1 % d'eau;;;;;;;;
+E5;;6;3;1 % d'eau;;;;;;;;
+E6;;4;0;1 % d'eau;;;;;;;;
+E7;;4;6;1 % d'eau;;;;;;;;
+E8;;4;3;2 % d'eau;;;;;;;;
+E9;;4;3;0,5 % d'eau;;;;;;;;
+E10;;4;3;2 % d'huile de colza alimentaire;;;;;;;;
+
+À RECOPIER DANS ESSAI.YAML
+Ligne;Nom;Unité dans le fichier;Valeur actuelle;Valeur mesurée;Essais utilisés
+liant;Liant de granulation (amidon, farine_mais ou guar);;amidon;;
+dosage_liant;Dose de liant, sur matière sèche;part de 1 (0,40 pour 40 %);0.02;;
+concentration_solution;Concentration de la solution de liant;part de 1 (0,40 pour 40 %);0.05;;
+guar;Gomme guar, en enrobage à sec;part de 1 (0,40 pour 40 %);0.04;;
+zeolite;Zéolite (clinoptilolite), en enrobage à sec;part de 1 (0,40 pour 40 %);0.03;;
+brumisation_eau;Eau pulvérisée dans l'enrobeuse pour fixer la poudre;part de 1 (0,40 pour 40 %);0.01;;
+part_anas_lin;Anas de lin, part de la matière première;part de 1 (0,40 pour 40 %);0.0;;
+densite_vrac_kg_l;Densité en vrac des billes finies;kg/L;0.28;;
+humidite_billes_mouillees;Humidité des billes à la sortie des assiettes, utilisée pour dimensionner la maquette;part de 1 (0,40 pour 40 %);0.4;;
+humidite_probable;Humidité probable des billes, utilisée pour le deuxième cas de bilan_ligne.md;part de 1 (0,40 pour 40 %);0.55;;
+part_bonnes;Billes bonnes à la sortie des assiettes;part de 1 (0,40 pour 40 %);0.7;;
+part_petites;Billes trop petites, renvoyées aux assiettes;part de 1 (0,40 pour 40 %);0.2;;
+part_grosses;Billes trop grosses, broyées puis renvoyées au mélangeur;part de 1 (0,40 pour 40 %);0.1;;
+capacite_assiette_t_h;Débit réel d'une assiette de 4,5 m (billes mouillées, tout-venant);t/h;5.5;;
+humidite_melange;Humidité à la sortie du mélangeur;part de 1 (0,40 pour 40 %);0.3;;
+assiette_inclinaison_deg;Inclinaison des assiettes;°;48;;
+assiette_vitesse_tr_min;Vitesse des assiettes;tr/min;11;;
+assiette_remplissage;Part du volume de l'assiette occupée par les billes;part de 1 (0,40 pour 40 %);0.12;;
+finesse_broyage_um;Finesse du broyage (taille moyenne);µm;150;;
+energie_broyage_kwh_t;Énergie de broyage;kWh/t;8.8;;
+kwh_par_kg_eau;Chaleur par kg d'eau évaporée, sans récupération;kWh/kg;1.25;;
+evaporation_kg_h_m2;Eau évaporée par m² de bande et par heure;kg/h/m²;20;;
+humidite_sortie_secheur;Humidité des billes à la sortie du sécheur;part de 1 (0,40 pour 40 %);0.07;;
+temperature_croutage;Air du premier étage du sécheur;°C;60;;
+couche_sechage_mm;Épaisseur des billes sur les étages 2 à 5;mm;90;;
+prix_bois_eur_t;Farine de bois à 19 % d'humidité;€/t;120;;
+prix_anas_eur_t;Anas de lin en vrac;€/t;250;;
+prix_amidon_eur_kg;Amidon de maïs natif;€/kg;0.65;;
+prix_farine_mais_eur_kg;Farine de maïs;€/kg;0.45;;
+prix_guar_eur_kg;Gomme guar alimentaire;€/kg;2.1;;
+prix_zeolite_eur_kg;Clinoptilolite, qualité aliment pour animaux;€/kg;0.4;;
+prix_bois_energie_eur_t;Chutes de bois pour la chaudière;€/t;95;;
+prix_electricite_eur_kwh;Électricité;€/kWh;0.12;;
+proprietes / absorption_ml_g / mesure;Absorption d'eau;mL/g;;;
+proprietes / mottes_1h / mesure;Solidité des mottes après 1 h;part de 1 (0,95 pour 95 %);;;
+proprietes / mottes_24h / mesure;Solidité des mottes après 24 h;part de 1 (0,95 pour 95 %);;;
+proprietes / mouille_fond / mesure;Liquide qui atteint le fond du bac;part de 1 (0,95 pour 95 %);;;
+proprietes / ecrasement_n / mesure;Force d'écrasement d'une bille sèche;N;;;
+proprietes / durabilite / mesure;Billes intactes après brassage;part de 1 (0,95 pour 95 %);;;
+proprietes / poussiere / mesure;Poussière dégagée au versement;part de 1 (0,95 pour 95 %);;;
+proprietes / ammoniac_ppm / mesure;Ammoniac au-dessus de la litière, avec de l'urine vieillie;ppm;;;

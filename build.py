@@ -11,7 +11,7 @@ import time
 import numpy as np
 from assembly import Ligne, assemblage
 from calculs import fr, rediger, sommaire
-from common import bilan, export, fiche_achat, page, schema, verif
+from common import bilan, bilan_ligne, essais, export, fiche_achat, page, recette, reglages, schema, verif
 from common.config import RACINE, charger
 from common.suivi import chapitres
 
@@ -64,6 +64,8 @@ def donnees_page(ligne):
     for ident, m in modeles(ligne).items():
         x = m.emprise(("corps", "mur"))
         D["machines"][ident] = page.fiche(m, ligne.reperes.get(ident, ""), [round(t) for t in getattr(m, "dims", None) or (x[1] - x[0], x[3] - x[2], x[5] - x[4])])
+    for ident, regs in reglages.fiches(cfg, d).items():
+        D["machines"][ident]["regl"] = [[r[0], r[1].replace(" mm", "\u00a0mm"), r[2], r[3]] for r in regs]
     for p in ligne.poses:
         i = dict(m=p.m.ident, x=p.x, y=p.y)
         for k in ("etiquette", "variante", "amont"):
@@ -85,6 +87,14 @@ def glb_ligne(ligne, grp):
             e[0].append(P + np.array([p.x, p.y, 0.0])), e[1].append(N), e[2].append(T + e[3])
             e[3] += len(P)
     return {k: (np.concatenate(a), np.concatenate(b), np.concatenate(c)) for k, (a, b, c, _) in tout.items()}
+
+
+def documents(cfg, ligne):
+    """Recette, réglages, bilan étape par étape et plan d'essais."""
+    for nom, texte, code in (("recette.md", recette.rediger(cfg, ligne), "utf-8"), ("bilan_ligne.md", bilan_ligne.rediger(cfg, ligne), "utf-8"), ("parametres_machines.yaml", reglages.rediger(cfg, ligne), "utf-8"),
+                             ("plan_essais.md", essais.rediger(cfg, ligne), "utf-8"), ("fiche_essais.csv", essais.fiche_csv(cfg), "utf-8-sig")):
+        with open(os.path.join(RACINE, nom), "w", encoding=code) as f:
+            f.write(texte)
 
 
 def main(rapide=False):
@@ -123,7 +133,8 @@ def main(rapide=False):
         f.write(verif.rediger(ligne))
     with open(os.path.join(RACINE, "process_flow.svg"), "w", encoding="utf-8") as f:
         f.write(schema.svg(cfg))
-    dire("bom.csv, calculs.md, SOMMAIRE.md, fiche_achat.md, verifications.md et process_flow.svg écrits")
+    documents(cfg, ligne)
+    dire("bom.csv, documents, fiches de réglage et process_flow.svg écrits")
     if rapide:
         return
     for i, m in ms.items():

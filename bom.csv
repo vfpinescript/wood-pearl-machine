@@ -1,24 +1,24 @@
 ﻿Repère;Étape;Machine;Configuration;Quantité;Longueur (m);Largeur (m);Hauteur (m);Masse unitaire estimée (kg);Puissance unitaire (kW);Fournisseur type;Prix unitaire bas (k€);Prix unitaire haut (k€);Prix total bas (k€);Prix total haut (k€)
 01.01;1;Fosse de réception des camions;stockage amont;1;5,20;5,20;3,05;4500;7,5;Europe;50;100;50;100
-01.02;1;Stockage amont de farine (24 h);stockage amont;1;8,94;17,25;11,72;34700;22,0;Europe;350;700;350;700
+01.02;1;Stockage amont de farine (24 h);stockage amont;1;8,94;17,25;11,62;34500;22,0;Europe;350;700;350;700
 01.03;1;Raccord à la ligne de pellets existante;liaison directe;1;2,27;1,52;3,30;900;2,2;Europe;20;45;20;45
 01.04;1;Silo tampon et vis d'extraction;toutes;1;6,11;3,95;9,81;6800;9,5;Europe;70;130;70;130
 01.05;1;Camion de livraison de farine;stockage amont;1;16,05;2,98;4,03;0;0,0;Transporteur;0;0;0;0
 02.01;2;Broyeur EcoPulser Twin;toutes;2;5,01;1,59;2,85;8000;88,0;Pallmann / Siempelkamp, Allemagne;200;450;400;900
-03.01;3;Mélangeur-humidificateur;toutes;1;4,75;3,03;3,20;4200;34,4;Europe;75;175;75;175
+03.01;3;Mélangeur-humidificateur;toutes;1;4,75;3,02;3,20;4100;34,4;Europe;75;175;75;175
 03.02;3;Préparation du liant et de l'eau;toutes;1;5,66;2,11;2,55;2400;16,5;Europe;60;140;60;140
 04.01;4;Assiette granulatrice;assiettes;3;4,59;6,28;6,21;14500;61,2;Europe ou Chine;90;260;270;780
-04.02;4;Crible des billes mouillées et broyeur de recyclage;assiettes;1;2,84;3,30;4,56;5200;17,5;Europe;75;180;75;180
+04.02;4;Crible des billes mouillées et broyeur de recyclage;assiettes;1;2,84;3,30;4,56;5200;17,5;Europe;75;175;75;175
 04.03;4;Presse à rouleaux (à l'essai);presses, à l'essai;2;2,98;2,86;3,75;9500;150,0;Chine ou Europe;90;260;180;520
-05.01;5;Sécheur à bande à plusieurs étages;toutes;1;13,95;5,90;7,53;60700;159,0;Europe;700;1495;700;1495
+05.01;5;Sécheur à bande à plusieurs étages;toutes;1;13,95;5,95;7,53;61700;159,0;Europe;705;1510;705;1510
 05.02;5;Silo de chutes de bois;toutes;1;7,60;4,97;6,25;7500;5,5;Europe;60;130;60;130
 05.03;5;Chaudière biomasse d'appoint;toutes;1;10,60;4,90;14,14;26000;38,0;Europe;550;1150;550;1150
-05.04;5;Centrale d'air et récupération de chaleur;toutes;1;11,30;4,09;13,58;14500;148,0;Europe;220;480;220;480
-05.05;5;Réserve pour une chaudière plus grosse;toutes;1;12,36;5,81;5,95;0;0,0;Local;15;40;15;40
-05.06;5;Gaines d'air du sécheur;toutes;1;8,45;10,75;5,71;4200;0,0;Europe;70;160;70;160
+05.04;5;Centrale d'air et récupération de chaleur;toutes;1;11,30;4,09;13,58;14500;148,0;Europe;220;485;220;485
+05.05;5;Réserve pour une chaudière plus grosse;toutes;1;12,46;5,86;6,02;0;0,0;Local;15;40;15;40
+05.06;5;Gaines d'air du sécheur;toutes;1;8,47;10,75;5,71;4200;0,0;Europe;70;160;70;160
 05.07;5;Réseau d'eau chaude;toutes;1;15,72;2,98;4,99;1500;11,0;Europe;35;90;35;90
-05.08;5;Boucle d'eau chaude des billes;toutes;1;13,65;6,46;5,29;420;0,0;Europe;12;30;12;30
-06.01;6;Échangeur à plaques (refroidisseur);toutes;1;3,01;4,18;6,58;13000;6,0;Europe ou Canada;145;325;145;325
+05.08;5;Boucle d'eau chaude des billes;toutes;1;13,65;6,46;5,19;420;0,0;Europe;12;30;12;30
+06.01;6;Échangeur à plaques (refroidisseur);toutes;1;3,01;4,18;6,48;12700;6,0;Europe ou Canada;140;320;140;320
 07.01;7;Tamis vibrant final;toutes;1;3,99;4,28;4,20;2800;11,0;Europe ou Chine;43;110;43;110
 08.01;8;Enrobeuse à tambour;toutes;1;5,23;4,91;3,12;4600;14,8;Europe ou Chine;65;160;65;160
 08.02;8;Stockage et vidange des big bags;toutes;1;5,40;1,75;3,65;2100;7,4;Europe;35;80;35;80
@@ -29,7 +29,7 @@
 11.01;11;Palettiseur à portique;toutes;2;4,04;4,04;5,14;4800;12,0;Europe (Chine possible);90;220;180;440
 11.02;11;Banderoleuse;toutes;2;2,10;2,42;2,68;1100;3,0;Europe ou Chine;10;35;20;70
 12.01;12;Convoyeurs de palettes;toutes;1;6,15;8,36;1,95;5200;9,0;Europe;90;180;90;180
-12.02;12;Élévateur de réception;stockage amont;1;1,01;1,24;13,61;1640;15,0;Chine ou Europe;10;30;10;30
+12.02;12;Élévateur de réception;stockage amont;1;1,01;1,24;13,51;1630;15,0;Chine ou Europe;10;30;10;30
 12.03;12;Transporteur de la fosse;stockage amont;1;1,31;0,49;0,49;290;0,0;Chine ou Europe;6;15;6;15
 12.04;12;Transporteur de répartition;stockage amont;1;5,42;0,49;0,49;700;7,5;Chine ou Europe;6;15;6;15
 12.05;12;Transporteur de remplissage des silos;stockage amont;1;0,49;9,75;0,49;1170;7,5;Chine ou Europe;6;15;6;15
@@ -70,7 +70,7 @@
 12.40;12;Bande de sortie de presse 1;presses, à l'essai;1;0,81;2,11;0,57;360;0,8;Chine ou Europe;4;14;4;14
 12.41;12;Bande de sortie de presse 2;presses, à l'essai;1;0,81;2,11;0,57;360;0,8;Chine ou Europe;4;14;4;14
 12.42;12;Élévateur en Z du sécheur (à l'essai);presses, à l'essai;1;13,81;0,94;7,67;2410;4,0;Chine ou Europe;18;45;18;45
-12.43;12;Élévateur en Z du refroidisseur;toutes;1;3,51;0,89;7,28;1230;2,2;Chine ou Europe;18;45;18;45
+12.43;12;Élévateur en Z du refroidisseur;toutes;1;3,51;0,89;7,17;1220;2,2;Chine ou Europe;18;45;18;45
 12.44;12;Élévateur en Z de transfert;toutes;1;1,66;0,89;6,34;920;2,2;Chine ou Europe;18;45;18;45
 12.45;12;Bande de transfert 1;toutes;1;0,83;5,34;0,35;720;1,1;Chine ou Europe;4;14;4;14
 12.46;12;Bande de transfert 2;toutes;1;53,44;0,91;0,38;6000;4,0;Chine ou Europe;26;58;26;58

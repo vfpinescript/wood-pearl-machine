@@ -270,6 +270,77 @@ def boite(cfg):
     return dict(exterieur_l=b["longueur"] * b["largeur"] * b["hauteur"] / 1e6, interieur_l=inter, besoin_l=b["volume_l"], hauteur_mini_mm=b["volume_l"] * 1e6 / aire + 2 * e)
 
 
+def tambour_enrobage(d):
+    """Rayon et longueur du tambour de l'enrobeuse, en mm."""
+    V = d["enrobeuse_m3"]
+    R = min(950, max(600, round((V * 1e9 / math.pi / 4.4) ** (1 / 3) / 10) * 10))
+    return R, max(2800, round(V * 1e9 / (math.pi * R * R) / 100) * 100)
+
+
+def vitesse_critique(diametre_m, inclinaison_deg=90):
+    """Vitesse à laquelle les billes restent collées au rebord, en tr/min."""
+    return 42.3 / math.sqrt(diametre_m) * math.sqrt(math.sin(math.radians(inclinaison_deg)))
+
+
+HUMIDITE_POUDRES = {"guar": 0.10, "zeolite": 0.06}             # hypothèses, valeurs usuelles des fiches
+T_CUISSON, T_MAINTIEN = 95, 60                                 # solution de liant, °C
+
+
+def humidite_produit(cfg):
+    """Humidité du produit fini : les billes, la brume et les poudres."""
+    p = cfg["produit"]
+    billes = 1 - p["guar"] - p["zeolite"] - p["brumisation_eau"]
+    return billes * p["humidite_sortie_secheur"] + p["brumisation_eau"] + sum(p[k] * h for k, h in HUMIDITE_POUDRES.items())
+
+
+def chaleur_liant(cfg, m):
+    """kW pour cuire une solution mère à 15 % puis la diluer à l'eau tiède : elle part à 60 °C."""
+    return m["solution"] * 1000 * 4.19 * (T_MAINTIEN - cfg["secheur"]["temperature_ambiante"]) / 3600
+
+
+def temperatures(cfg, m):
+    """Température de la matière à chaque étape, en °C. Seules celles du broyage et du mélange sont calculées."""
+    Ta, e = cfg["secheur"]["temperature_ambiante"], cfg["essai"]
+    broyee = Ta + e["energie_broyage_kwh_t"] * 3.6 / 2.1       # toute l'énergie reste dans la farine, 2,1 kJ/kg/K : un maximum
+    hf, hm = cfg["farine"]["humidite"], cfg["procede"]["humidite_melange"]
+    cp = lambda masse, h, T: (masse * ((1 - h) * 1.5 + h * 4.19), T)
+    flux = [cp(m["farine"], hf, broyee), cp(m["fines"], cfg["produit"]["humidite_sortie_secheur"], 30), cp(m["grosses"], e["humidite_billes_mouillees"], 28), cp(m["eau_melangeur"], 1, T_MAINTIEN)]
+    return dict(ambiante=Ta, broyee=broyee, melange=sum(c * t for c, t in flux) / sum(c for c, _ in flux), assiette=30, crible=28, secheur=cfg["refroidisseur"]["temperature_entree"], froide=cfg["refroidisseur"]["temperature_sortie"], fini=25)
+
+
+def bandes(cfg, m):
+    """Vitesse de chaque étage du sécheur, en m/min, et temps de séjour total, en min."""
+    s, d_ = cfg["secheur"], cfg["essai"]["densite_vrac_kg_l"] * 1000
+    vol = m["sortie_secheur"] * 1000 / d_ / 60                  # m³/min, sans retrait au séchage
+    v = lambda couche: vol / (s["largeur_bande"] / 1000 * 0.8 * couche / 1000)
+    return v(s["couche_croutage_mm"]), v(s["couche_mm"])
+
+
+def part_electricite(charge):
+    """Part de la puissance absorbée à pleine charge : 40 % fixe, le reste suit le débit (hypothèse)."""
+    return .4 + .6 * charge
+
+
+def saturation(cfg, w, squelette=1500):
+    """Part des vides d'une bille remplie d'eau, pour une humidité w. squelette : masse volumique des fibres, kg/m³."""
+    sec = cfg["essai"]["densite_vrac_kg_l"] * 1000 / cfg["produit"]["compacite_vrac"] * 0.92
+    return sec * w / (1 - w) / 1000 / (1 - sec / squelette)
+
+
+def cout(cfg, kwh_t):
+    """Coût des ingrédients et de l'énergie, en € par tonne de produit fini : [(nom, kg/t, €/t)]. kwh_t : électricité par tonne."""
+    m, e = matiere(cfg, 1.0, "g"), cfg["essai"]
+    P = cfg["capacite"]["nominale_t_h"]
+    a, f = e["part_anas_lin"], m["farine"]
+    liant = e[{"amidon": "prix_amidon_eur_kg", "farine_mais": "prix_farine_mais_eur_kg", "guar": "prix_guar_eur_kg"}[e["liant"]]]
+    L = [("Farine de bois", f * (1 - a) * 1000, f * (1 - a) * e["prix_bois_eur_t"])]
+    if a:
+        L.append(("Anas de lin", f * a * 1000, f * a * e["prix_anas_eur_t"]))
+    L += [("Liant", m["liant"] * 1000, m["liant"] * 1000 * liant), ("Gomme guar", m["guar"] * 1000, m["guar"] * 1000 * e["prix_guar_eur_kg"]), ("Zéolite", m["zeolite"] * 1000, m["zeolite"] * 1000 * e["prix_zeolite_eur_kg"])]
+    b = sechage(cfg, matiere(cfg, P, "g"))["bois_t_h"] / P
+    return L, [("Bois de la chaudière", b * 1000, b * e["prix_bois_energie_eur_t"]), ("Électricité", kwh_t, kwh_t * e["prix_electricite_eur_kwh"])]
+
+
 def limites(cfg, d, variante="g"):
     """Débit maximal de produit fini permis par chaque étape, du plus faible au plus fort.
 

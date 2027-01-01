@@ -3,6 +3,7 @@
 Le lot suivi est la farine nécessaire pour remplir une palette.
 """
 import math
+from common import bilan
 
 
 def _long(pts):
@@ -20,6 +21,7 @@ def chapitres(cfg, ligne):
     bv = lambda t, v: max(5.0, _long(T[t]) / v)                  # durée d'un transfert à la vitesse v (m/s)
     emplac = next(p.m for p in ligne.poses if p.m.ident == "stockage_palettes").emplacements
     Ta, Th, Tc = cfg["secheur"]["temperature_ambiante"], cfg["secheur"]["temperature_croutage"], cfg["cogeneration"]["temperature_air"]
+    Tb = bilan.temperatures(cfg, n)["broyee"]
     Ts = 58                                                       # billes à la sortie du sécheur (estimation)
     fin = cfg["refroidisseur"]["temperature_sortie"]
     # (tronçon, durée réelle en s, durée dans la visite en s, humidité, température, diamètre, masse, débit, forme, caméra)
@@ -40,10 +42,10 @@ def chapitres(cfg, ligne):
              plan("silo", cfg["stockage_amont"]["autonomie_h"] * 3600, 10, hf, Ta, f0, m_far, far, "farine", [[-.5, .35, 1], 11, 13, 9]), plan("vers_tampon", bv("vers_tampon", .5), 11, hf, Ta, f0, m_far, far, "farine", [[-.2, .3, 1], 8, 12, 9]))
     chapitre("Silo tampon", "Il lisse le débit avant les broyeurs.", plan("tampon", d["tampon_h"] * 3600, 8, hf, Ta, f0, m_far, far, "farine", [[.5, .3, 1], 8, 9, 7]))
     chapitre("Broyage", f"L'EcoPulser éclate les fibres par ondes de choc, sans les toucher. Finesse visée : {e['finesse_broyage_um']:g} µm, à prouver par un essai.",
-             plan("vers_broyeur", bv("vers_broyeur", .6), 10, hf, Ta, f0, m_far, far, "farine", [[.35, .5, 1], 9, 8, 4.5]), plan("broyeur", 15, 9, [hf, hf], [Ta, Ta + 25], [f0, fine], m_far, far / d["nb_broyeurs_installes"], "farine", [[-.45, .42, 1], 4, 2.6, 3]))
+             plan("vers_broyeur", bv("vers_broyeur", .6), 10, hf, Ta, f0, m_far, far, "farine", [[.35, .5, 1], 9, 8, 4.5]), plan("broyeur", 15, 9, [hf, hf], [Ta, Tb], [f0, fine], m_far, far / d["nb_broyeurs_installes"], "farine", [[-.45, .42, 1], 4, 2.6, 3]))
     chapitre("Mélange", "Deux arbres à pales mêlent la farine, les fines et les billes recyclées, puis l'eau et le liant.",
-             plan("vers_melangeur", bv("vers_melangeur", .6), 9, hf, Ta + 15, fine, m_far, far, "farine", [[.1, .5, 1], 5, 7, 5]),
-             plan("melangeur", 150, 13, [hf, cfg["procede"]["humidite_melange"]], [Ta + 15, 35], fine, [m_far, m_mel], n["melange"], "mélange humide", [[-.2, .55, 1], 4.5, 3.4, 4]))
+             plan("vers_melangeur", bv("vers_melangeur", .6), 9, hf, Tb, fine, m_far, far, "farine", [[.1, .5, 1], 5, 7, 5]),
+             plan("melangeur", 150, 13, [hf, cfg["procede"]["humidite_melange"]], [Tb, 35], fine, [m_far, m_mel], n["melange"], "mélange humide", [[-.2, .55, 1], 4.5, 3.4, 4]))
     chapitre("Granulation", f"Dans l'assiette, les billes roulent et grossissent en {d['sejour_assiette_min']:.0f} minutes environ.",
              plan("vers_assiette", bv("vers_assiette", .6), 13, cfg["procede"]["humidite_melange"], 33, fine, m_mel, n["entree_formation"], "mélange humide", [[.25, .4, 1], 6, 9, 6.5]),
              plan("assiette", d["sejour_assiette_min"] * 60, 30, [cfg["procede"]["humidite_melange"], w], [33, 30], [1, dia], [m_mel, m_hum], dq, "bille humide", [[.12, .7, 1], 7, 4.8, 5.4], tour=1))

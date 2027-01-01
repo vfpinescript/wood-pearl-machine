@@ -1,6 +1,7 @@
 """3b. Préparation de la solution de liant (amidon ou gomme guar) et arrivée d'eau. Origine : bord gauche, mur arrière à y = 0, machine vers -y."""
 import math
 from common.bilan import prix
+from common.config import LIANTS
 from common.forme import Machine
 
 
@@ -12,8 +13,8 @@ def construire(cfg, d):
     h = v * 1e9 / (math.pi * r * r)
     m = Machine("station_liant", "Préparation du liant et de l'eau", 3, role="Dissout le liant dans l'eau chaude et alimente le mélangeur et les assiettes", masse_kg=2400, kw=16.5, origine="Europe",
                 prix_keur=prix(60, 140, v / 2.2),
-                specs={"Liant": f"{e['liant']}, {n['liant'] * 1000:.0f} kg/h", "Solution": f"{n['solution'] * 1000:.0f} L/h à {n['concentration'] * 100:.0f} %", "Cuves": f"2 × {v:.1f} m³, une cuvée par heure",
-                       "Eau totale ajoutée": f"{n['eau_ajoutee'] * 1000:.0f} L/h", "Chauffage": "solution à 60 °C, par l'eau de la cogénération", "Débits": f"calculés à {cfg['capacite']['nominale_t_h']:g} t/h"})
+                specs={"Liant": f"{LIANTS[e['liant']][0]}, {n['liant'] * 1000:.0f} kg/h", "Solution": f"{n['solution'] * 1000:.0f} L/h à {n['concentration'] * 100:.0f} %", "Cuves": f"2 × {v:.1f} m³, une cuvée par heure",
+                       "Eau totale ajoutée": f"{n['eau_ajoutee'] * 1000:.0f} L/h", "Chauffage": "cuisson à 95 °C d'une solution à 15 %, puis dilution et maintien à 60 °C ; eau de la chaudière", "Débits": f"calculés à {cfg['capacite']['nominale_t_h']:g} t/h"})
     L = 2 * (2 * r + 300) + 2100
     m.boite("Bac de rétention", 0, L, -2 * r - 420, -60, 0, 140, "beton")
     y = -r - 230

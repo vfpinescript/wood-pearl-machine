@@ -1,83 +1,376 @@
-# LE SEUL FICHIER À MODIFIER APRÈS L'ESSAI SUR ASSIETTE.
+# LE SEUL FICHIER À MODIFIER APRÈS LES ESSAIS.
 # Changer « valeur », puis lancer : python build.py
-# Tout est recalculé : bilans, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat, visualiseur.
-# type : étude, hypothèse ou catalogue. Il dit d'où vient la valeur actuelle.
+# Tout est recalculé : recette, coûts, bilans, réglages des machines, chaleur, chaudière, sécheur, conditionnement, palettes, prix, nomenclature, fiche d'achat, visualiseur.
+# type : étude, hypothèse ou catalogue. Il dit d'où vient la valeur actuelle. Après une mesure, écrire : essai.
+# mesure : comment l'obtenir. Les numéros d'essais renvoient à plan_essais.md.
+
+# ---------- 1. RECETTE. Parts du produit fini, sauf le liant (part de la matière sèche des billes) ----------
+
+recette:
+  valeur: retenue
+  nom: "Recette en service (retenue, economique ou agglomerante)"
+  unite: ""
+  groupe: recette
+  type: étude
+  source: "choix ; les trois recettes sont décrites dans recette.md"
+  mesure: "choix après l'essai"
+liant:
+  valeur: amidon
+  nom: "Liant de granulation (amidon, farine_mais ou guar)"
+  unite: ""
+  groupe: recette
+  type: étude
+  source: "l'étude de référence utilise de l'amidon de maïs ; farine de maïs et gomme guar restent à essayer"
+  mesure: "essais C1 et C2"
+dosage_liant:
+  valeur: 0.02
+  nom: "Dose de liant, sur matière sèche"
+  unite: "%"
+  groupe: recette
+  type: hypothèse
+  source: "déduite d'une solution à 5 % d'amidon, optimum de l'étude"
+  mesure: "masse de liant sec sur masse de farine sèche"
+concentration_solution:
+  valeur: 0.05
+  nom: "Concentration de la solution de liant"
+  unite: "%"
+  groupe: recette
+  type: étude
+  source: "5 % d'amidon de maïs, optimum de l'étude (Yandapalli et Mani, 2014)"
+  mesure: "pesée de l'amidon et de l'eau"
+guar:
+  valeur: 0.04
+  nom: "Gomme guar, en enrobage à sec"
+  unite: "%"
+  groupe: recette
+  type: étude
+  source: "3,98 % dans la formule standard du brevet US 2019/0274274 ; 3 à 8 % dans US 11134653 ; 2 à 4 % dans US 6662749"
+  mesure: "essais E1 à E5, solidité des mottes"
+zeolite:
+  valeur: 0.03
+  nom: "Zéolite (clinoptilolite), en enrobage à sec"
+  unite: "%"
+  groupe: recette
+  type: étude
+  source: "2 à 5 % dans US 11134653 ; effet sur l'ammoniac faible à cette dose, à mesurer"
+  mesure: "essais E4, E6 et E7, ammoniac"
+brumisation_eau:
+  valeur: 0.01
+  nom: "Eau pulvérisée dans l'enrobeuse pour fixer la poudre"
+  unite: "%"
+  groupe: recette
+  type: hypothèse
+  source: "à régler pour que la poudre tienne sans coller"
+  mesure: "essais E4, E8 et E9, poudre tombée au tamis"
+part_anas_lin:
+  valeur: 0.0
+  nom: "Anas de lin, part de la matière première"
+  unite: "%"
+  groupe: recette
+  type: hypothèse
+  source: "0 aujourd'hui ; essais prévus à 10 et 20 %"
+  mesure: "essais C3 et C4"
+
+# ---------- 2. GRANULATION, à mesurer pendant l'essai sur assiette ----------
 
 densite_vrac_kg_l:
   valeur: 0.28
-  nom: Densité en vrac des billes finies
-  unite: kg/L
+  nom: "Densité en vrac des billes finies"
+  unite: "kg/L"
+  groupe: granulation
   type: étude
   source: "déduite de billes de pin de 452 kg/m³ (Yandapalli et Mani, 2014) et d'un vrac rempli à 62 %"
+  mesure: "récipient de 10 L rempli, arasé et pesé, 5 fois"
 humidite_billes_mouillees:
-  valeur: 0.40                  # cas calculés à côté : voir humidites_comparees dans config.yaml
-  nom: Humidité des billes à la sortie des assiettes
+  valeur: 0.4
+  nom: "Humidité des billes à la sortie des assiettes, utilisée pour dimensionner la maquette"
   unite: "%"
+  groupe: granulation
   type: hypothèse
-  source: "à mesurer ; des essais sur compost travaillent entre 52 et 61 %"
+  source: "probablement trop basse : voir la ligne suivante"
+  mesure: "étuve à 105 °C pendant 24 h, 3 échantillons par essai"
+humidite_probable:
+  valeur: 0.55
+  nom: "Humidité probable des billes, utilisée pour le deuxième cas de bilan_ligne.md"
+  unite: "%"
+  groupe: granulation
+  type: hypothèse
+  source: "des essais sur compost travaillent entre 52 et 58 % ; à 55 %, l'eau remplit environ 70 % des vides de la bille"
+  mesure: "même mesure ; mettre ici la valeur la plus haute relevée"
 part_bonnes:
-  valeur: 0.70
-  nom: Billes bonnes à la sortie des assiettes
+  valeur: 0.7
+  nom: "Billes bonnes à la sortie des assiettes"
   unite: "%"
+  groupe: granulation
   type: hypothèse
-  source: "à mesurer ; les fabricants annoncent plus de 90 %, mais pour des engrais et une plage de tailles plus large"
+  source: "à mesurer ; l'étude annonce 66 à 90 % de rendement au laboratoire"
+  mesure: "tamis de 6,5 et 8,5 mm, masse de chaque part"
 part_petites:
-  valeur: 0.20
-  nom: Billes trop petites, renvoyées aux assiettes
+  valeur: 0.2
+  nom: "Billes trop petites, renvoyées aux assiettes"
   unite: "%"
+  groupe: granulation
   type: hypothèse
   source: "à mesurer"
+  mesure: "même mesure ; le total des trois parts doit faire 100 %"
 part_grosses:
-  valeur: 0.10
-  nom: Billes trop grosses, broyées puis renvoyées au mélangeur
+  valeur: 0.1
+  nom: "Billes trop grosses, broyées puis renvoyées au mélangeur"
   unite: "%"
+  groupe: granulation
   type: hypothèse
   source: "à mesurer"
+  mesure: "même mesure"
 capacite_assiette_t_h:
   valeur: 5.5
-  nom: Débit réel d'une assiette de 4,5 m (billes mouillées, tout-venant)
-  unite: t/h
+  nom: "Débit réel d'une assiette de 4,5 m (billes mouillées, tout-venant)"
+  unite: "t/h"
+  groupe: granulation
   type: catalogue
   source: "moitié d'un débit de catalogue d'environ 11 t/h pour des engrais, car le bois est plus léger"
-kwh_par_kg_eau:
-  valeur: 1.25
-  nom: Chaleur par kg d'eau évaporée, sans récupération
-  unite: kWh/kg
+  mesure: "débit de l'assiette d'essai, multiplié par le rapport des surfaces"
+humidite_melange:
+  valeur: 0.3
+  nom: "Humidité à la sortie du mélangeur"
+  unite: "%"
+  groupe: granulation
   type: hypothèse
-  source: "bilan d'air à 90 °C ; Swiss Combi annonce 0,75 à 1 kWh/kg pour ses sécheurs"
+  source: "10 à 15 points sous l'humidité des billes ; le reste de l'eau est pulvérisé sur les assiettes"
+  mesure: "étuve ou humidimètre en ligne"
+assiette_inclinaison_deg:
+  valeur: 48
+  nom: "Inclinaison des assiettes"
+  unite: "°"
+  groupe: granulation
+  type: catalogue
+  source: "plage courante de 40 à 60° chez un fabricant"
+  mesure: "rapporteur sur l'assiette, au meilleur essai"
+assiette_vitesse_tr_min:
+  valeur: 11
+  nom: "Vitesse des assiettes"
+  unite: "tr/min"
+  groupe: granulation
+  type: catalogue
+  source: "les fabricants conseillent 50 à 75 % de la vitesse critique"
+  mesure: "compte-tours ; convertir en % de la vitesse critique, puis pour 4,5 m"
+assiette_remplissage:
+  valeur: 0.12
+  nom: "Part du volume de l'assiette occupée par les billes"
+  unite: "%"
+  groupe: granulation
+  type: hypothèse
+  source: "à mesurer"
+  mesure: "masse de billes dans l'assiette arrêtée"
+
+# ---------- 3. BROYAGE, à mesurer pendant l'essai de l'EcoPulser ----------
+
 finesse_broyage_um:
   valeur: 150
-  nom: Finesse du broyage (taille moyenne)
-  unite: µm
+  nom: "Finesse du broyage (taille moyenne)"
+  unite: "µm"
+  groupe: broyage
   type: étude
   source: "135 µm donne les billes les plus solides, 225 µm reste bon (Yandapalli et Mani, 2014). Le fabricant de l'EcoPulser ne garantit pas cette finesse"
+  mesure: "tamisage ou granulomètre laser, D10, D50 et D90"
 energie_broyage_kwh_t:
   valeur: 8.8
-  nom: Énergie de broyage
-  unite: kWh/t
+  nom: "Énergie de broyage"
+  unite: "kWh/t"
+  groupe: broyage
   type: catalogue
   source: "fiche EcoPulser Twin : 88 kW pour 10 t/h, sur couche de surface de panneaux. Un broyeur à marteaux demandait 60 kWh/t (hypothèse) pour 150 µm"
-dosage_liant:
-  valeur: 0.02
-  nom: Dose de liant, sur matière sèche
-  unite: "%"
+  mesure: "compteur électrique et masse broyée"
+
+# ---------- 4. SÉCHAGE, à mesurer sur un lit de vraies billes ----------
+
+kwh_par_kg_eau:
+  valeur: 1.25
+  nom: "Chaleur par kg d'eau évaporée, sans récupération"
+  unite: "kWh/kg"
+  groupe: sechage
   type: hypothèse
-  source: "déduite d'une solution à 5 % d'amidon, optimum de l'étude"
-concentration_solution:
-  valeur: 0.05
-  nom: Concentration de la solution de liant
-  unite: "%"
-  type: étude
-  source: "5 % d'amidon de maïs, optimum de l'étude (Yandapalli et Mani, 2014)"
-liant:
-  valeur: amidon                # amidon ou guar
-  nom: Liant de granulation
-  unite: ""
-  type: étude
-  source: "l'étude utilise de l'amidon de maïs ; la gomme guar reste à essayer"
+  source: "bilan d'air à 90 °C ; Swiss Combi annonce 0,75 à 1 kWh/kg pour ses sécheurs"
+  mesure: "débit et températures de l'air, masse d'eau perdue"
 evaporation_kg_h_m2:
   valeur: 20
-  nom: Eau évaporée par m² de bande et par heure
-  unite: kg/h/m²
+  nom: "Eau évaporée par m² de bande et par heure"
+  unite: "kg/h/m²"
+  groupe: sechage
   type: hypothèse
   source: "à mesurer en séchant un lit de vraies billes"
+  mesure: "perte de masse du lit, divisée par le temps et la surface"
+humidite_sortie_secheur:
+  valeur: 0.07
+  nom: "Humidité des billes à la sortie du sécheur"
+  unite: "%"
+  groupe: sechage
+  type: hypothèse
+  source: "7 % ici pour obtenir 8 % dans la boîte, car l'enrobage apporte de l'eau ; 5 à 8 % dans US 7124710"
+  mesure: "étuve à 105 °C"
+temperature_croutage:
+  valeur: 60
+  nom: "Air du premier étage du sécheur"
+  unite: "°C"
+  groupe: sechage
+  type: hypothèse
+  source: "air doux, pour former la croûte sans fendre les billes"
+  mesure: "essais D ; fentes et poussière après séchage"
+couche_sechage_mm:
+  valeur: 90
+  nom: "Épaisseur des billes sur les étages 2 à 5"
+  unite: "mm"
+  groupe: sechage
+  type: catalogue
+  source: "des sécheurs à bande du commerce acceptent 10 à 80 mm, d'autres 100 mm et plus"
+  mesure: "essais D ; écart d'humidité entre le haut et le bas du lit"
+
+# ---------- 5. PRIX, hors taxes, livrés. À remplacer par des devis ----------
+
+prix_bois_eur_t:
+  valeur: 120
+  nom: "Farine de bois à 19 % d'humidité"
+  unite: "€/t"
+  groupe: prix
+  type: hypothèse
+  source: "plaquettes de scierie à 29 €/MWh (enquête ADEME 2025) et 4,1 MWh/t"
+  mesure: "devis ou prix interne de Delhez Bois"
+prix_anas_eur_t:
+  valeur: 250
+  nom: "Anas de lin en vrac"
+  unite: "€/t"
+  groupe: prix
+  type: hypothèse
+  source: "environ 350 €/t en ballots de 20 kg chez un revendeur belge ; le vrac devrait être moins cher"
+  mesure: "devis d'un teilleur"
+prix_amidon_eur_kg:
+  valeur: 0.65
+  nom: "Amidon de maïs natif"
+  unite: "€/kg"
+  groupe: prix
+  type: hypothèse
+  source: "0,58 €/kg dans l'Union européenne en 2025, plus le transport"
+  mesure: "devis"
+prix_farine_mais_eur_kg:
+  valeur: 0.45
+  nom: "Farine de maïs"
+  unite: "€/kg"
+  groupe: prix
+  type: hypothèse
+  source: "maïs grain à 271 €/t, plus la mouture et le transport"
+  mesure: "devis"
+prix_guar_eur_kg:
+  valeur: 2.1
+  nom: "Gomme guar alimentaire"
+  unite: "€/kg"
+  groupe: prix
+  type: hypothèse
+  source: "1,5 à 2,4 $/kg au départ de l'Inde en 2026, plus le transport ; prix très variable"
+  mesure: "devis, avec un contrat d'un an"
+prix_zeolite_eur_kg:
+  valeur: 0.4
+  nom: "Clinoptilolite, qualité aliment pour animaux"
+  unite: "€/kg"
+  groupe: prix
+  type: hypothèse
+  source: "150 à 500 €/t en poudre et en vrac"
+  mesure: "devis"
+prix_bois_energie_eur_t:
+  valeur: 95
+  nom: "Chutes de bois pour la chaudière"
+  unite: "€/t"
+  groupe: prix
+  type: hypothèse
+  source: "3,4 MWh/t à 29 €/MWh ; nul si ce sont les chutes de Delhez Bois"
+  mesure: "prix interne"
+prix_electricite_eur_kwh:
+  valeur: 0.12
+  nom: "Électricité"
+  unite: "€/kWh"
+  groupe: prix
+  type: hypothèse
+  source: "à remplacer par le contrat réel"
+  mesure: "facture"
+
+# ---------- 6. RECETTES DE REPLI ----------
+# Seules les valeurs qui changent par rapport à la recette retenue (partie 1). Pour les essayer dans les bilans : recette: valeur: economique
+
+recettes:
+  economique: {guar: 0.025, zeolite: 0.02, liant: farine_mais, dosage_liant: 0.027}      # la farine de maïs contient environ 75 % d'amidon
+  agglomerante: {guar: 0.06, brumisation_eau: 0.015}
+
+# ---------- 7. PROPRIÉTÉS DU PRODUIT FINI ----------
+# cible : ce qu'on vise. mesure : à remplir après l'essai (laisser null sinon). sens : min ou max.
+
+proprietes:
+  absorption_ml_g:
+    cible: 1.8
+    mesure: null
+    nom: "Absorption d'eau"
+    unite: "mL/g"
+    sens: min
+    type: hypothèse
+    source: "des granulés de pin sont donnés à 1,8 g/g par un fabricant de litière ; les anas de lin broyés absorbent 2,9 à 3,1 mL/g d'eau (US 5488930)"
+    methode: "immersion puis égouttage, esprit de la norme NF V 19-002"
+  mottes_1h:
+    cible: 0.95
+    mesure: null
+    nom: "Solidité des mottes après 1 h"
+    unite: "%"
+    sens: min
+    type: étude
+    source: "96,6 % pour la formule standard du brevet US 2019/0274274, 98 % pour une argile"
+    methode: "25 mL d'eau salée à 0,9 % ; chute de 25 cm sur un tamis de 19 mm ; masse restante"
+  mottes_24h:
+    cible: 0.9
+    mesure: null
+    nom: "Solidité des mottes après 24 h"
+    unite: "%"
+    sens: min
+    type: hypothèse
+    source: "aucune valeur publiée trouvée pour le bois et la guar à 24 h"
+    methode: "même méthode, motte laissée 24 h dans la litière"
+  mouille_fond:
+    cible: 0.1
+    mesure: null
+    nom: "Liquide qui atteint le fond du bac"
+    unite: "%"
+    sens: max
+    type: hypothèse
+    source: "des billes de 7,5 mm laissent de grands vides ; risque principal face aux litières fines"
+    methode: "papier pesé sous 7 cm de litière, 25 mL versés"
+  ecrasement_n:
+    cible: 20
+    mesure: null
+    nom: "Force d'écrasement d'une bille sèche"
+    unite: "N"
+    sens: min
+    type: hypothèse
+    source: "environ 4 fois la charge d'une patte de chat de 5 kg posée sur une dizaine de billes"
+    methode: "30 billes écrasées une par une entre deux plaques"
+  durabilite:
+    cible: 0.95
+    mesure: null
+    nom: "Billes intactes après brassage"
+    unite: "%"
+    sens: min
+    type: étude
+    source: "objectif de 95 % pour une litière en granulés (étude sur le genévrier, 2023)"
+    methode: "500 g, 10 min à 50 tr/min en caisson tournant"
+  poussiere:
+    cible: 0.0001
+    mesure: null
+    nom: "Poussière dégagée au versement"
+    unite: "%"
+    sens: max
+    type: étude
+    source: "0,007 % pour la formule standard du brevet US 2019/0274274, 0,002 % pour une argile"
+    methode: "versement dans une colonne de 50 cm, poussière aspirée et pesée sur un filtre"
+  ammoniac_ppm:
+    cible: 16
+    mesure: null
+    nom: "Ammoniac au-dessus de la litière, avec de l'urine vieillie"
+    unite: "ppm"
+    sens: max
+    type: étude
+    source: "après 4 h : 16 ppm pour des granulés de bois du commerce, 0 pour des granulés de genévrier (étude de 2023)"
+    methode: "flacon fermé de 500 mL, 4 h, tube détecteur d'ammoniac"

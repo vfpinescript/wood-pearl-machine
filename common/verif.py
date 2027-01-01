@@ -3,7 +3,7 @@
 Une vérification qui échoue se corrige en changeant la machine, jamais en déplaçant la limite.
 """
 import math
-from common.bilan import boite, palettes_par_camion
+from common.bilan import boite, palettes_par_camion, vitesse_critique
 
 MIN, MAX = "min", "max"
 G = 9.81
@@ -31,7 +31,7 @@ def verifier(ligne):
     # ---------- assiettes ----------
     s = cfg["formation"]["assiettes"]
     D, b = s["diametre"] / 1000, math.radians(s["inclinaison"])
-    nc = 42.3 / math.sqrt(D) * math.sqrt(math.sin(b))
+    nc = vitesse_critique(D, s["inclinaison"])
     v("Assiettes", "Vitesse, part de la vitesse critique", s["vitesse_tr_min"] / nc * 100, 75, "%", MAX, f"au-delà, les billes collent au rebord ; vitesse critique {nc:.1f} tr/min", "usage des granulateurs à assiette")
     v("Assiettes", "Vitesse, part de la vitesse critique (mini)", s["vitesse_tr_min"] / nc * 100, 45, "%", MIN, "en dessous, les billes glissent sans rouler", "usage des granulateurs à assiette")
     w = s["vitesse_tr_min"] * math.pi / 30

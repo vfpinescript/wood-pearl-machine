@@ -4,7 +4,7 @@
 
 Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut changer la machine, pas la limite. Ce sont des calculs de concept : ils ne remplacent ni le fabricant, ni un bureau d'études.
 
-**Marges inférieures à 10 %** : volume intérieur d'une boîte (0,60 %) ; gaine d'air chaud (0,84 %) ; surface de plaques (1,14 %) ; longueur du plateau de chargement (1,52 %) ; tamis vibrant final : trémie des fines (1,79 %) ; échangeur à plaques (refroidisseur) : trémie de sortie (3,67 %) ; extraction d'air humide, chaque gaine (4,14 %) ; air humide vers l'échangeur (4,93 %) ; élévateur de réception : vitesse (5,00 %) ; élévateur du silo tampon : vitesse (5,00 %) ; élévateur des broyeurs : vitesse (5,00 %) ; élévateur du mélangeur : vitesse (5,00 %) ; élévateur des assiettes : vitesse (5,00 %) ; air recirculé (5,32 %).
+**Marges inférieures à 10 %** : surface de plaques (0,35 %) ; volume intérieur d'une boîte (0,60 %) ; longueur du plateau de chargement (1,52 %) ; tamis vibrant final : trémie des fines (1,79 %) ; gaine d'air chaud (1,80 %) ; extraction d'air humide, chaque gaine (3,25 %) ; échangeur à plaques (refroidisseur) : trémie de sortie (3,67 %) ; air humide vers l'échangeur (4,05 %) ; air recirculé (4,44 %) ; élévateur de réception : vitesse (5,00 %) ; élévateur du silo tampon : vitesse (5,00 %) ; élévateur des broyeurs : vitesse (5,00 %) ; élévateur du mélangeur : vitesse (5,00 %) ; élévateur des assiettes : vitesse (5,00 %).
 
 ## Assiettes
 
@@ -18,18 +18,18 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Débit d'un seul EcoPulser | 10,0 t/h | ≥ 7,36 t/h | conforme | débit total de la fiche, pour la couche de surface de panneaux ; **ne prouve pas la finesse** | fiche du fabricant |
-| Charge des moteurs, une machine seule | 73,6 % | ≤ 95,0 % | conforme | 8,8 kWh/t ; à 23 kWh/t mesurés, les deux machines ne suffiraient plus | essai.yaml |
+| Débit d'un seul EcoPulser | 10,0 t/h | ≥ 7,28 t/h | conforme | débit total de la fiche, pour la couche de surface de panneaux ; **ne prouve pas la finesse** | fiche du fabricant |
+| Charge des moteurs, une machine seule | 72,8 % | ≤ 95,0 % | conforme | 8,8 kWh/t ; à 23 kWh/t mesurés, les deux machines ne suffiraient plus | essai.yaml |
 | Vitesse des rotors | 3000 tr/min | ≤ 3500 tr/min | conforme | plage de 2 800 à 3 500 tr/min | fiche du fabricant |
 
 ## Échangeur à plaques
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Surface de plaques | 826 m² | ≥ 817 m² | conforme | 91 kW, 9,8 W/m²/K, écart moyen de 11,4 °C, au débit des auxiliaires | calcul de conduction ; conductivité du lit à mesurer |
+| Surface de plaques | 802 m² | ≥ 799 m² | conforme | 89 kW, 9,8 W/m²/K, écart moyen de 11,4 °C, au débit des auxiliaires | calcul de conduction ; conductivité du lit à mesurer |
 | Passage entre plaques, en diamètres de bille | 4,00 fois | ≥ 3,50 fois | conforme | les billes ne doivent pas former de voûte ; plage courante de 20 à 40 mm | usage des échangeurs à plaques pour vrac |
 | Vitesse de descente des billes | 0,12 m/min | ≤ 0,40 m/min | conforme | lit serré, sans frottement fort | environ 0,3 m/min pour les pellets de bois, d'après un fabricant |
-| Eau dans les tubes DN 50 | 0,38 m/s | ≤ 1,50 m/s | conforme | 3,1 m³/h | calcul |
+| Eau dans les tubes DN 50 | 0,37 m/s | ≤ 1,50 m/s | conforme | 3,1 m³/h | calcul |
 
 ## Convoyeurs
 
@@ -40,28 +40,28 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 | Transporteur de la fosse : vitesse nécessaire | 57,3 tr/min | ≤ 95,0 tr/min | conforme | 90 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
 | Transporteur de répartition : vitesse nécessaire | 57,3 tr/min | ≤ 95,0 tr/min | conforme | 90 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
 | Transporteur de remplissage des silos : vitesse nécessaire | 57,3 tr/min | ≤ 95,0 tr/min | conforme | 90 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
-| Élévateur du silo tampon : capacité | 64,2 m³/h | ≥ 44,6 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
+| Élévateur du silo tampon : capacité | 64,2 m³/h | ≥ 44,1 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
 | Élévateur du silo tampon : vitesse | 0,95 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
-| Convoyeur du stockage amont : vitesse nécessaire | 28,4 tr/min | ≤ 95,0 tr/min | conforme | 45 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
-| Convoyeur de liaison directe : vitesse nécessaire | 28,4 tr/min | ≤ 95,0 tr/min | conforme | 45 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
-| Élévateur des broyeurs : capacité | 64,2 m³/h | ≥ 44,6 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
+| Convoyeur du stockage amont : vitesse nécessaire | 28,1 tr/min | ≤ 95,0 tr/min | conforme | 44 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
+| Convoyeur de liaison directe : vitesse nécessaire | 28,1 tr/min | ≤ 95,0 tr/min | conforme | 44 m³/h, Ø 420 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
+| Élévateur des broyeurs : capacité | 64,2 m³/h | ≥ 44,1 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
 | Élévateur des broyeurs : vitesse | 0,95 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
-| Vis de répartition des broyeurs : vitesse nécessaire | 53,5 tr/min | ≤ 110 tr/min | conforme | 45 m³/h, Ø 340 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
-| Élévateur du mélangeur : capacité | 64,2 m³/h | ≥ 44,6 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
+| Vis de répartition des broyeurs : vitesse nécessaire | 53,0 tr/min | ≤ 110 tr/min | conforme | 44 m³/h, Ø 340 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
+| Élévateur du mélangeur : capacité | 64,2 m³/h | ≥ 44,1 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
 | Élévateur du mélangeur : vitesse | 0,95 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
-| Vis de sortie du mélangeur : vitesse nécessaire | 35,3 tr/min | ≤ 110 tr/min | conforme | 29 m³/h, Ø 340 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
-| Élévateur des assiettes : capacité | 64,2 m³/h | ≥ 38,0 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
+| Vis de sortie du mélangeur : vitesse nécessaire | 34,9 tr/min | ≤ 110 tr/min | conforme | 29 m³/h, Ø 340 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
+| Élévateur des assiettes : capacité | 64,2 m³/h | ≥ 37,6 m³/h | conforme | godets de 280 mm tous les 220 mm, remplis à 65 %, 0,95 m/s | calcul |
 | Élévateur des assiettes : vitesse | 0,95 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
-| Bande d'alimentation des assiettes : vitesse nécessaire | 0,92 m/s | ≤ 1,20 m/s | conforme | 38 m³/h, bande plate de 450 mm, talus dynamique de 20° | calcul |
-| Bande de collecte des assiettes : vitesse nécessaire | 0,67 m/s | ≤ 1,20 m/s | conforme | 35 m³/h, bande plate de 500 mm, talus dynamique de 20° | calcul |
-| Bande de collecte transversale : vitesse nécessaire | 0,85 m/s | ≤ 1,20 m/s | conforme | 35 m³/h, bande plate de 450 mm, talus dynamique de 20° | calcul |
-| Élévateur en Z du crible : capacité | 39,2 m³/h | ≥ 35,0 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
+| Bande d'alimentation des assiettes : vitesse nécessaire | 0,91 m/s | ≤ 1,20 m/s | conforme | 38 m³/h, bande plate de 450 mm, talus dynamique de 20° | calcul |
+| Bande de collecte des assiettes : vitesse nécessaire | 0,66 m/s | ≤ 1,20 m/s | conforme | 35 m³/h, bande plate de 500 mm, talus dynamique de 20° | calcul |
+| Bande de collecte transversale : vitesse nécessaire | 0,84 m/s | ≤ 1,20 m/s | conforme | 35 m³/h, bande plate de 450 mm, talus dynamique de 20° | calcul |
+| Élévateur en Z du crible : capacité | 39,2 m³/h | ≥ 34,6 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
 | Élévateur en Z du crible : vitesse | 0,50 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
-| Élévateur en Z du sécheur : capacité | 39,2 m³/h | ≥ 24,5 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
+| Élévateur en Z du sécheur : capacité | 39,2 m³/h | ≥ 24,2 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
 | Élévateur en Z du sécheur : vitesse | 0,50 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
 | Bande de retour des petites billes : vitesse nécessaire | 0,44 m/s | ≤ 1,20 m/s | conforme | 7 m³/h, bande plate de 300 mm, talus dynamique de 20° | calcul |
 | Bande de retour des billes broyées : vitesse nécessaire | 0,10 m/s | ≤ 1,20 m/s | conforme | 4 m³/h, bande plate de 450 mm, talus dynamique de 20° | calcul |
-| Vis de recyclage : vitesse nécessaire | 11,5 tr/min | ≤ 110 tr/min | conforme | 4 m³/h, Ø 260 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
+| Vis de recyclage : vitesse nécessaire | 11,4 tr/min | ≤ 110 tr/min | conforme | 4 m³/h, Ø 260 mm, remplissage 45 %, pas égal au diamètre | usage des vis pour poudres légères |
 | Élévateur en Z du refroidisseur : capacité | 39,2 m³/h | ≥ 25,0 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
 | Élévateur en Z du refroidisseur : vitesse | 0,50 m/s | ≤ 1,00 m/s | conforme | faible risque d'étincelle jusqu'à 1 m/s | usage ATEX, à confirmer par le spécialiste |
 | Élévateur en Z de transfert : capacité | 39,2 m³/h | ≥ 25,0 m³/h | conforme | godets de 380 mm tous les 250 mm, remplis à 65 %, 0,5 m/s | calcul |
@@ -77,11 +77,11 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
-| Gaine d'air chaud | 14,9 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
-| Extraction d'air humide, chaque gaine | 14,4 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
-| Air humide vers l'échangeur | 14,3 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
-| Air recirculé | 14,2 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
-| Air à travers les bandes du sécheur | 0,32 m/s | ≤ 0,80 m/s | conforme | les billes ne doivent pas se soulever | calcul, air réparti sur toute la surface |
+| Gaine d'air chaud | 14,7 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
+| Extraction d'air humide, chaque gaine | 14,5 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
+| Air humide vers l'échangeur | 14,4 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
+| Air recirculé | 14,3 m/s | ≤ 15,0 m/s | conforme | perte de charge et bruit | usage en ventilation industrielle |
+| Air à travers les bandes du sécheur | 0,31 m/s | ≤ 0,80 m/s | conforme | les billes ne doivent pas se soulever | calcul, air réparti sur toute la surface |
 | Fumées dans la cheminée | 8,18 m/s | ≤ 15,0 m/s | conforme | 10080 m³/h à 160 °C, 9,5 kg de fumées par kg de bois | calcul |
 | Eau chaude de la chaudière | 1,10 m/s | ≤ 2,00 m/s | conforme | écart de 25 °C entre départ et retour, tube de 170 mm | calcul |
 
@@ -136,7 +136,7 @@ Chaque valeur est comparée à une limite usuelle. Si l'une échoue, il faut cha
 | Vérification | Valeur | Limite | Résultat | Base | Source |
 |---|---:|---:|---|---|---|
 | Surface d'évents, filtre à manches | 5,41 m² | ≥ 1,21 m² | conforme | 33 m³, Kst 150, 0,3 bar de pression réduite, forme compacte | formule de l'EN 14491, indicatif : étude ATEX obligatoire |
-| Surface d'évents, un silo amont | 8,82 m² | ≥ 7,70 m² | conforme | 382 m³, Kst 150, 0,3 bar de pression réduite, forme compacte | formule de l'EN 14491, indicatif : étude ATEX obligatoire |
+| Surface d'évents, un silo amont | 8,82 m² | ≥ 7,63 m² | conforme | 378 m³, Kst 150, 0,3 bar de pression réduite, forme compacte | formule de l'EN 14491, indicatif : étude ATEX obligatoire |
 | Surface d'évents, silo tampon | 1,99 m² | ≥ 1,66 m² | conforme | 50 m³, Kst 150, 0,3 bar de pression réduite, forme compacte | formule de l'EN 14491, indicatif : étude ATEX obligatoire |
 
 ## Électricité

@@ -11,9 +11,11 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 ## Décisions de l'utilisateur
 - Granulation par croissance : 3 assiettes de 4,5 m, crible, recyclage, sécheur à bande. 5 t/h nominal, 7 t/h au minimum pour chaque machine.
 - Presses à rouleaux gardées « à l'essai » (variante `p`), masquées par défaut. Extrusion et granulation à filière supprimées ; elles restent dans l'historique git.
-- **`essai.yaml` est le seul fichier à modifier après l'essai sur assiette.** Tout doit être recalculé à partir de lui.
+- **`essai.yaml` est le seul fichier à modifier après les essais.** Tout doit être recalculé à partir de lui, y compris `recette.md`, `bilan_ligne.md`, `parametres_machines.yaml`, `plan_essais.md` et `fiche_essais.csv`.
+- Recette (janvier 2027) : amidon 2 %, guar 4 % et zéolite 3 % en enrobage à sec. Ni parfum, ni promesse biocide. Replis : 2,5 % et 6 % de guar. Billes de 7 à 8 mm, comparées à 3 à 5 mm pendant les essais.
+- Chaque chiffre des documents est marqué source, calculé ou hypothèse. Dire quand seul un résumé a été lu.
 - Vente au volume : boîte de 10 L (392 × 196 × 137 mm depuis la V7, 400 × 200 × 131 avant) ; la masse est un résultat (volume × densité).
-- Billes mouillées à 40 % par défaut, cas 35, 45 et 50 % comparés.
+- Billes mouillées à 40 % par défaut pour dimensionner la maquette ; cas de 40 à 60 % comparés, 55 % probable.
 - Cogénération d'abord, chaudière biomasse ensuite. Réserve en pointillés pour 6 MW. Récupération de chaleur sous 1 kWh par kg d'eau.
 - Hall de 56 × 24 × 10 m, chaufferie dehors. Silos et filtre à l'extérieur, évents vers une zone interdite.
 - Stockage amont de 24 h, avec une option de liaison directe à la ligne de pellets.
@@ -32,6 +34,7 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - V5 : assiettes granulatrices, chaufferie et récupération de chaleur, vente au volume, modèle détaillé, vues en coupe, animations, mode « Suivre la farine ».
 - V6 : environ 73 000 pièces (visserie, câbles, tôlerie, charpente, sécurité, atelier), matières et reflets calculés, vue éclatée, nom des pièces, images Blender (`rendus/`), vérifications d'ingénierie (`common/verif.py`). Corrigé grâce à elles : gaines du sécheur, élévateurs, vitesse des broyeurs, trémies trop plates, allée de gerbage.
 - V7 : EcoPulser (`m02`), échangeur à plaques (`m06`, boucle d'eau dans `m05c`), encaisseuse (`m10`), stockage automatique et chargement du camion (`m16_stockage_auto.py`, animation `robot` dans le visualiseur, données `Ligne.auto`). La caisse garde 600 × 400 mm hors tout pour la palette Europe : c'est la boîte qui a rétréci.
+- V8 : recette, bilan étape par étape, fiches de réglage et plan d'essais, générés par `common/recette.py`, `bilan_ligne.py`, `reglages.py` et `essais.py`. Réglages affichés dans le visualiseur. `essai.yaml` réécrit en 7 parties ; `common/config.py` recopie ses valeurs dans la configuration (`RENVOIS`).
 - Ensuite : parcours de la matière (`Ligne.parcours` dans `assembly.py`, fonction `parcours` dans `viewer/gabarit.html`).
 
 ## Où modifier
@@ -41,7 +44,7 @@ Contraintes : logiciels gratuits, Mac (Apple Silicon possible), pas de Windows. 
 - Formes : boîtes, cylindres, barres et coudes sont transmis comme des formules (`Piece.prim`) et redessinés dans `viewer/gabarit.html` (`decoder`). Garder les deux côtés identiques. La forme CAO n'est calculée qu'à la demande.
 - Vérifications : `common/verif.py`. Si une échoue, changer la machine, jamais la limite.
 - Visualiseur : modifier `viewer/gabarit.html`, jamais `viewer/index.html`, qui est généré.
-- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (68 tests).
+- Après chaque modification : `python build.py` (`--rapide` sans les STEP), puis `pytest tests` (77 tests).
 - Contrôler le rendu par des captures, sur grand écran et sur téléphone.
 
 ## Dépôt GitHub
@@ -56,7 +59,7 @@ Le mettre à jour avec `viewer/index.html`, sans en créer un nouveau.
 1. Essai sur assiette avec la vraie farine : humidité, densité, solidité, classement. Rien ne doit être acheté avant.
 2. Rien n'a été testé sur Mac : commencer par `bash verif_mac.sh`, puis vérifier la fluidité du visualiseur.
 3. Chiffres réels de la cogénération.
-4. Limite actuelle : surface du sécheur, 7,0 t/h. Sans chaudière : 2,6 t/h.
+4. **Sécheur sans doute trop petit** : 7,1 t/h à 40 % d'humidité, mais 3,7 t/h à 55 %. Ne pas agrandir la maquette avant l'essai ou l'accord de l'utilisateur. Sans chaudière : 2,6 t/h.
 5. Encrassement de l'échangeur, permis et émissions de la chaudière.
 6. Étude ATEX à refaire pour une poussière de 150 µm.
 7. Prix, masses et puissances : ordres de grandeur, sans devis.

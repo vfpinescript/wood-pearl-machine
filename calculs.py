@@ -2,7 +2,7 @@
 import math
 import os
 from common import bilan
-from common.config import RACINE, charger
+from common.config import LIANTS, RACINE, charger
 
 
 def fr(v, n=2):
@@ -30,7 +30,7 @@ def electricite(cfg, ligne, variante=None):
 
 
 def de(liant):
-    return "d'amidon" if liant == "amidon" else "de gomme guar"
+    return LIANTS[liant][1]
 
 
 def budget(ligne, variante=None):
@@ -45,14 +45,14 @@ def valeur(x):
     if isinstance(v, str):
         return v
     if u == "%":
-        return f"{fr(v * 100, 1).rstrip('0').rstrip(',')} %"
+        return f"{v * 100:.4g} %".replace(".", ",")
     return f"{str(v).replace('.', ',')} {u}".strip()
 
 
 def tableau_essai(cfg):
-    """Valeurs à confirmer par l'essai sur assiette, avec leur source actuelle."""
+    """Valeurs à confirmer par les essais, avec leur source actuelle. La recette et les prix sont dans recette.md."""
     L = ["| Valeur | Aujourd'hui | Type | Source |", "|---|---:|---|---|"]
-    return L + [f"| {x['nom']} | {valeur(x)} | {x['type']} | {x['source']} |" for x in cfg["essai_sources"].values()]
+    return L + [f"| {x['nom']} | {valeur(x)} | {x['type']} | {x['source']} |" for x in cfg["essai_sources"].values() if x["groupe"] not in ("recette", "prix")]
 
 
 def tableau_limites(cfg, d, variantes="g"):
@@ -165,21 +165,26 @@ def sommaire(cfg, ligne):
     v = bilan.vente_volume(cfg)
     b, a = e["boite"], cfg["formation"]["assiettes"]
     cog = cfg["cogeneration"]["puissance_mw"] * 1000
+    from common.bilan_ligne import debit_possible
+    w = E["humidite_probable"]
+    y, qui = debit_possible(cfg, d, w)
+    alerte = [f"> **Attention :** ces chiffres supposent des billes à {E['humidite_billes_mouillees'] * 100:g} % d'humidité à la sortie des assiettes. Elles seront sans doute plus proches de {w * 100:.0f} %. La ligne dessinée ne ferait alors que **{fr(y, 1)} t/h** (limite : {qui.lower()}). Voir `bilan_ligne.md`.", ""] if y < mx - .05 else []
     return "\n".join([
-        "# Ligne Wood Pearl : sommaire", "", "Fichier généré par `python build.py`. Étude de concept, non certifiée.", "", "| | |", "|---|---|",
+        "# Ligne Wood Pearl : sommaire", "", "Fichier généré par `python build.py`. Étude de concept, non certifiée.", "", *alerte, "| | |", "|---|---|",
         f"| Débit | {P:g} t/h en marche normale, {fr(mx, 1)} t/h au maximum calculé (limite : {', '.join(noms).lower()}) |", f"| Production | {fr(c['production_annuelle_t'], 0)} t par an, en {fr(v['heures'], 0)} h de marche |",
-        f"| Produit | billes de {fr(p['diametre_bille_mm'], 1)} mm, {p['humidite_sortie_secheur'] * 100:g} % d'humidité, {fr(E['densite_vrac_kg_l'], 2)} kg/L, {p['guar'] * 100:g} % de gomme guar, {p['zeolite'] * 100:g} % de zéolite |",
+        f"| Produit | billes de {fr(p['diametre_bille_mm'], 1)} mm, {fr(bilan.humidite_produit(cfg) * 100, 0)} % d'humidité en boîte, {fr(E['densite_vrac_kg_l'], 2)} kg/L |", f"| Recette | farine de bois, {valeur(dict(valeur=E['dosage_liant'], unite='%'))} de liant ({LIANTS[E['liant']][0]}), {valeur(dict(valeur=p['guar'], unite='%'))} de gomme guar, {valeur(dict(valeur=p['zeolite'], unite='%'))} de zéolite ; détails dans `recette.md` |",
         f"| Boîte | {b['volume_l']:g} L, environ {fr(b['masse_kg'], 1)} kg ({b['longueur']} × {b['largeur']} × {b['hauteur']} mm) |", f"| Caisse et palette | {e['boites_par_colis']} boîtes par caisse ; {e['palette']['colis']} caisses et {fr(e['palette']['masse_kg'], 0)} kg par palette ; {bilan.palettes_par_camion(cfg)} palettes par camion |",
         f"| Cadence à {P:g} t/h | {fr(m['boites_min'], 0)} boîtes par minute, {fr(m['palettes_h'], 1)} palettes par heure |", f"| Vente au volume | {fr(v['litres_an'] / 1e6, 0)} millions de litres et {fr(v['boites_an'] / 1e6, 1)} millions de boîtes par an |",
         f"| Bois économisé | {fr(v['economie_t'], 0)} t de farine par an, par rapport à {fr(p['densite_reference_kg_l'], 2)} kg/L pour les mêmes boîtes |", f"| Chaleur à {P:g} t/h | {fr(s['kw'] / 1000)} MW avec récupération, {fr(bilan.sechage(cfg, m, False)['kw'] / 1000)} MW sans |",
         f"| Chaudière biomasse | {fr(d['chaudiere_kw'] / 1000, 2)} MW, {fr(d['bois_t_h'], 2)} t/h de bois, environ {fr(bilan.bois_an(cfg), 0)} t par an |", f"| Sans la chaudière | {fr(bilan.debit_max_chaleur(cfg, cog), 1)} t/h au maximum |", f"| Bâtiment | hall de {h['longueur'] / 1000:g} × {h['largeur'] / 1000:g} × {h['hauteur'] / 1000:g} m, chaufferie dehors |",
         f"| Électricité | {fr(sum(x[2] for x in el), 0)} kW installés, {fr(sum(x[3] for x in el), 0)} kW absorbés à {c['mecanique_t_h']:g} t/h |", "| Prix des machines | {} à {} M€, estimation sans devis |".format(*(fr(x / 1000, 1) for x in budget(ligne, "g"))), "",
         "## Parcours de la matière", "", f"1. **Réception :** fosse, deux silos ({cfg['stockage_amont']['autonomie_h']} h), silo tampon.", f"2. **Broyage :** {d['nb_broyeurs_installes']} EcoPulser Twin (ondes de choc). Un seul suffit au débit. Finesse visée : {E['finesse_broyage_um']:g} µm, à prouver.",
-        f"3. **Mélange humide :** eau et {E['liant']}, avec les billes et les fines recyclées.", f"4. **Granulation :** {a['nombre']} assiettes de {fr(a['diametre'] / 1000, 1)} m. Les billes grossissent en roulant.", f"5. **Classement :** {E['part_bonnes'] * 100:.0f} % de billes bonnes ; les petites retournent aux assiettes, les grosses sont broyées.",
+        f"3. **Mélange humide :** eau et {LIANTS[E['liant']][0]}, avec les billes et les fines recyclées.", f"4. **Granulation :** {a['nombre']} assiettes de {fr(a['diametre'] / 1000, 1)} m. Les billes grossissent en roulant.", f"5. **Classement :** {E['part_bonnes'] * 100:.0f} % de billes bonnes ; les petites retournent aux assiettes, les grosses sont broyées.",
         f"6. **Séchage :** {fr(d['secheur_surface'], 0)} m² de bande sur {cfg['secheur']['nombre_etages']} étages, de {E['humidite_billes_mouillees'] * 100:g} % à {p['humidite_sortie_secheur'] * 100:g} %.", "7. **Refroidissement** entre des plaques à eau ; l'eau chaude préchauffe l'air du sécheur. Puis tamis final.", "8. **Enrobage à sec** de gomme guar et de zéolite.",
         f"9. **Conditionnement :** {cfg['cadences']['lignes']} lignes identiques, de la formeuse à la banderoleuse.", f"10. **Stockage et chargement automatiques** : {d['stockage']['places']} places, transstockeur, camion chargé d'un coup. Aucun chariot.", "", "## À confirmer par l'essai sur assiette", "",
         "> **Encadré.** Toute la ligne dépend de ces valeurs. Elles sont dans `essai.yaml` ; après l'essai, les corriger puis lancer `python build.py`.", ">", *("> " + l for l in tableau_essai(cfg)), "", "## Ce qui limite la ligne", "", *tableau_limites(cfg, d), "",
         "## Sécurité", "", "Aspiration centrale et filtre extérieur avec évents, clapets anti-explosion, détection d'étincelles et extinction, zones ATEX, garde-corps, arrêts d'urgence, allées d'au moins 1 m. Le broyage fin rend la poussière plus explosive : l'étude ATEX est à refaire pour cette finesse.", "",
+        "## Documents", "", "- `recette.md` : recette, replis, coûts et sources.", "- `bilan_ligne.md` : humidité, température, débits, chaleur et électricité à chaque étape.", "- `parametres_machines.yaml` : réglages de départ de chaque machine.", "- `plan_essais.md` et `fiche_essais.csv` : essais à faire et fiche à remplir.", "",
         "## À régler avant tout achat", "", "1. Essai sur assiette avec la vraie farine : humidité, densité, solidité et classement.", "2. Essai de l'EcoPulser avec la vraie farine, à 19 % d'humidité : finesse obtenue et énergie.", "3. Chiffres réels de la cogénération.", "4. Essai de séchage sur un lit de billes mouillées.", "5. Permis et émissions de la chaudière.", "6. Étude ATEX par un spécialiste.", "7. Devis des fabricants.", ""])
 
 

@@ -1,6 +1,7 @@
 """3. Mélangeur-humidificateur continu à double arbre : farine, fines, recyclage, eau et liant. Origine : bord gauche, axe y."""
 import math
 from common.bilan import moteur, prix
+from common.config import LIANTS
 from common.forme import Machine
 
 
@@ -12,7 +13,7 @@ def construire(cfg, d):
     m = Machine("melangeur", "Mélangeur-humidificateur", 3, role="Mélange la farine, les fines et les billes recyclées, puis ajoute l'eau et le liant", masse_kg=round(2900 * ratio, -2), kw=kw + 4.4,
                 origine="Europe", prix_keur=prix(60, 140, ratio),
                 specs={"Débit": f"{x['melange']:.1f} t/h", "Type": "double arbre à pales, continu", "Humidité à la sortie": f"{x['humidite_melange'] * 100:.0f} %",
-                       "Solution de liant": f"{x['solution'] * 1000:.0f} L/h, à {x['concentration'] * 100:.0f} % d'{e['liant']}", "Eau ajoutée ici": f"{x['eau_melangeur'] * 1000:.0f} L/h, liant compris",
+                       "Solution de liant": f"{x['solution'] * 1000:.0f} L/h, à {x['concentration'] * 100:.0f} % {LIANTS[e['liant']][1]}", "Eau ajoutée ici": f"{x['eau_melangeur'] * 1000:.0f} L/h, liant compris",
                        "Moteur": f"{kw:g} kW", "Régulation": "humidité mesurée en ligne, eau dosée par débitmètre"})
     m.chassis(150, 3100, -w + 20, w - 20, 0, 1500 - r0, 100, nx=4)
     for x_ in (150, 3000):

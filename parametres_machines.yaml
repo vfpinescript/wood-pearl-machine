@@ -1,0 +1,840 @@
+# Fiches de réglage des machines. GÉNÉRÉ par : python build.py
+# Ne pas le modifier : changer essai.yaml ou config.yaml, puis relancer build.py.
+# depart : valeur conseillée au démarrage. plage : limites raisonnables. mesurer : ce qu'on regarde pour régler.
+# origine de la valeur de départ : source (étude, brevet, règle), calculé, fiche ou usage de fabricant, hypothèse.
+# Les zones ATEX sont indicatives : seul un spécialiste peut les fixer.
+fosse_reception:
+  repere: '01.01'
+  machine: Fosse de réception des camions
+  nombre: 1
+  zone_atex_indicative: 21 dans la fosse, 22 autour
+  reglages:
+  - reglage: Débit d'extraction
+    depart: 90 m³/h, un camion à l'heure
+    plage: 60 à 90 m³/h
+    mesurer: temps pour vider un camion
+    si_trop_bas: camions en attente
+    si_trop_haut: bourrage au pied de l'élévateur
+    origine: hypothèse
+  - reglage: Contrôle de chaque livraison
+    depart: humidité de 19 %, sans corps étrangers
+    plage: 18 à 20 %
+    mesurer: humidimètre et tamis, un prélèvement par camion
+    si_trop_bas: farine plus poussiéreuse, plus explosive
+    si_trop_haut: broyage plus difficile, risque d'échauffement en silo
+    origine: hypothèse
+stockage_amont:
+  repere: '01.02'
+  machine: Stockage amont de farine (24 h)
+  nombre: 1
+  zone_atex_indicative: 20 dedans, 22 autour des évents
+  reglages:
+  - reglage: Niveau
+    depart: 50 à 90 %
+    plage: 20 à 95 %
+    mesurer: sonde de niveau
+    si_trop_bas: moins d'avance en cas de retard de livraison
+    si_trop_haut: débordement
+    origine: hypothèse
+  - reglage: Température de la farine stockée
+    depart: moins de 35 °C
+    plage: alarme à 45 °C, arrêt à 60 °C
+    mesurer: sondes dans le silo
+    si_trop_bas: aucun risque
+    si_trop_haut: 'auto-échauffement, feu : vider et inerter'
+    origine: hypothèse
+  - reglage: Temps de séjour
+    depart: 24 h
+    plage: 3 jours au plus
+    mesurer: premier entré, premier sorti
+    si_trop_bas: peu d'avance
+    si_trop_haut: farine prise en masse, échauffement
+    origine: hypothèse
+silo_tampon:
+  repere: '01.04'
+  machine: Silo tampon et vis d'extraction
+  nombre: 1
+  zone_atex_indicative: 20 dedans
+  reglages:
+  - reglage: Niveau
+    depart: 60 %
+    plage: 30 à 85 %
+    mesurer: sonde de niveau ; elle règle la vis d'arrivée
+    si_trop_bas: broyeurs arrêtés faute de farine
+    si_trop_haut: débordement, tassement
+    origine: hypothèse
+  - reglage: Débit d'extraction
+    depart: 5,2 t/h à 5 t/h ; 7,3 à 7 t/h
+    plage: 2 à 10 t/h
+    mesurer: pesée en continu
+    si_trop_bas: ligne qui ralentit
+    si_trop_haut: mélangeur et assiettes noyés de farine
+    origine: calculé
+broyeur:
+  repere: '02.01'
+  machine: Broyeur EcoPulser Twin
+  nombre: 2
+  zone_atex_indicative: 20 dedans, 22 autour
+  reglages:
+  - reglage: Finesse visée
+    depart: 150 µm en moyenne, tout sous 500 µm
+    plage: 100 à 225 µm
+    mesurer: tamisage toutes les heures, puis toutes les 4 h
+    si_trop_bas: énergie, poussière et risque d'explosion en hausse
+    si_trop_haut: billes fragiles et rugueuses
+    origine: source
+  - reglage: Débit par machine
+    depart: 5,2 t/h, une seule machine en marche
+    plage: 2 à 10 t/h
+    mesurer: pesée à l'entrée
+    si_trop_bas: énergie par tonne en hausse
+    si_trop_haut: farine plus grosse
+    origine: fiche ou usage de fabricant
+  - reglage: Vitesse des rotors
+    depart: 3 000 tr/min
+    plage: 2 800 à 3 500 tr/min
+    mesurer: finesse et puissance absorbée
+    si_trop_bas: farine trop grosse
+    si_trop_haut: bruit, usure, échauffement
+    origine: fiche ou usage de fabricant
+  - reglage: Énergie
+    depart: 8,8 kWh/t
+    plage: alerte au-dessus de 23 kWh/t
+    mesurer: compteur électrique et tonnes broyées
+    si_trop_bas: finesse sans doute manquée
+    si_trop_haut: les deux machines ne suffisent plus à 7 t/h
+    origine: fiche ou usage de fabricant
+  - reglage: Débit d'air
+    depart: 7 000 m³/h par machine
+    plage: à fixer par le fabricant
+    mesurer: débit et température de sortie, moins de 60 °C
+    si_trop_bas: farine chaude, dépôts
+    si_trop_haut: filtre surchargé
+    origine: hypothèse
+melangeur:
+  repere: '03.01'
+  machine: Mélangeur-humidificateur
+  nombre: 1
+  zone_atex_indicative: 21 dedans, 22 autour
+  reglages:
+  - reglage: Humidité à la sortie
+    depart: 30 % si les billes sont à 40 % ; 45 % si elles sont à 55 %
+    plage: 5 à 15 points sous l'humidité des billes
+    mesurer: humidimètre en ligne, contrôle à l'étuve chaque heure
+    si_trop_bas: trop d'eau à pulvériser sur les assiettes, poussière
+    si_trop_haut: pâte, colmatage, grosses boules
+    origine: hypothèse
+  - reglage: Eau et solution de liant
+    depart: 761 L/h à 5 t/h ; 1 066 à 7 t/h
+    plage: 0 à 1 500 L/h
+    mesurer: débitmètre, réglé par l'humidité
+    si_trop_bas: mélange poussiéreux
+    si_trop_haut: pâte collée aux pales
+    origine: calculé
+  - reglage: Temps de séjour
+    depart: 2 à 3 min
+    plage: 1 à 5 min
+    mesurer: traceur coloré, ou masse contenue divisée par le débit
+    si_trop_bas: eau mal répartie, billes de tailles inégales
+    si_trop_haut: débit limité, mélange tassé
+    origine: hypothèse
+  - reglage: Vitesse en bout de pales
+    depart: 2 m/s
+    plage: 1 à 4 m/s
+    mesurer: 'homogénéité : écart d''humidité de moins de 2 points entre 5 prélèvements'
+    si_trop_bas: grumeaux
+    si_trop_haut: échauffement, usure, mélange compacté
+    origine: hypothèse
+station_liant:
+  repere: '03.02'
+  machine: Préparation du liant et de l'eau
+  nombre: 1
+  reglages:
+  - reglage: Concentration
+    depart: 5 % (amidon de maïs)
+    plage: 2,5 à 7,5 %
+    mesurer: pesée de la poudre et de l'eau
+    si_trop_bas: billes qui cassent
+    si_trop_haut: solution épaisse, buses bouchées
+    origine: source
+  - reglage: Cuisson
+    depart: 95 °C pendant 10 min, à 15 % d'amidon, puis dilution
+    plage: 90 à 98 °C
+    mesurer: température, aspect translucide, viscosité
+    si_trop_bas: amidon cru, qui ne colle pas
+    si_trop_haut: viscosité qui baisse
+    origine: source
+  - reglage: Maintien
+    depart: 60 °C
+    plage: 55 à 70 °C, moins de 4 h
+    mesurer: température de la cuve tampon
+    si_trop_bas: la solution gélifie et bouche les tuyaux
+    si_trop_haut: amidon dégradé
+    origine: hypothèse
+  - reglage: Débit de solution
+    depart: 1 720 L/h à 5 t/h ; 2 408 à 7 t/h
+    plage: ± 20 % autour de la dose
+    mesurer: débitmètre ; dose de 2 % sur sec
+    si_trop_bas: billes friables, poussière
+    si_trop_haut: billes dures qui absorbent moins, coût
+    origine: calculé
+  - reglage: Rinçage
+    depart: à chaque arrêt de plus de 30 min
+    plage: obligatoire
+    mesurer: pression aux buses
+    si_trop_bas: buses bouchées, moisissures
+    si_trop_haut: eau de rinçage à traiter
+    origine: hypothèse
+assiette:
+  repere: '04.01'
+  machine: Assiette granulatrice
+  nombre: 3
+  reglages:
+  - reglage: Humidité des billes
+    depart: chercher entre 40 et 60 % ; valeur probable 55 %
+    plage: 45 à 60 %
+    mesurer: étuve toutes les heures, humidimètre en continu
+    si_trop_bas: poussière, petites billes, billes qui s'effritent
+    si_trop_haut: billes qui collent, pâte sur l'assiette, sécheur dépassé
+    origine: hypothèse
+  - reglage: Vitesse
+    depart: 11,0 tr/min, soit 64 % de la vitesse critique (17,2 tr/min)
+    plage: 8,6 à 12,9 tr/min (50 à 75 %)
+    mesurer: les billes montent, puis roulent en cascade vers « 2 heures »
+    si_trop_bas: les billes glissent sans rouler
+    si_trop_haut: elles collent au rebord et retombent
+    origine: fiche ou usage de fabricant
+  - reglage: Inclinaison
+    depart: 48°
+    plage: 45 à 55°
+    mesurer: taille moyenne des billes, par pas de 1°
+    si_trop_bas: billes plus grosses, séjour plus long
+    si_trop_haut: billes plus petites, séjour plus court
+    origine: fiche ou usage de fabricant
+  - reglage: Hauteur du rebord
+    depart: 700 mm ; les fabricants annoncent 150 à 500 mm pour des produits plus lourds
+    plage: 400 à 700 mm
+    mesurer: masse contenue et taille des billes
+    si_trop_bas: séjour trop court, billes petites
+    si_trop_haut: lit trop lourd, billes trop grosses
+    origine: hypothèse
+  - reglage: Eau et liant pulvérisés
+    depart: 404 L/h par assiette à 5 t/h ; 566 à 7 t/h
+    plage: par pas de 2 %
+    mesurer: taille des billes, 5 min après chaque changement
+    si_trop_bas: trop de fines
+    si_trop_haut: grosses boules, pâte
+    origine: calculé
+  - reglage: Position des buses
+    depart: 2/3 du débit sur la zone où retombent les petites billes, 1/3 sur l'arrivée de farine ; buses à 300-400 mm du lit
+    plage: à déplacer pendant l'essai
+    mesurer: aspect du lit, part de bonnes billes
+    si_trop_bas: farine sèche qui sort sans être prise
+    si_trop_haut: 'eau sur les grosses billes : elles collent entre elles'
+    origine: hypothèse
+  - reglage: Arrivée de la farine
+    depart: en pluie, dans le tiers bas de l'assiette, côté montant
+    plage: à déplacer pendant l'essai
+    mesurer: part de bonnes billes
+    si_trop_bas: poussière
+    si_trop_haut: farine qui traverse sans s'agglomérer
+    origine: hypothèse
+  - reglage: Racleurs
+    depart: 10 à 15 mm du fond et du rebord
+    plage: 5 à 20 mm
+    mesurer: épaisseur de la couche collée, chaque jour
+    si_trop_bas: frottement, usure, chaleur
+    si_trop_haut: croûte épaisse, assiette alourdie
+    origine: hypothèse
+  - reglage: Débit par assiette
+    depart: 3,5 t/h à 5 t/h ; 5,0 à 7 t/h
+    plage: 2 à 5,5 t/h
+    mesurer: pesée sur la bande de sortie
+    si_trop_bas: billes trop grosses
+    si_trop_haut: séjour trop court, fines
+    origine: calculé
+crible:
+  repere: '04.02'
+  machine: Crible des billes mouillées et broyeur de recyclage
+  nombre: 1
+  zone_atex_indicative: '22'
+  reglages:
+  - reglage: Mailles
+    depart: 8,5 mm en haut, 6,5 mm en bas
+    plage: ± 0,5 mm
+    mesurer: diamètre de 100 billes, avant et après séchage
+    si_trop_bas: trop de bonnes billes refusées
+    si_trop_haut: billes hors taille dans les boîtes
+    origine: calculé
+  - reglage: Recyclage attendu
+    depart: 43 % du débit utile
+    plage: 20 à 60 %
+    mesurer: pesée des deux retours
+    si_trop_bas: vérifier que le crible trie bien
+    si_trop_haut: assiettes et crible saturés ; corriger l'eau d'abord
+    origine: hypothèse
+  - reglage: Vibration
+    depart: 3 mm d'amplitude, 15 Hz, inclinaison de 5°
+    plage: 2 à 4 mm
+    mesurer: billes cassées, mailles bouchées
+    si_trop_bas: mailles bouchées
+    si_trop_haut: billes mouillées écrasées
+    origine: hypothèse
+  - reglage: Broyeur de recyclage
+    depart: 1 061 kg/h ; rouleaux écartés de 2 mm
+    plage: 1 à 3 mm
+    mesurer: taille des morceaux, moins de 3 mm
+    si_trop_bas: pâte sur les rouleaux
+    si_trop_haut: morceaux qui font de grosses billes
+    origine: hypothèse
+secheur:
+  repere: '05.01'
+  machine: Sécheur à bande à plusieurs étages
+  nombre: 1
+  zone_atex_indicative: 22 dedans, à étudier
+  reglages:
+  - reglage: Air, étage 1
+    depart: 60 °C
+    plage: 50 à 75 °C
+    mesurer: billes fendues, poussière après séchage
+    si_trop_bas: billes encore molles, écrasées à la chute suivante
+    si_trop_haut: croûte fendue, eau enfermée
+    origine: hypothèse
+  - reglage: Air, étages 2 à 5
+    depart: 90 °C
+    plage: 70 à 110 °C
+    mesurer: humidité à la sortie, toutes les 30 min
+    si_trop_bas: billes trop humides, moisissures
+    si_trop_haut: odeur de bois chauffé, risque de feu
+    origine: hypothèse
+  - reglage: Épaisseur, étage 1
+    depart: 40 mm
+    plage: 30 à 60 mm
+    mesurer: billes écrasées au bas du lit
+    si_trop_bas: surface mal utilisée
+    si_trop_haut: billes écrasées et collées
+    origine: hypothèse
+  - reglage: Épaisseur, étages 2 à 5
+    depart: 90 mm
+    plage: 60 à 120 mm
+    mesurer: 'écart d''humidité entre le haut et le bas : moins de 2 points'
+    si_trop_bas: air qui traverse sans se charger
+    si_trop_haut: bas sec, haut humide
+    origine: fiche ou usage de fabricant
+  - reglage: Vitesse de bande, étage 1
+    depart: 2,7 m/min à 5 t/h ; 3,8 à 7 t/h
+    plage: 1 à 5 m/min
+    mesurer: épaisseur réelle du lit
+    si_trop_bas: lit trop épais
+    si_trop_haut: lit trop mince, trous d'air
+    origine: calculé
+  - reglage: Vitesse de bande, étages 2 à 5
+    depart: 1,2 m/min à 5 t/h ; 1,7 à 7 t/h
+    plage: 0,5 à 2,5 m/min
+    mesurer: humidité à la sortie
+    si_trop_bas: lit trop épais, débit perdu
+    si_trop_haut: billes pas assez sèches
+    origine: calculé
+  - reglage: Humidité à la sortie
+    depart: 7 %
+    plage: 6 à 8 %
+    mesurer: humidimètre en ligne et étuve
+    si_trop_bas: énergie perdue, billes cassantes, plus de poussière
+    si_trop_haut: moisissures en boîte ; guar qui colle trop tôt
+    origine: hypothèse
+  - reglage: Eau à évaporer
+    depart: 2 635 kg/h à 5 t/h ; 3 690 à 7 t/h
+    plage: 3 738 kg/h au plus
+    mesurer: bilan d'eau chaque jour
+    si_trop_bas: débit trop faible
+    si_trop_haut: 'surface dépassée : baisser le débit de la ligne'
+    origine: calculé
+centrale_air:
+  repere: '05.04'
+  machine: Centrale d'air et récupération de chaleur
+  nombre: 1
+  reglages:
+  - reglage: Débit d'air
+    depart: 150 560 m³/h à 5 t/h ; 210 784 à 7 t/h
+    plage: 50 à 100 % du débit maximal
+    mesurer: humidité et température de l'air rejeté
+    si_trop_bas: séchage trop lent
+    si_trop_haut: billes soulevées, électricité perdue
+    origine: calculé
+  - reglage: Air recirculé
+    depart: 40 %
+    plage: 20 à 60 %
+    mesurer: 'humidité de l''air rejeté : viser 70 à 80 %'
+    si_trop_bas: chaleur perdue dehors
+    si_trop_haut: air trop humide, eau qui condense dans les gaines
+    origine: hypothèse
+  - reglage: Lavage de l'échangeur d'air
+    depart: une fois par semaine
+    plage: selon la perte de pression
+    mesurer: pression avant et après
+    si_trop_bas: échangeur bouché, feu possible
+    si_trop_haut: arrêts inutiles
+    origine: hypothèse
+silo_bois:
+  repere: '05.02'
+  machine: Silo de chutes de bois
+  nombre: 1
+  zone_atex_indicative: 21 dedans, 22 autour
+  reglages:
+  - reglage: Humidité des chutes
+    depart: 30 %
+    plage: 15 à 35 %
+    mesurer: étuve, une fois par jour
+    si_trop_bas: combustion trop vive, poussière
+    si_trop_haut: puissance en baisse, fumées
+    origine: hypothèse
+  - reglage: Température dans le silo
+    depart: moins de 40 °C
+    plage: alarme à 50 °C
+    mesurer: sonde
+    si_trop_bas: aucun risque
+    si_trop_haut: 'départ de feu : arroser et vider'
+    origine: hypothèse
+chaudiere:
+  repere: '05.03'
+  machine: Chaudière biomasse d'appoint
+  nombre: 1
+  reglages:
+  - reglage: Départ et retour d'eau
+    depart: 105 °C et 80 °C
+    plage: 95 à 110 °C au départ
+    mesurer: température de l'air soufflé
+    si_trop_bas: air trop froid, séchage lent
+    si_trop_haut: sécurité de pression
+    origine: hypothèse
+  - reglage: Puissance
+    depart: 1 232 kW à 5 t/h ; 2 205 à 7 t/h
+    plage: 750 à 2 500 kW
+    mesurer: compteur de chaleur
+    si_trop_bas: 'sous 30 % de charge : encrassement'
+    si_trop_haut: aucune réserve
+    origine: calculé
+  - reglage: Oxygène dans les fumées
+    depart: 8 %
+    plage: 6 à 10 %
+    mesurer: sonde d'oxygène
+    si_trop_bas: fumées noires, monoxyde de carbone
+    si_trop_haut: chaleur perdue par la cheminée
+    origine: hypothèse
+refroidisseur:
+  repere: '06.01'
+  machine: Échangeur à plaques (refroidisseur)
+  nombre: 1
+  zone_atex_indicative: 22 dedans
+  reglages:
+  - reglage: Température des billes à la sortie
+    depart: 30 °C
+    plage: 20 à 35 °C
+    mesurer: sonde dans le lit
+    si_trop_bas: eau qui condense sur les plaques, billes collées
+    si_trop_haut: buée dans les boîtes, guar qui colle
+    origine: hypothèse
+  - reglage: Eau à l'entrée et à la sortie
+    depart: 20 et 45 °C
+    plage: 18 à 25 °C ; 40 à 50 °C
+    mesurer: deux sondes
+    si_trop_bas: condensation
+    si_trop_haut: billes trop chaudes
+    origine: hypothèse
+  - reglage: Débit d'eau
+    depart: 2,0 m³/h à 5 t/h ; 2,9 à 7 t/h
+    plage: 1 à 4 m³/h
+    mesurer: température de sortie des billes
+    si_trop_bas: billes trop chaudes
+    si_trop_haut: eau rendue trop froide pour servir
+    origine: calculé
+  - reglage: Air sec de balayage
+    depart: 1 500 m³/h
+    plage: 500 à 2 000 m³/h
+    mesurer: point de rosée, 5 °C sous la température des plaques
+    si_trop_bas: condensation, colmatage
+    si_trop_haut: électricité perdue
+    origine: hypothèse
+tamis:
+  repere: '07.01'
+  machine: Tamis vibrant final
+  nombre: 1
+  zone_atex_indicative: 21 dedans, 22 autour
+  reglages:
+  - reglage: Mailles
+    depart: 9,0 mm en haut, 6,0 mm en bas
+    plage: ± 0,5 mm
+    mesurer: diamètre et fines dans la boîte
+    si_trop_bas: bonnes billes perdues
+    si_trop_haut: fines et billes cassées dans la boîte
+    origine: calculé
+  - reglage: Amplitude
+    depart: 2 mm à 16 Hz
+    plage: 1,5 à 3 mm
+    mesurer: fines restantes, moins de 0,5 %
+    si_trop_bas: fines mal séparées
+    si_trop_haut: billes cassées
+    origine: hypothèse
+  - reglage: Fines renvoyées
+    depart: 192 kg/h, soit 4 %
+    plage: 1 à 6 %
+    mesurer: pesée du retour
+    si_trop_bas: bon signe
+    si_trop_haut: 'billes trop fragiles : revoir le liant ou l''étage 1 du sécheur'
+    origine: hypothèse
+enrobeuse:
+  repere: '08.01'
+  machine: Enrobeuse à tambour
+  nombre: 1
+  zone_atex_indicative: 21 dedans, 22 autour (guar et zéolite)
+  reglages:
+  - reglage: Gomme guar
+    depart: 200 kg/h à 5 t/h ; 280 à 7 t/h, soit 4 %
+    plage: 2 à 6 %
+    mesurer: perte de poids du doseur ; solidité des mottes
+    si_trop_bas: mottes molles
+    si_trop_haut: coût ; billes qui collent entre elles
+    origine: source
+  - reglage: Zéolite
+    depart: 150 kg/h à 5 t/h ; 210 à 7 t/h, soit 3 %
+    plage: 0 à 6 %
+    mesurer: perte de poids du doseur ; ammoniac
+    si_trop_bas: odeur
+    si_trop_haut: poussière, poudre au fond de la boîte
+    origine: source
+  - reglage: Eau en brouillard
+    depart: 50 L/h à 5 t/h ; 70 à 7 t/h
+    plage: 0,5 à 2 % du produit
+    mesurer: 'poudre tombée : moins de 5 % de la dose'
+    si_trop_bas: la poudre tombe au fond de la boîte
+    si_trop_haut: la guar gonfle et colle, moisissures
+    origine: hypothèse
+  - reglage: Vitesse
+    depart: 13 tr/min, soit 40 % de la vitesse critique
+    plage: 8 à 16 tr/min
+    mesurer: couleur régulière des billes
+    si_trop_bas: enrobage irrégulier
+    si_trop_haut: billes cassées
+    origine: hypothèse
+  - reglage: Pente
+    depart: 2°
+    plage: 1 à 4°
+    mesurer: temps de séjour
+    si_trop_bas: tambour trop plein
+    si_trop_haut: séjour trop court
+    origine: hypothèse
+  - reglage: Temps de séjour
+    depart: 4 min
+    plage: 2 à 6 min
+    mesurer: traceur coloré
+    si_trop_bas: poudre non fixée
+    si_trop_haut: billes usées
+    origine: hypothèse
+  - reglage: Ordre
+    depart: eau sur le premier quart, guar et zéolite ensuite
+    plage: à respecter
+    mesurer: aspect de la couche
+    si_trop_bas: poudre sèche qui vole
+    si_trop_haut: grumeaux de guar
+    origine: hypothèse
+big_bags:
+  repere: '08.02'
+  machine: Stockage et vidange des big bags
+  nombre: 1
+  zone_atex_indicative: 21 au déversement, 22 autour
+  reglages:
+  - reglage: Changement de sac
+    depart: guar toutes les 2,5 h, zéolite toutes les 6,7 h, à 5 t/h
+    plage: selon la dose
+    mesurer: poids du sac
+    si_trop_bas: doseur vide, mottes molles
+    si_trop_haut: sac ouvert trop longtemps, guar humide
+    origine: calculé
+  - reglage: Air du local
+    depart: moins de 60 % d'humidité
+    plage: 40 à 60 %
+    mesurer: hygromètre
+    si_trop_bas: électricité statique
+    si_trop_haut: guar en blocs
+    origine: hypothèse
+  - reglage: Protection des personnes
+    depart: aspiration en marche, masque FFP3, gants
+    plage: obligatoire
+    mesurer: mesure de poussière dans l'air
+    si_trop_bas: allergies possibles avec la zéolite
+    si_trop_haut: aucun
+    origine: source
+formeuse:
+  repere: '09.02'
+  machine: Formeuse de boîtes
+  nombre: 2
+  reglages:
+  - reglage: Cadence
+    depart: 14,9 boîtes/min par ligne à 5 t/h ; 20,8 à 7 t/h
+    plage: jusqu'à 25
+    mesurer: 'boîtes prêtes devant la doseuse : 5 à 10'
+    si_trop_bas: doseuse qui attend
+    si_trop_haut: bourrage
+    origine: calculé
+  - reglage: Colle du fond
+    depart: 160 °C, deux traits de 120 mm
+    plage: 150 à 180 °C
+    mesurer: 'arrachement : les fibres doivent se déchirer'
+    si_trop_bas: fond qui s'ouvre
+    si_trop_haut: colle brûlée, fils de colle
+    origine: hypothèse
+remplissage:
+  repere: '09.03'
+  machine: Doseuse et fermeuse de boîtes
+  nombre: 2
+  zone_atex_indicative: 22 à la dose, à étudier
+  reglages:
+  - reglage: Dose
+    depart: 10 L, environ 2,80 kg
+    plage: 10 à 10,06 L
+    mesurer: pesée de chaque boîte ; densité mesurée toutes les heures
+    si_trop_bas: boîte sous le volume annoncé
+    si_trop_haut: 'boîte qui ne ferme pas : elle ne contient que 10,06 L'
+    origine: calculé
+  - reglage: Tolérance
+    depart: moyenne d'au moins 10 L ; aucune boîte sous 9,70 L
+    plage: 2,5 % des boîtes au plus entre 9,70 et 9,85 L
+    mesurer: échantillon par lot, règle européenne 76/211
+    si_trop_bas: lot non conforme
+    si_trop_haut: produit donné
+    origine: source
+  - reglage: Cadence
+    depart: 14,9 boîtes/min par ligne à 5 t/h ; 20,8 à 7 t/h
+    plage: jusqu'à 25
+    mesurer: compteur
+    si_trop_bas: ligne qui ralentit
+    si_trop_haut: doses irrégulières
+    origine: calculé
+  - reglage: Tassement
+    depart: 2 s de vibration douce
+    plage: 0 à 4 s
+    mesurer: hauteur des billes, poudre tombée au fond
+    si_trop_bas: boîte bombée
+    si_trop_haut: la guar se détache des billes
+    origine: hypothèse
+regroupeuse:
+  repere: '10.01'
+  machine: Encaisseuse
+  nombre: 2
+  reglages:
+  - reglage: Cadence
+    depart: 298 caisses/h par ligne à 5 t/h ; 417 à 7 t/h
+    plage: jusqu'à 500
+    mesurer: compteur
+    si_trop_bas: boîtes qui s'accumulent
+    si_trop_haut: boîtes abîmées
+    origine: calculé
+  - reglage: Jeu autour des boîtes
+    depart: 3 à 6 mm
+    plage: 2 à 8 mm
+    mesurer: essai d'insertion
+    si_trop_bas: boîtes coincées
+    si_trop_haut: boîtes qui bougent
+    origine: calculé
+palettiseur:
+  repere: '11.01'
+  machine: Palettiseur à portique
+  nombre: 2
+  reglages:
+  - reglage: Schéma de palette
+    depart: 4 caisses par couche, 12 couches, 48 caisses
+    plage: colonnes ou couches croisées
+    mesurer: stabilité au freinage, écrasement des caisses du bas
+    si_trop_bas: camion mal rempli
+    si_trop_haut: plus haut que 2,0 m
+    origine: calculé
+  - reglage: Cadence
+    depart: 298 caisses/h par palettiseur à 5 t/h ; 417 à 7 t/h
+    plage: jusqu'à 480
+    mesurer: compteur
+    si_trop_bas: caisses en attente
+    si_trop_haut: caisses lâchées ou mal posées
+    origine: calculé
+  - reglage: Vide des ventouses
+    depart: − 0,5 bar
+    plage: − 0,4 à − 0,7 bar
+    mesurer: chutes de caisses
+    si_trop_bas: caisse lâchée
+    si_trop_haut: carton marqué
+    origine: hypothèse
+banderoleuse:
+  repere: '11.02'
+  machine: Banderoleuse
+  nombre: 2
+  reglages:
+  - reglage: Film
+    depart: étirage de 200 %, 2 tours en bas, 2 en haut
+    plage: 150 à 250 %
+    mesurer: essai de basculement à 26°
+    si_trop_bas: palette instable
+    si_trop_haut: caisses écrasées, film déchiré
+    origine: hypothèse
+  - reglage: Cadence
+    depart: 6,2 palettes/h par machine à 5 t/h ; 8,7 à 7 t/h
+    plage: jusqu'à 20
+    mesurer: compteur
+    si_trop_bas: palettes en attente
+    si_trop_haut: film mal posé
+    origine: calculé
+stockage_palettes:
+  repere: '14.01'
+  machine: Stockage automatique des palettes
+  nombre: 1
+  reglages:
+  - reglage: Cadence
+    depart: 12,4 palettes/h à 5 t/h ; 17,4 à 7 t/h
+    plage: jusqu'à 29 rangées et autant sorties
+    mesurer: durée d'un cycle
+    si_trop_bas: palettiseurs arrêtés
+    si_trop_haut: usure, charge qui bouge
+    origine: calculé
+  - reglage: Vitesse
+    depart: 2,0 m/s en long, 0,6 m/s en levée
+    plage: 70 à 100 %
+    mesurer: stabilité de la charge
+    si_trop_bas: camion prêt en retard
+    si_trop_haut: palette qui glisse
+    origine: hypothèse
+  - reglage: Sortie
+    depart: premier entré, premier sorti
+    plage: obligatoire
+    mesurer: logiciel de stock
+    si_trop_bas: lots mélangés
+    si_trop_haut: aucun
+    origine: hypothèse
+  - reglage: Remplissage
+    depart: 70 % des 118 places
+    plage: 20 à 90 %
+    mesurer: logiciel de stock
+    si_trop_bas: pas de camion complet
+    si_trop_haut: 'plus de place : la ligne s''arrête'
+    origine: hypothèse
+chargeur:
+  repere: '14.02'
+  machine: Chargement automatique du camion
+  nombre: 1
+  reglages:
+  - reglage: Durée
+    depart: 8 min pour 33 palettes
+    plage: 5 à 15 min
+    mesurer: chronomètre
+    si_trop_bas: choc contre le fond de la remorque
+    si_trop_haut: camion en attente
+    origine: hypothèse
+  - reglage: Écart de hauteur avec la remorque
+    depart: moins de 10 mm
+    plage: 0 à 15 mm
+    mesurer: capteurs du quai
+    si_trop_bas: aucun
+    si_trop_haut: palette accrochée
+    origine: hypothèse
+filtre:
+  repere: '13.02'
+  machine: Filtre à manches et ventilateur
+  nombre: 1
+  zone_atex_indicative: 20 côté poussière, zone interdite devant les évents
+  reglages:
+  - reglage: Débit d'air
+    depart: 30 000 m³/h
+    plage: ± 10 %
+    mesurer: vitesse dans les conduits
+    si_trop_bas: poussière dans le hall
+    si_trop_haut: fines de bonne farine aspirées
+    origine: calculé
+  - reglage: Vitesse dans les conduits
+    depart: 20 m/s
+    plage: 18 à 22 m/s
+    mesurer: sonde de vitesse, chaque mois
+    si_trop_bas: dépôts dans les conduits, feu
+    si_trop_haut: usure, bruit, étincelles plus rapides
+    origine: fiche ou usage de fabricant
+  - reglage: Perte de pression des manches
+    depart: 1 000 Pa
+    plage: 800 à 1 500 Pa
+    mesurer: manomètre ; il déclenche le nettoyage
+    si_trop_bas: manches percées
+    si_trop_haut: manches bouchées, débit en baisse
+    origine: hypothèse
+  - reglage: Poussière dans le hall
+    depart: moins de 1 mg/m³
+    plage: aucune couche visible au sol
+    mesurer: pompes portées par les opérateurs
+    si_trop_bas: aucun risque
+    si_trop_haut: 'santé et explosion : arrêter et nettoyer'
+    origine: source
+detection_etincelles:
+  repere: '13.05'
+  machine: Détection d'étincelles et extinction
+  nombre: 1
+  reglages:
+  - reglage: Temps de réaction
+    depart: 0,3 s
+    plage: moins de 0,3 s
+    mesurer: essai avec une lampe, chaque semaine
+    si_trop_bas: aucun
+    si_trop_haut: l'étincelle arrive au filtre
+    origine: hypothèse
+  - reglage: Seuils
+    depart: '1 étincelle : eau ; 5 en 10 s : arrêt'
+    plage: à fixer avec le fournisseur
+    mesurer: journal des alarmes
+    si_trop_bas: arrêts inutiles
+    si_trop_haut: feu dans le filtre
+    origine: hypothèse
+groupe_extinction:
+  repere: '13.01'
+  machine: Groupe d'extinction et centrale
+  nombre: 1
+  reglages:
+  - reglage: Réserve d'eau et pression
+    depart: 800 L, 7 bar
+    plage: 6 à 8 bar
+    mesurer: manomètre, chaque semaine
+    si_trop_bas: jet trop faible
+    si_trop_haut: fuites
+    origine: hypothèse
+  - reglage: Hors gel
+    depart: plus de 5 °C
+    plage: obligatoire
+    mesurer: thermomètre
+    si_trop_bas: conduites gelées, plus de protection
+    si_trop_haut: aucun
+    origine: hypothèse
+utilites:
+  repere: '14.04'
+  machine: Armoires électriques et compresseur
+  nombre: 1
+  reglages:
+  - reglage: Pression d'air comprimé
+    depart: 7 bar
+    plage: 6 à 8 bar
+    mesurer: manomètre
+    si_trop_bas: vérins lents, manches mal nettoyées
+    si_trop_haut: environ 7 % d'électricité en plus par bar
+    origine: hypothèse
+  - reglage: Air sec
+    depart: point de rosée de + 3 °C, − 20 °C dehors
+    plage: à respecter
+    mesurer: sonde de rosée
+    si_trop_bas: aucun
+    si_trop_haut: eau dans les vannes et les manches
+    origine: hypothèse
+  - reglage: Température des armoires électriques
+    depart: moins de 35 °C
+    plage: 15 à 40 °C
+    mesurer: sonde, filtres changés chaque mois
+    si_trop_bas: condensation
+    si_trop_haut: variateurs arrêtés
+    origine: hypothèse
+  - reglage: Arrêt en cascade
+    depart: de l'amont vers l'aval ; démarrage dans l'ordre inverse
+    plage: obligatoire
+    mesurer: essai à la mise en service
+    si_trop_bas: aucun
+    si_trop_haut: bourrage général
+    origine: hypothèse
